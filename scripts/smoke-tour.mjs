@@ -241,7 +241,12 @@ await step('city hover', async () => {
   await p.waitForTimeout(600);
   // a first-visit tip may be up, as for anyone: skip it, the way a person would
   const skip = p.locator('.coach-tip button:has-text("Skip")');
-  if (await skip.count()) await skip.first().click();
+  // (it can leave by itself between the two; if it's still there, the check below says what covers the building)
+  if (await skip.count())
+    await skip
+      .first()
+      .click({ timeout: 3000 })
+      .catch(() => {});
   const top = p.locator('.bld .f-t').nth(1);
   await top.scrollIntoViewIfNeeded();
   const bb = await top.boundingBox();

@@ -400,7 +400,7 @@ await step('an AI agent can use Bento: --mcp answers, shows its lesson and runs 
     while ((i = buf.indexOf('\n')) >= 0) {
       const line = buf.slice(0, i).trim();
       buf = buf.slice(i + 1);
-      // MCP clients skip what isn't a message (Electron can print a blank line on Windows); so does this one
+      // on Windows CI the copy printed a blank line first; skip what isn't a message
       let m;
       try {
         m = JSON.parse(line);
