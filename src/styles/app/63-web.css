@@ -82,253 +82,224 @@
   font-size: 18px;
   color: var(--ink-2);
 }
-.wst-two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 22px;
-}
-.wst-card {
-  padding: 18px 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  border-radius: 24px;
-  border: 1px solid var(--line-2);
-  background: var(--panel);
-  box-shadow: var(--shadow-1);
-  text-align: left;
-  transition: transform 0.2s;
-}
-.wst-card:hover {
-  transform: translateY(-3px);
-}
-.wst-card:active {
-  transform: scale(0.98);
-}
-.wst-card b {
-  font: 650 21px/1.2 var(--sans);
-  letter-spacing: -0.02em;
-}
-.wst-card span {
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--ink-2);
-}
-.wst-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-bottom: 12px;
-}
-.tw-0,
-.tw-1 {
-  fill: var(--bg-3);
-}
-.tw-2 {
-  fill: var(--accent);
-  animation: tw-pulse 3.4s infinite;
-}
-.tw-3 {
-  fill: #5d5865;
-}
-@keyframes tw-pulse {
-  0%,
-  12% {
-    fill: var(--bg-3);
-  }
-  24%,
-  100% {
-    fill: var(--accent);
-  }
-}
-.ap-line {
-  fill: none;
-  stroke: var(--line-2);
-  stroke-width: 2;
-}
-.ap-dot {
-  fill: var(--accent);
-}
-.ap-box {
-  fill: var(--bg-2);
-  stroke-width: 2;
-}
-.ap-a {
-  stroke: var(--accent);
-}
-.ap-b {
-  stroke: var(--violet);
-}
-.ap-c {
-  stroke: var(--sky);
-}
-.ap-d {
-  stroke: var(--mint);
-}
-.wst-art text {
-  font: 600 15px var(--sans);
-  fill: var(--ink);
-}
 .app.phone .wst-sub {
-  margin: 4px 0 14px;
   font-size: 17px;
 }
-.app.phone .wst-two {
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.app.phone .wst-card {
+.wst-known {
   display: grid;
-  grid-template-columns: 128px 1fr;
-  grid-template-rows: 1fr auto auto 1fr;
-  column-gap: 16px;
-  padding: 14px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
 }
-.app.phone .wst-art {
-  grid-row: 1 / -1;
-  margin: 0;
-  align-self: center;
+.wst-known button {
+  min-height: 60px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  text-align: left;
 }
-.app.phone .wst-card b {
-  grid-row: 2;
+.wst-known b {
+  font: 600 16px var(--sans);
 }
-.app.phone .wst-card span {
-  grid-row: 3;
+.wst-known span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.app.phone .wst-known {
+  grid-template-columns: 1fr;
+}
+.wst-again {
+  display: block;
+  min-height: 44px;
+  margin: 14px auto 0;
+  padding: 0 18px;
+  font: 550 16px var(--sans);
+  color: var(--ink-2);
+  text-decoration: underline;
 }
 
-/* the showcase: one line and a Next button over the real app, and a ring around what the line is about */
-.demo-bar {
+/* the demo: the real app with its sidebar and tools put away, a line on top, and a ring on what to press */
+.demo-top {
   position: fixed;
   z-index: 2000;
-  left: 50%;
-  bottom: calc(18px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 24px);
-  padding: 8px 8px 8px 6px;
+  inset: 0 0 auto;
+  height: calc(52px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 8px 0 20px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  border-radius: 22px;
-  background: var(--ink);
-  color: var(--bg);
-  box-shadow: var(--shadow-2);
-}
-.demo-say {
-  margin: 0;
-  font: 550 17px/1.3 var(--sans);
-}
-.demo-x {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  color: inherit;
-  opacity: 0.7;
-}
-.demo-dots {
-  flex: none;
-  display: flex;
-  gap: 5px;
-}
-.demo-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.35;
-}
-.demo-dots i.on {
-  opacity: 1;
-}
-.demo-btn {
-  flex: none;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 16px;
+  gap: 10px;
   background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font: 500 15px var(--sans);
+  color: var(--ink-2);
+}
+.demo-top b {
   color: var(--ink);
-  font: 650 16px var(--sans);
 }
-.demo-btn.ghost {
-  background: none;
-  color: var(--bg);
-}
-.demo-btn.go {
-  animation: demo-go 1.6s ease-in-out infinite;
-}
-@keyframes demo-go {
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
-  }
-}
-.demo-bar.end {
-  flex-direction: column;
-  padding: 18px 20px 14px;
-  gap: 12px;
-}
-.demo-acts {
-  display: flex;
-  gap: 8px;
+.demo-top button {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 14px;
+  font: 500 15px var(--sans);
+  color: var(--ink-2);
 }
 .demo-ring {
   position: fixed;
   z-index: 1990;
   pointer-events: none;
   border: 3px solid var(--accent);
+  border-radius: 18px;
+  animation: demo-glow 1.5s ease-in-out infinite;
+}
+.demo-ring.still {
+  animation: none;
+  border-width: 2px;
+  opacity: 0.5;
+}
+@keyframes demo-glow {
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+}
+.demo-tip {
+  position: fixed;
+  z-index: 1995;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 18px;
   border-radius: 16px;
-  transition: all 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: var(--shadow-2);
+  font: 550 17px/1.3 var(--sans);
+  text-align: center;
+  pointer-events: none;
 }
-/* (the page ends above the bar, so it never covers what it's talking about) */
-body.showing .lesson,
-body.showing .atlas {
-  height: calc(100% - 84px - env(safe-area-inset-bottom));
+.demo-back,
+.demo-end {
+  position: fixed;
+  z-index: 2000;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 20px;
+  box-shadow: var(--shadow-2);
+  font: 550 17px/1.3 var(--sans);
 }
-body.showing .app.phone .lesson,
-body.showing .app.phone .atlas {
-  height: 100%;
+.demo-back {
+  min-height: 48px;
+  padding: 0 22px;
 }
-body.showing .app.phone .sheet {
-  bottom: calc(88px + env(safe-area-inset-bottom));
+.demo-end {
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  box-sizing: border-box;
+  padding: 10px 10px 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
-body.showing .desk-main {
-  height: 44% !important;
+.demo-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 650 16px var(--sans);
 }
-body.showing .desk-stage {
-  height: 56% !important;
-}
-body.showing .app.phone .desk-main {
-  height: 34% !important;
-}
-body.showing .app.phone .desk-stage {
-  height: 66% !important;
-}
-body.showing .drawer {
-  padding-bottom: 92px;
-}
+body.showing .side,
+body.showing .side-open,
+body.showing .drawer:not([aria-label='File']):not(.psheet),
+body.showing .abar,
+body.showing .vitals,
+body.showing .bp-head,
+body.showing .dr-top,
+body.showing .dr-path,
+body.showing .dr-meta,
+body.showing .dr-rel,
+body.showing .ripple,
+body.showing .dr-ask,
+body.showing .dr-actions .ghost,
 body.showing .fu,
 body.showing .atlas-ask,
 body.showing .web-pill,
 body.showing .ptabs,
 body.showing .coach-tip,
 body.showing .coach-ring,
-body.showing .plain-card {
-  display: none;
+body.showing .plain-card,
+body.showing .flip-ctl,
+body.showing .hero-pic,
+body.showing .dr-tabs,
+body.showing .cgrid-key {
+  display: none !important;
+}
+body.showing .app:not(.phone) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+body.showing .app {
+  padding-top: calc(52px + env(safe-area-inset-top));
+  box-sizing: border-box;
+}
+body.showing .app:not(.phone) .drawer {
+  top: calc(52px + env(safe-area-inset-top));
+}
+body.showing .desk-main {
+  height: 42% !important;
+}
+body.showing .desk-stage {
+  height: 58% !important;
+  padding-bottom: 74px;
+  box-sizing: border-box;
+}
+/* (room for the line under the button, so it never covers the code) */
+body.showing .dr-actions {
+  margin-bottom: 84px;
+}
+/* the town: squares big enough to press, the kitchen in one corner and the door in the other */
+body.showing .desk-stage .cgrid-wrap {
+  width: 100%;
+}
+body.showing .desk-stage .cgrid {
+  width: min(calc(100vw - 60px), 400px, calc((58vh - 270px) * 1.71));
+  grid-template-columns: repeat(12, 1fr) !important;
+  grid-auto-rows: auto !important;
+}
+body.showing .desk-stage .cgrid i {
+  aspect-ratio: 1;
+  cursor: pointer;
+  position: relative;
+}
+body.showing .desk-stage .cgrid i:first-child::after,
+body.showing .desk-stage .cgrid i:last-child::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 19px/1 var(--sans);
+}
+body.showing .desk-stage .cgrid i:first-child::after {
+  content: '🍜';
+}
+body.showing .desk-stage .cgrid i:last-child::after {
+  content: '🏠';
 }
 @media (max-width: 700px) {
-  .demo-bar:not(.end) {
+  .demo-end {
     width: calc(100vw - 20px);
-    gap: 6px;
-  }
-  .demo-bar:not(.end) .demo-say {
-    flex: 1;
+    gap: 10px;
+    padding-left: 16px;
     font-size: 16px;
   }
-  .demo-dots {
-    display: none;
+  .demo-end span {
+    flex: 1;
   }
 }
 
@@ -467,9 +438,35 @@ body.web.web-ai .side-foot {
 }
 @media (prefers-reduced-motion: reduce) {
   .demo-ring,
-  .wst-art *,
   .web-sheet {
     animation: none !important;
     transition: none !important;
   }
+}
+/* (the demo opens on the app as one picture, and nothing else) */
+body.showing .atlas .asec:not(#sec-how, #sec-overview),
+body.showing .app.phone .atlas .asec:not(#sec-how),
+body.showing .bigpic > :not(.flow, .vflow, .dive),
+body.showing .dive-side,
+body.showing .ab-nav,
+body.showing .atlas-bar,
+body.showing #sec-how > :not(:has(.fx), .fx),
+body.showing .app.phone .desk-stage .stage-tabs,
+body.showing .lesson-acts {
+  display: none !important;
+}
+body.showing .app.phone .desk-main {
+  height: 36% !important;
+}
+body.showing .app.phone .desk-stage {
+  height: 64% !important;
+}
+body.showing .app.phone .desk-stage .cgrid {
+  width: min(calc(100vw - 48px), calc((64vh - 225px) * 1.71));
+}
+body.showing .app.phone .desk-stage .cgrid i::after {
+  font-size: 15px;
+}
+body.showing .drawer[aria-label='File'] {
+  padding-top: 26px;
 }

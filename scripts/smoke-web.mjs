@@ -1,6 +1,6 @@
 // takeitapart.app as it's published, end to end: the site from site/ and Bento in the browser at /try (dist-web/),
 // served together the way .github/workflows/pages.yml puts them, then opened in Chromium on a computer and WebKit on
-// an iPhone. It checks the site loads, /try opens on Learn, every tab opens without an error, and a Python lesson
+// an iPhone. It checks the site loads, /try's demo plays, every tab opens without an error, and a Python lesson
 // runs in the page (Pyodide must load from /try/pyodide/, not the site's root). The visit counter is blocked, so
 // nothing is counted. GitHub and the AI are played by this script.
 //
@@ -190,11 +190,6 @@ for (const { label, type, device, launch = {} } of browsers) {
     return title;
   });
 
-  await step('/try opens on Learn', async () => {
-    await page.goto(`${base}/try/`);
-    await page.locator('.wst-card').first().waitFor({ timeout: 30000 });
-  });
-
   const press = (sel) =>
     page
       .locator(sel)
@@ -204,47 +199,101 @@ for (const { label, type, device, launch = {} } of browsers) {
     await page.locator('.wst-box input').fill(text);
     await page.locator('.wst-box').evaluate((form) => form.requestSubmit());
   };
-  const next = async (say) => {
-    await press('.demo-btn');
-    await page.getByText(say).waitFor({ timeout: 8000 });
-    await page.waitForTimeout(900);
-    // nothing (a sheet, a drawer) may cover the bar, or there's no way on
-    const onTop = await page
-      .locator('.demo-btn')
-      .first()
-      .evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-      });
-    if (!onTop) throw new Error(`“${say}”: something covers Next`);
-  };
   const noSheet = async () => {
     if (await page.locator('.web-sheet').count()) throw new Error('a sheet got in the way');
   };
-  await step('the showcase: a question becomes a lesson that runs, and changes', async () => {
-    await press('.wst-card');
-    await page.locator('.demo-bar').waitFor();
-    await page.locator('.demo-btn.go').waitFor({ timeout: 15000 });
-    await next('Its code is real');
-    await page.locator('.desk-stage .cgrid').waitFor({ timeout: 10000 });
-    await next('Every line, in plain words');
-    await next('One street closes');
-    await page.waitForTimeout(3000);
+  const square = (n) =>
+    page
+      .locator('.desk-stage .cgrid i')
+      .nth(n)
+      .evaluate((el) => el.click());
+  // what the ring is on, and that it can really be pressed: on screen, with nothing over it
+  const ringed = async (say, target) => {
+    await page.locator('.demo-tip', { hasText: say }).waitFor({ timeout: 25000 });
+    await page.waitForTimeout(400);
+    const over = await target.first().evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return el.contains(top) ? '' : `.${top?.className || 'nothing'}`;
+    });
+    if (over) throw new Error(`“${say}”: covered by ${over}`);
     await noSheet();
-    await next('That’s a lesson');
+  };
+  await step('/try opens on an app, and one thing to press', async () => {
+    await page.goto(`${base}/try/`);
+    await ringed(
+      'Press this part',
+      page.locator('.fnode, .vf-node, .fx-n').filter({ hasText: 'The route finder' }),
+    );
   });
 
-  await step('the showcase: an app, a part of it, its code', async () => {
-    await next('Bento draws the whole app');
-    await page.locator('.demo-btn.go').waitFor({ timeout: 8000 });
-    await next('Press any part');
-    await page.waitForTimeout(1500);
-    await next('real code');
-    await page.locator('.drawer[aria-label="File"]').waitFor({ timeout: 8000 });
-    await next('That’s Bento');
-    await press('.demo-btn');
-    await page.locator('.wst-card').first().waitFor();
+  await step('pressing it opens its real code', async () => {
+    await page
+      .locator('.fnode, .vf-node, .fx-n')
+      .filter({ hasText: 'The route finder' })
+      .first()
+      .evaluate((el) => el.click());
+    await ringed('real code', page.locator('.drawer[aria-label="File"] .dr-actions .btn'));
+    const code = await page.locator('.drawer[aria-label="File"] .cm-content').innerText();
+    if (!/function findWay/.test(code)) throw new Error('its code isn’t there');
+  });
+
+  await step('asking how it works writes a lesson that runs', async () => {
+    await press('.drawer[aria-label="File"] .dr-actions .btn');
+    await ringed('Press an orange street', page.locator('.desk-stage .cgrid i').nth(16));
+  });
+
+  await step('closing a street changes the code, and it finds another way', async () => {
+    const town = () =>
+      page.locator('.desk-main .cm-content').evaluate((el) => el.textContent.slice(0, 160));
+    const before = await town();
+    await square(0); // the kitchen stays open
+    await square(16);
+    await page.getByText('it found another way').waitFor({ timeout: 12000 });
+    if ((await town()) === before) throw new Error('the code didn’t change');
     await noSheet();
+  });
+
+  await step('with every way closed it says so, and opening one helps', async () => {
+    await square(1);
+    await square(12);
+    await page.getByText('No way through').waitFor({ timeout: 12000 });
+    await square(12);
+    await page.locator('.desk-stage').getByText('the way there').waitFor({ timeout: 12000 });
+  });
+
+  await step('it ends on opening any app, and doesn’t play again', async () => {
+    await press('.demo-btn');
+    await page.locator('.wst-known button').first().waitFor();
+    await noSheet();
+    await page.goto(`${base}/try/`);
+    await page.locator('.wst-known button').first().waitFor();
+    if (await page.locator('.demo-top').count()) throw new Error('it played again');
+  });
+
+  await step('it can be skipped, watched again, and found again if you wander off', async () => {
+    await press('.wst-again');
+    await page.locator('.demo-tip').waitFor();
+    await page.evaluate(() => {
+      const el = /** @type {HTMLElement} */ (document.querySelector('.atlas'));
+      el.style.display = 'none';
+      setTimeout(() => (el.style.display = ''), 4500);
+    });
+    await page.locator('.demo-back').waitFor({ timeout: 6000 });
+    await press('.demo-back');
+    await page.locator('.demo-tip').waitFor({ timeout: 8000 });
+    await press('.demo-top button');
+    await page.locator('.wst-known button').first().waitFor();
+    if (await page.locator('body.showing').count()) throw new Error('still showing');
+  });
+
+  await step('a shared link opens its project, not the demo', async () => {
+    await page.evaluate(() => localStorage.removeItem('bento.web.seen'));
+    await page.goto(`${base}/try/?repo=me/tiny`);
+    await page.locator('.plain-card').waitFor({ timeout: 15000 });
+    if (await page.locator('.demo-top').count()) throw new Error('the demo is in the way');
+    await page.evaluate(() => localStorage.setItem('bento.web.seen', '1'));
+    await page.goto(`${base}/try/`);
   });
 
   await step('editing code never brings up the sheet', async () => {
@@ -288,7 +337,7 @@ for (const { label, type, device, launch = {} } of browsers) {
     await page.waitForTimeout(4500);
     await noSheet();
     await page.goto(`${base}/try/`);
-    await page.locator('.wst-card').first().waitFor();
+    await page.locator('.wst-known button').first().waitFor();
   });
 
   await step('any public repo is taken apart, with no AI', async () => {
@@ -315,7 +364,7 @@ for (const { label, type, device, launch = {} } of browsers) {
     'a question with no AI offers one, signs in, and comes back to the question',
     async () => {
       await page.goto(`${base}/try/`);
-      await page.locator('.wst-card').first().waitFor();
+      await page.locator('.wst-known button').first().waitFor();
       await enter('zyxwv qponm lkjih');
       await page.locator('.web-sheet').waitFor();
       await press('.wst-opt.main');
@@ -340,7 +389,7 @@ for (const { label, type, device, launch = {} } of browsers) {
 
   await step('/try opens again', async () => {
     await page.goto(`${base}/try/`);
-    await page.locator('.wst-card').first().waitFor();
+    await page.locator('.wst-known button').first().waitFor();
   });
 
   await step('every tab opens without an error', async () => {

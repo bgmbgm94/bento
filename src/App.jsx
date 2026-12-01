@@ -46,7 +46,7 @@ import Explore from './ui/Explore.jsx';
 import FindBar from './ui/FindBar.jsx';
 import Home from './ui/Home.jsx';
 import WebStart from './ui/WebStart.jsx';
-import Showcase from './ui/Showcase.jsx';
+import Showcase, { firstVisit } from './ui/Showcase.jsx';
 import useWebStart from './hooks/useWebStart.js';
 import Icon from './ui/Icons.jsx';
 import Ideas from './ui/Ideas.jsx';
@@ -135,7 +135,7 @@ export default function App() {
   // the sidebar can close (⌘\ or its button) to give the page the whole window
   const [sideOpen, setSideOpen] = useState(() => load('bento.side', true));
   useEffect(() => save('bento.side', sideOpen), [sideOpen]);
-  const [show, setShow] = useState(null); // the web version's showcase: 'ask' | 'open'
+  const [show, setShow] = useState(() => WEB && firstVisit()); // the web version's demo
   const desk = useRef(null);
   const cancels = useRef(new Map());
 
@@ -700,13 +700,11 @@ export default function App() {
         })()}
         {show && (
           <Showcase
-            key={show}
-            kind={show}
-            onKind={setShow}
+            onDone={() => setShow(false)}
             desk={desk}
             openLesson={openLesson}
             setLessons={setLessons}
-            openRepo={openRepo}
+            openAtlas={openAtlas}
             setPane={setPane}
             goHome={() => setViewRaw('home')}
             phone={phone}
@@ -724,7 +722,7 @@ export default function App() {
             onOpenAt={openRepoAt}
             onOpenRepo={openRepo}
             onOpenSite={openSite}
-            onShow={setShow}
+            onShow={() => setShow(true)}
           />
         )}
         {view === 'home' && !WEB && (

@@ -1,265 +1,268 @@
-// The web version's showcase: Bento itself, being used, one step at a time. A bar at the bottom says what's happening in
-// one line and Next moves on; everything above it is the real app. Two of them: asking a question, and opening an app.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { emptyLesson, applyBlock } from '../lesson.js';
-import { used } from '../web.js';
-import { CLOSED, SHOW_BLOCKS, SHOW_ID, SHOW_Q } from '../web/showLesson.js';
-import Icon from './Icons.jsx';
+// The web version's demo: Bento itself, opened on a small app (web/demoApp.js), and three things to press. Press a part
+// and its code opens, ask how it works and a lesson writes itself and runs, close a street and its code changes. There
+// is no Next: the thing to press has a ring and one line beside it, and everything around it is the real app.
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { t } from '../i18n.js';
+import { emptyLesson, applyBlock } from '../lesson.js';
+import { DEMO_NAME, DEMO_ROOT, used } from '../web.js';
+import { SHOW_BLOCKS, SHOW_ID, SHOW_Q, toggleSquare } from '../web/showLesson.js';
 
-export const SHOW_REPO = 'shadcn-ui/taxonomy';
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PART = 'The route finder';
+const FILE = 'server/findWay.js';
 const $ = (sel) => /** @type {HTMLElement | null} */ (document.querySelector(sel));
-const withText = (sel, text) =>
-  /** @type {HTMLElement | undefined} */ (
-    [...document.querySelectorAll(sel)].find((el) => el.textContent.includes(text))
-  );
+const all = (sel) => /** @type {HTMLElement[]} */ ([...document.querySelectorAll(sel)]);
+const withText = (sel, text) => all(sel).find((el) => el.textContent.includes(text));
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// a finished lesson, as the showcase would leave it
-const finished = () => ({
-  ...SHOW_BLOCKS.reduce(
-    applyBlock,
-    emptyLesson(SHOW_Q, { mode: 'explain', lang: 'javascript', level: 'student' }),
-  ),
-  id: SHOW_ID,
-  status: 'done',
-  builtin: true,
-});
+// someone who has seen it starts on the search box instead
+const SEEN = 'bento.web.seen';
+export const firstVisit = () => {
+  try {
+    const ask = new URLSearchParams(location.search);
+    return !localStorage.getItem(SEEN) && !['repo', 'code', 'error'].some((k) => ask.has(k));
+  } catch {
+    return true;
+  }
+};
+const saw = () => {
+  try {
+    localStorage.setItem(SEEN, '1');
+  } catch {}
+};
+
+// the town's picture has finished playing, and shows the way (or that there isn't one)
+const stage = () => $('.desk-stage')?.textContent || '';
+const found = () => /the way there/.test(stage());
+
+// what to press at each step, and the line beside it
+const STEPS = [
+  {
+    say: 'This is a delivery app, opened up. Press this part.',
+    target: () => withText('.fnode, .vf-node, .fx-n', PART),
+  },
+  {
+    say: 'That’s its real code. Press to see how it works.',
+    target: () => $('.drawer[aria-label="File"] .dr-actions .btn'),
+  },
+  {
+    say: 'Press an orange street to close it.',
+    target: () => (found() ? $('.desk-stage .cgrid') : null),
+  },
+  { say: '', target: () => null },
+];
 
 /**
- * @param {{ kind: 'ask' | 'open', onKind: (kind: 'ask' | 'open' | null) => void, desk: { current: any },
- *   openLesson: (lesson: any) => void, setLessons: (f: (ls: any[]) => any[]) => void, openRepo: (full: string) => void,
- *   setPane: (pane: string) => void, goHome: () => void, phone: boolean }} props
+ * @param {{ desk: { current: any }, openLesson: (lesson: any) => void, setLessons: (f: (ls: any[]) => any[]) => void,
+ *   openAtlas: (src: any) => void, setPane: (pane: string) => void, goHome: () => void, onDone: () => void,
+ *   phone: boolean }} props
  */
 export default function Showcase(props) {
-  const { kind, onKind, desk, openLesson, setLessons, openRepo, setPane, goHome, phone } = props;
+  const { desk, openLesson, setLessons, openAtlas, setPane, goHome, onDone, phone } = props;
   const [at, setAt] = useState(0);
-  const [ready, setReady] = useState(false); // this step has finished playing
+  const [box, setBox] = useState(null);
+  const [lost, setLost] = useState(false); // you went somewhere else: a way back instead of a ring
+  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState(''); // of the rider: 'found' | 'blocked' | still looking
+  const [onWay, setOnWay] = useState(true); // the square you closed was one it used
   const timers = useRef([]);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
-  const patch = (p) =>
-    setLessons((ls) =>
-      ls.map((l) => (l.id === SHOW_ID ? { ...l, ...(typeof p === 'function' ? p(l) : p) } : l)),
-    );
+  const stop = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+  const patch = (f) => setLessons((ls) => ls.map((l) => (l.id === SHOW_ID ? f(l) : l)));
+  const closeSheets = () => all('.drawer .dr-x').forEach((x) => x.click());
 
-  // the lesson writes itself, in the real lesson screen
-  const write = () => {
-    setLessons((ls) => ls.filter((l) => l.id !== SHOW_ID));
-    const blank = {
-      ...emptyLesson(SHOW_Q, { mode: 'explain', lang: 'javascript', level: 'student' }),
-      id: SHOW_ID,
-      builtin: true,
+  const start = () => {
+    stop();
+    closeSheets();
+    setBusy(false);
+    openAtlas({ kind: 'local', root: DEMO_ROOT, name: DEMO_NAME });
+  };
+  const openFile = () => {
+    let tries = 0;
+    const look = () => {
+      const row =
+        $(`.psheet [data-p="${FILE}"]`) ||
+        all('.dive .file-chip').find((el) => el.textContent.startsWith(FILE));
+      if (row) {
+        row.click();
+        // (a phone's file opens on what it's for; its code is the next tab)
+        if (phone) later(() => withText('.drawer[aria-label="File"] button', 'Code')?.click(), 60);
+      } else if (tries++ < 20) later(look, 80);
     };
-    later(() => openLesson(blank), 0);
+    later(look, phone ? 30 : 250);
+    setAt(1);
+  };
+  // the lesson writes itself, in the real lesson screen, then runs
+  const write = () => {
+    stop();
+    closeSheets();
+    setBusy(true);
+    setLessons((ls) => ls.filter((l) => l.id !== SHOW_ID));
+    later(
+      () =>
+        openLesson({
+          ...emptyLesson(SHOW_Q, { mode: 'explain', lang: 'javascript', level: 'student' }),
+          id: SHOW_ID,
+          builtin: true,
+        }),
+      0,
+    );
     setPane('story');
-    const gap = calm() ? 60 : 550;
+    const gap = calm() ? 30 : 420;
     SHOW_BLOCKS.forEach((block, i) =>
-      later(() => patch((l) => applyBlock(l, block)), 500 + i * gap),
+      later(() => patch((l) => applyBlock(l, block)), 350 + i * gap),
     );
     later(
       () => {
-        patch({ status: 'done' });
-        setReady(true);
+        patch((l) => ({ ...l, status: 'done' }));
+        setBusy(false);
+        if (phone) setPane('code');
       },
-      600 + SHOW_BLOCKS.length * gap,
+      450 + SHOW_BLOCKS.length * gap,
     );
+    setAt(2);
   };
-  const whole = () => patch(finished()); // (Next pressed early: the rest of the lesson arrives at once)
-  const lens = (n) => document.querySelectorAll('.lenses .lens')[n];
 
-  const STEPS =
-    kind === 'ask'
-      ? [
-          { say: 'You ask a question. Bento writes you a lesson.', act: write },
-          {
-            say: 'Its code is real. Watch it search the town.',
-            ring: '.desk-stage',
-            act: () => {
-              whole();
-              setPane('code');
-              later(() => desk.current?.run(), 300);
-              later(() => setReady(true), 1500);
-            },
-          },
-          {
-            say: 'Every line, in plain words.',
-            ring: '.desk-main',
-            act: () => {
-              // (a phone has Code and Plain words; a computer has side by side between them)
-              /** @type {HTMLElement} */ (lens(1))?.click();
-              later(() => setReady(true), 900);
-            },
-          },
-          {
-            say: 'Change it. One street closes, and it finds another way.',
-            ring: '.desk-stage',
-            act: () => {
-              /** @type {HTMLElement} */ (lens(0))?.click();
-              later(() => {
-                desk.current?.setCode(CLOSED);
-                later(() => desk.current?.run(), 250);
-              }, 250);
-              later(() => setReady(true), 1500);
-            },
-          },
-        ]
-      : [
-          {
-            say: 'You paste a link. Bento draws the whole app.',
-            ring: phone ? '.fx' : '.bigpic',
-            act: () => {
-              openRepo(SHOW_REPO);
-              later(() => $('#sec-how')?.scrollIntoView({ behavior: 'smooth' }), 1100);
-              later(() => setReady(true), 1600);
-            },
-          },
-          {
-            say: 'Press any part to see what it does.',
-            ring: phone ? '.psheet' : '.dive.open',
-            act: () => {
-              withText('.fnode, .vf-node, .fx-n', 'The database')?.click();
-              later(
-                () => $('.dive.open')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
-                350,
-              );
-              later(() => setReady(true), 900);
-            },
-          },
-          {
-            say: 'Then go all the way down to its real code.',
-            ring: '.drawer:not(.psheet) .dr-code, .drawer[aria-label="File"]',
-            act: () => {
-              ($('.psheet [data-p="lib/db.ts"]') || withText('.file-chip', 'lib/db.ts'))?.click();
-              // (a phone's file opens on what it's for; its code is the next tab)
-              if (phone)
-                later(() => withText('.drawer[aria-label="File"] button', 'Code')?.click(), 700);
-              later(() => setReady(true), 1200);
-            },
-          },
-        ];
-  const step = STEPS[at];
-  const ended = at >= STEPS.length;
-
+  // pressing the thing that's ringed does what the line says
   useEffect(() => {
-    setAt(0);
-  }, [kind]);
-  useEffect(() => {
-    if (!step) {
-      used(`${kind}-seen`);
-      return undefined;
-    }
-    setReady(false);
-    step.act();
-    return () => {
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
+    const click = (e) => {
+      const el = /** @type {HTMLElement} */ (e.target);
+      if (!el?.closest) return;
+      if (at === 0 && STEPS[0].target()?.contains(el)) openFile();
+      if (at === 1 && STEPS[1].target()?.contains(el)) {
+        e.preventDefault();
+        e.stopPropagation();
+        write();
+      }
+      if (at >= 2 && !busy && el.matches('.desk-stage .cgrid i')) {
+        const n = [...el.parentElement.children].indexOf(el);
+        // (the kitchen and the door stay open)
+        if (n === 0 || n === 83) return;
+        const next = toggleSquare(desk.current?.getCode() || '', Math.floor(n / 12), n % 12);
+        if (!next) return;
+        // (the door's square is the colour of the way)
+        const door = /** @type {HTMLElement} */ (el.parentElement.lastElementChild);
+        setOnWay(el.style.background === door.style.background);
+        desk.current.setCode(next);
+        later(() => desk.current?.run(), 30);
+        // the line of code it changed lights up
+        later(() => {
+          const rows = all('.desk-main .cm-line').filter((x) => /"[03]{12}"/.test(x.textContent));
+          rows[Math.floor(n / 12)]?.animate?.(
+            [{ background: 'var(--accent)' }, { background: 'transparent' }],
+            { duration: 1800, easing: 'ease-out' },
+          );
+        }, 60);
+        if (at === 2) {
+          used('changed');
+          saw();
+        }
+        setAt(3);
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- each step plays once, when it comes up
-  }, [at, kind]);
+    document.addEventListener('click', click, true);
+    return () => document.removeEventListener('click', click, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the step
+  }, [at, busy, phone]);
+
   useEffect(() => {
+    start();
     document.body.classList.add('showing');
-    return () => document.body.classList.remove('showing');
-  }, []);
-
-  // a ring around what the line is about
-  const [box, setBox] = useState(null);
-  useLayoutEffect(() => {
-    setBox(null);
-    if (!step?.ring) return undefined;
-    const look = () => {
-      const el = step.ring
-        .split(', ')
-        .map((sel) => $(sel))
-        .find((x) => x?.getBoundingClientRect().width);
-      const r = el?.getBoundingClientRect();
-      if (!r) return setBox(null);
-      const top = Math.max(r.top, 6);
-      const bottom = Math.min(
-        r.bottom,
-        ($('.demo-bar')?.getBoundingClientRect().top ?? innerHeight) - 8,
-      );
-      setBox((b) => {
-        const next = {
-          left: Math.max(r.left, 4),
-          top,
-          width: Math.min(r.width, innerWidth - 8),
-          height: bottom - top,
-        };
-        return next.height < 20
-          ? null
-          : b && Object.keys(next).every((k) => Math.abs(next[k] - b[k]) < 1)
-            ? b
-            : next;
-      });
+    return () => {
+      stop();
+      document.body.classList.remove('showing');
     };
-    const timer = setInterval(look, 120);
-    return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows this step's target
-  }, [at, kind]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- opens once
+  }, []);
+  useEffect(() => {
+    used(`demo-${at}`);
+  }, [at]);
 
-  const closeSheets = () => {
-    for (const x of document.querySelectorAll('.drawer .dr-x'))
-      /** @type {HTMLElement} */ (x).click();
-  };
+  // the ring follows what to press
+  useEffect(() => {
+    let away = 0;
+    const look = () => {
+      setState(found() ? 'found' : /no way through/.test(stage()) ? 'blocked' : '');
+      const el = busy ? null : STEPS[at].target();
+      const r = el?.getBoundingClientRect();
+      const seen = r && r.width > 0 && r.bottom > 60 && r.top < innerHeight - 20;
+      away = seen || busy || at === 3 ? 0 : away + 1;
+      setLost(away > (at === 2 ? 80 : 25));
+      const next = seen
+        ? { left: r.left - 5, top: r.top - 5, width: r.width + 10, height: r.height + 10 }
+        : null;
+      setBox((b) =>
+        b && next && Object.keys(next).every((k) => Math.abs(next[k] - b[k]) < 1) ? b : next,
+      );
+    };
+    look();
+    const timer = setInterval(look, 100);
+    return () => clearInterval(timer);
+  }, [at, busy]);
+
   const leave = () => {
+    stop();
+    saw();
     closeSheets();
-    if (kind === 'ask') whole();
-    onKind(null);
+    if (at >= 2) patch((l) => (l.status === 'done' ? l : { ...l, status: 'done' }));
     goHome();
+    onDone();
   };
-  const other = kind === 'ask' ? 'open' : 'ask';
-  // (over everything, the sheets a phone opens included)
+  const back = () => {
+    setLost(false);
+    if (at === 2) return write();
+    setAt(0);
+    return start();
+  };
+  // the line sits under what to press, or above it where there's no room
+  const width = Math.min(330, innerWidth - 24);
+  const under = box && box.top + box.height + 90 < innerHeight;
+  const tip = box && {
+    width,
+    left: Math.max(12, Math.min(innerWidth - width - 12, box.left + box.width / 2 - width / 2)),
+    ...(under
+      ? { top: box.top + box.height + 12 }
+      : { bottom: Math.min(innerHeight - 130, innerHeight - box.top + 12) }),
+  };
   return createPortal(
     <>
-      {box && !ended && <div className="demo-ring" aria-hidden="true" style={box} />}
-      <div className={`demo-bar ${ended ? 'end' : ''}`} role="region" aria-label="Showcase">
-        {ended ? (
-          <>
-            <p className="demo-say" role="status">
-              {kind === 'ask' ? 'That’s a lesson. Now see a whole app.' : 'That’s Bento.'}
-            </p>
-            <div className="demo-acts">
-              <button
-                className="demo-btn"
-                onClick={() => {
-                  if (kind === 'open') return leave();
-                  closeSheets();
-                  return onKind(other);
-                }}
-              >
-                {kind === 'ask' ? 'Open an app' : 'Try your own'}
-              </button>
-              <button
-                className="demo-btn ghost"
-                onClick={() => {
-                  if (kind === 'ask') return onKind(null);
-                  closeSheets();
-                  return onKind('ask');
-                }}
-              >
-                {kind === 'ask' ? 'Play with this one' : 'See a lesson'}
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <button className="demo-x" onClick={leave} aria-label="Leave the showcase">
-              <Icon name="close" size={16} />
-            </button>
-            <p className="demo-say" role="status">
-              {step.say}
-            </p>
-            <span className="demo-dots" aria-label={`Step ${at + 1} of ${STEPS.length}`} role="img">
-              {STEPS.map((s, i) => (
-                <i key={s.say} className={i === at ? 'on' : ''} />
-              ))}
-            </span>
-            <button className={`demo-btn ${ready ? 'go' : ''}`} onClick={() => setAt(at + 1)}>
-              Next
-            </button>
-          </>
-        )}
-      </div>
+      <header className="demo-top">
+        <b>{t('Bento')}</b>
+        <span>{t('See how any app works')}</span>
+        <button onClick={leave}>{t('Skip')}</button>
+      </header>
+      {box && (
+        <>
+          <div className={`demo-ring ${at === 2 ? 'still' : ''}`} aria-hidden="true" style={box} />
+          <p className={`demo-tip ${under ? 'under' : 'over'}`} role="status" style={tip}>
+            {t(STEPS[at].say)}
+          </p>
+        </>
+      )}
+      {lost && (
+        <button className="demo-back" onClick={back}>
+          {t('Back to the demo')}
+        </button>
+      )}
+      {at === 3 && (
+        <div className="demo-end" role="status">
+          <span>
+            {state === 'blocked'
+              ? t('No way through. Press a building to open it.')
+              : state !== 'found'
+                ? t('You changed its code. It’s looking again…')
+                : onWay
+                  ? t('You changed its code, and it found another way.')
+                  : t('You changed its code, and it ran again.')}
+          </span>
+          <button className="demo-btn" onClick={leave}>
+            {t('Open any app')}
+          </button>
+        </div>
+      )}
     </>,
     document.body,
   );

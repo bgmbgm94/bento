@@ -86,6 +86,12 @@ if (WEB && typeof addEventListener === 'function') {
 }
 const asked = () => Date.now() - pressed < 800 && !document.body.classList.contains('showing');
 
+// the small app the demo opens (web/demoApp.js)
+export const DEMO_ROOT = 'demo:noodle-run';
+export const DEMO_NAME = 'Noodle Run';
+const DEMO_KEY = `local:${DEMO_ROOT}`;
+const demo = () => import('./web/demoApp.js');
+
 // reading a project is loaded the first time you open one
 const repo = () => import('./web/repo.js');
 const prompts = () => import('../electron/prompts.cjs');
@@ -146,9 +152,9 @@ export const webBridge = {
     const { QUICK_SYSTEM } = await prompts();
     return ai.run({ model, system: QUICK_SYSTEM, prompt });
   },
-  cacheGet: (key) => keep.get(key),
+  cacheGet: async (key) => (key === DEMO_KEY ? (await demo()).demoProject() : keep.get(key)),
   cachePut: (key, value) => keep.put(key, value),
-  atlasReopen: async (root) => String(root || '').startsWith('gh:'),
+  atlasReopen: async (root) => root === DEMO_ROOT || String(root || '').startsWith('gh:'),
   atlasList: async () =>
     (await keep.all())
       .filter((x) => x.src?.full)
@@ -170,7 +176,10 @@ export const webBridge = {
     if (FEATURED[full]) return { kind: 'github', name: full, full, root: `gh:${full}` };
     return (await repo()).fetchRepo(full, (p) => progress.forEach((cb) => cb(full, p)));
   },
-  readFile: async (root, filePath) => (await repo()).readFile(root, filePath),
+  readFile: async (root, filePath) =>
+    root === DEMO_ROOT
+      ? ((await demo()).DEMO_FILES[filePath] ?? '')
+      : (await repo()).readFile(root, filePath),
   atlasMeta: async (full) => (await repo()).meta(full),
   atlasAnalyze: async (root, name) => (await repo()).analyze(root, name),
   async atlasRefresh(full) {

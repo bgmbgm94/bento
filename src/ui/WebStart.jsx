@@ -1,68 +1,17 @@
-// Learn on the web version: what Bento is in one line, the two things it does (each plays in the real app:
-// Showcase.jsx), and a box for anything of yours.
+// Learn on the web version: where the demo (Showcase.jsx) ends, and where someone who has seen it
+// starts. A box for any GitHub project, and a few to open with one press.
 import { useRef, useState } from 'react';
 import { bestBuiltin, projectNames, namesALesson } from '../findProject.js';
 import { t } from '../i18n.js';
 import { DOWNLOAD, needsMac } from '../web.js';
-import { SHOW_Q } from '../web/showLesson.js';
 import { parseBlob, parseRepo, parseSite } from './Explore.jsx';
 
-// the town from the showcase's lesson, searched and solved
-const TOWN = [
-  '222231111111',
-  '133223333311',
-  '111132222311',
-  '133133320003',
-  '113111122300',
-  '131133312220',
-  '111311111322',
+// projects you know, to open with one press
+const KNOWN = [
+  ['shadcn-ui/taxonomy', 'A website with login'],
+  ['pallets/flask', 'Flask'],
+  ['expressjs/express', 'Express'],
 ];
-const TownArt = () => (
-  <svg viewBox="0 0 240 140" className="wst-art" aria-hidden="true">
-    {TOWN.flatMap((row, y) =>
-      [...row].map((c, x) => (
-        <rect
-          key={`${x}-${y}`}
-          x={x * 20 + 1}
-          y={y * 20 + 1}
-          width="18"
-          height="18"
-          rx="4"
-          className={`tw-${c}`}
-          style={c === '2' ? { animationDelay: `${(x + y) * 0.12}s` } : undefined}
-        />
-      )),
-    )}
-  </svg>
-);
-// an app as one picture: its parts, and what travels between them
-const AppArt = () => (
-  <svg viewBox="0 0 240 140" className="wst-art" aria-hidden="true">
-    {['M64 70 H88', 'M152 70 C164 70 164 34 176 34', 'M152 70 C164 70 164 106 176 106'].map(
-      (d, i) => (
-        <g key={d}>
-          <path d={d} className="ap-line" />
-          <circle r="4" className="ap-dot">
-            <animateMotion dur="1.8s" begin={`${i * 0.3}s`} repeatCount="indefinite" path={d} />
-          </circle>
-        </g>
-      ),
-    )}
-    {[
-      [4, 48, 60, 'You', 'a'],
-      [88, 48, 64, 'Pages', 'b'],
-      [176, 12, 60, 'Login', 'c'],
-      [176, 84, 60, 'Data', 'd'],
-    ].map(([x, y, w, label, k]) => (
-      <g key={label}>
-        <rect x={x} y={y} width={w} height="44" rx="12" className={`ap-box ap-${k}`} />
-        <text x={+x + +w / 2} y={+y + 27} textAnchor="middle">
-          {label}
-        </text>
-      </g>
-    ))}
-  </svg>
-);
 
 const IOS = /iPhone|iPad/.test(navigator.userAgent);
 const STANDALONE =
@@ -95,27 +44,14 @@ export default function WebStart({ builtins, onAsk, onOpenAt, onOpenRepo, onOpen
   return (
     <div className="wst">
       <div className="wst-in">
-        <h1 className="wst-h">{t('See how software works.')}</h1>
-        <p className="wst-sub">{t('Two ways. Pick one to watch.')}</p>
-        <div className="wst-two">
-          <button className="wst-card" onClick={() => onShow('ask')}>
-            <TownArt />
-            <b>{t('Ask a question')}</b>
-            <span>“{SHOW_Q}”</span>
-          </button>
-          <button className="wst-card" onClick={() => onShow('open')}>
-            <AppArt />
-            <b>{t('Open an app')}</b>
-            <span>{t('See every part, down to the code.')}</span>
-          </button>
-        </div>
-
+        <h1 className="wst-h">{t('Open any app.')}</h1>
+        <p className="wst-sub">{t('Paste a GitHub link. See how it works, down to the code.')}</p>
         <form className={`wst-box ${repo ? 'is-repo' : ''}`} onSubmit={go}>
           <input
             ref={box}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={t('Or try your own: a GitHub link')}
+            placeholder={t('github.com/…')}
             aria-label={t('A GitHub link, or a question')}
             autoCapitalize="off"
             autoCorrect="off"
@@ -126,6 +62,17 @@ export default function WebStart({ builtins, onAsk, onOpenAt, onOpenRepo, onOpen
             {repo ? t('Open') : t('Go')}
           </button>
         </form>
+        <div className="wst-known">
+          {KNOWN.map(([full, name]) => (
+            <button key={full} onClick={() => onOpenRepo(full)}>
+              <b>{t(name)}</b>
+              <span>{full}</span>
+            </button>
+          ))}
+        </div>
+        <button className="wst-again" onClick={onShow}>
+          {t('Watch the demo')}
+        </button>
         {ready && (
           <button
             className="cx-ready fade-in"
