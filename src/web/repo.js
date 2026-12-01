@@ -1,0 +1,179 @@
+// Taking a GitHub project apart in the browser: its file list, then the files worth reading, straight from GitHub (or
+// jsDelivr, a public mirror, when GitHub's hourly limit for this connection is used up). The reading itself is the Mac
+// app's (electron/atlas-core.cjs). No server of Bento's and no AI is involved.
+import * as core from '../../electron/atlas-core.cjs';
+
+const RAW = 'https://raw.githubusercontent.com';
+const API = 'https://api.github.com/repos';
+const LIST = 'https://data.jsdelivr.com/v1/packages/gh';
+const CDN = 'https://cdn.jsdelivr.net/gh';
+
+// how much a phone should have to fetch: a big project gets a fair sample from each of its parts (pickFiles)
+const MAX_FILES = 400;
+const MAX_FILE = 400_000;
+const MAX_TOTAL = 12_000_000;
+const AT_ONCE = 16;
+
+const REPO = /^(?!\.+\/)[\w.-]+\/(?!\.+$)[\w.-]+$/;
+const enc = (p) => String(p).split('/').map(encodeURIComponent).join('/');
+
+/** what was fetched, for reading files and searching: root → { texts, all }. Only the last few projects stay. */
+const OPEN = new Map();
+const keepOpen = (root, project) => {
+  OPEN.delete(root);
+  OPEN.set(root, project);
+  while (OPEN.size > 3) OPEN.delete(OPEN.keys().next().value);
+};
+const fullOf = (root) => (String(root).startsWith('gh:') ? String(root).slice(3) : null);
+
+const OFFLINE = 'Couldn’t reach GitHub. Check your connection, then try again.';
+const ask = (url, opts) =>
+  fetch(url, opts).catch(() => {
+    throw new Error(OFFLINE);
+  });
+
+export async function meta(full) {
+  if (!REPO.test(full)) return null;
+  const res = await ask(`${API}/${full}`);
+  if (!res.ok) return null;
+  const repo = await res.json();
+  return {
+    full: repo.full_name,
+    description: repo.description,
+    stars: repo.stargazers_count,
+    forks: repo.forks_count,
+    license: repo.license?.spdx_id,
+    topics: repo.topics || [],
+    avatar: repo.owner?.avatar_url,
+    owner: repo.owner?.login,
+    url: repo.html_url,
+    homepage: repo.homepage,
+    pushed: repo.pushed_at,
+    created: repo.created_at,
+    language: repo.language,
+    size: 0, // (GitHub's number counts all history; only the current files are fetched here, so it never warns)
+    fork: repo.fork,
+    isPrivate: repo.private,
+  };
+}
+
+/** every file's path and size @returns {Promise<Map<string, number>>} */
+async function listFiles(full) {
+  const res = await ask(`${API}/${full}/git/trees/HEAD?recursive=1`);
+  if (res.ok) {
+    const { tree } = await res.json();
+    return new Map(tree.filter((x) => x.type === 'blob').map((x) => [x.path, x.size || 0]));
+  }
+  if (res.status === 409) throw new Error(`${full} is empty: there’s no code in it yet.`);
+  if (res.status === 404)
+    throw new Error(
+      `Couldn’t find ${full} on GitHub. Is the name right, and is it public? Private projects need the Mac app.`,
+    );
+  // GitHub's hourly limit for this connection: the mirror has most projects' file lists
+  const mirror = await fetch(`${LIST}/${full}@HEAD?structure=flat`).catch(() => null);
+  if (mirror?.ok) {
+    const { files } = await mirror.json();
+    return new Map(files.map((f) => [f.name.replace(/^\//, ''), f.size || 0]));
+  }
+  const reset = +res.headers.get('x-ratelimit-reset') * 1000;
+  const mins = reset > Date.now() ? Math.ceil((reset - Date.now()) / 60000) : 0;
+  throw new Error(
+    mins
+      ? `GitHub lets each connection open about 30 projects an hour, and yours has. Try again in ${mins} min, or open one that’s ready instantly.`
+      : 'GitHub is busy right now. Try again in a minute.',
+  );
+}
+
+async function fetchText(full, path) {
+  const raw = await fetch(`${RAW}/${full}/HEAD/${enc(path)}`).catch(() => null);
+  if (raw?.ok) return raw.text();
+  if (raw && raw.status === 404) return null;
+  const mirror = await fetch(`${CDN}/${full}@HEAD/${enc(path)}`).catch(() => null);
+  return mirror?.ok ? mirror.text() : null;
+}
+
+/** @param {string} full @param {(p: { phase: string, pct: number }) => void} [onProgress] */
+export async function fetchRepo(full, onProgress) {
+  if (!REPO.test(full)) throw new Error('That doesn’t look like owner/name.');
+  const root = `gh:${full}`;
+  const src = { kind: 'github', root, name: full, full };
+  if (OPEN.has(root)) return src;
+  onProgress?.({ phase: 'receiving', pct: 0 });
+  const sizes = await listFiles(full);
+  const all = [...sizes.keys()].filter((p) => {
+    const parts = p.split('/');
+    return parts.length <= 13 && !parts.some(core.skipName);
+  });
+  let total = 0;
+  const { picked, of } = core.pickFiles(all, MAX_FILES);
+  // the readme and manifests first, then small files before big ones, until the budget is used
+  const first = (p) =>
+    /(^|\/)(readme[^/]*|package\.json|pyproject\.toml|requirements[^/]*\.txt|go\.mod|cargo\.toml)$/i.test(
+      p,
+    )
+      ? 0
+      : 1;
+  const wanted = picked
+    .filter((p) => sizes.get(p) <= MAX_FILE)
+    .sort((a, b) => first(a) - first(b) || sizes.get(a) - sizes.get(b))
+    .filter((p) => (total += sizes.get(p)) <= MAX_TOTAL);
+  const texts = new Map();
+  let next = 0;
+  let done = 0;
+  const worker = async () => {
+    while (next < wanted.length) {
+      const path = wanted[next++];
+      const text = await fetchText(full, path);
+      if (text != null) texts.set(path, text);
+      onProgress?.({ phase: 'receiving', pct: Math.round((++done / wanted.length) * 100) });
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  if (wanted.length && texts.size < wanted.length / 2) throw new Error(OFFLINE);
+  keepOpen(root, { texts, all, sizes, of, picked });
+  return src;
+}
+
+export async function analyze(root, name) {
+  const full = fullOf(root);
+  if (!full) throw new Error('That project isn’t open in Bento any more. Open it again.');
+  if (!OPEN.has(root)) await fetchRepo(full);
+  const { texts, all, sizes } = OPEN.get(root);
+  const facts = core.analyzeFiles({
+    all,
+    read: (p) => texts.get(p) ?? null,
+    size: (p) => sizes.get(p) || 0,
+    root,
+    name,
+    max: MAX_FILES,
+  });
+  if (!facts.files.length) throw new Error(`There’s no code in ${full} that Bento can read.`);
+  return facts;
+}
+
+export async function readFile(root, path) {
+  const full = fullOf(root);
+  if (!full) throw new Error('That project isn’t open in Bento any more. Open it again.');
+  const have = OPEN.get(root)?.texts.get(path);
+  if (have != null) return have;
+  const text = await fetchText(full, path);
+  if (text == null) throw new Error('GitHub didn’t send this file.');
+  return text;
+}
+
+export async function search(root, words) {
+  const full = fullOf(root);
+  if (!full) return [];
+  // (a project reopened from this browser has its facts, but not every file's text: fetched when a question needs them)
+  if (!OPEN.has(root)) await fetchRepo(full).catch(() => {});
+  const project = OPEN.get(root);
+  if (!project) return [];
+  const ws = [...new Set((words || []).map((w) => String(w).toLowerCase()))]
+    .filter((w) => w.length >= 3)
+    .slice(0, 10);
+  return ws.length
+    ? core.searchFiles([...project.texts.keys()], ws, (p) => project.texts.get(p))
+    : [];
+}
+
+export const forget = (full) => OPEN.delete(`gh:${full}`);

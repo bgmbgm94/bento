@@ -181,3 +181,37 @@ document.addEventListener(
   },
   true,
 );
+
+// a phone or tablet can't install a Mac app: there, trying it is the main button, and the download becomes "send it to
+// my Mac" (share, or copy the link). An iPad says it's a Mac, but a Mac has no touch screen.
+const handheld =
+  /iPhone|iPad|Android/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+if (handheld) {
+  const tryIt = $('[data-try]');
+  tryIt.classList.remove('ghost');
+  tryIt.textContent = 'Try it right here';
+  $$('[data-dl]').forEach((a) => {
+    if (a.closest('.hero .ctas')) {
+      a.hidden = true;
+      return;
+    }
+    a.textContent = 'Try it';
+    a.href = 'try/';
+  });
+  const fine = $('.hero .fine');
+  if (fine) fine.textContent = 'Nothing to install. No account needed to start.';
+  const send = $('[data-send]');
+  send.hidden = false;
+  send.addEventListener('click', async () => {
+    count('click', 'send-to-mac');
+    const url = 'https://takeitapart.app/';
+    try {
+      if (navigator.share) await navigator.share({ title: 'Bento for Mac', url });
+      else {
+        await navigator.clipboard.writeText(url);
+        send.textContent = 'Link copied';
+      }
+    } catch {}
+  });
+}

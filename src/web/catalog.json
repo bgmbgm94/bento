@@ -1,0 +1,48 @@
+{
+  "about": "The AI the web version talks to (src/web/ai.js), in the same shape as electron/ai-catalog.json.",
+  "id": "openrouter",
+  "name": "OpenRouter",
+  "maker": "OpenRouter",
+  "bin": "openrouter",
+  "plan": "Your OpenRouter account",
+  "slug": "openrouter",
+  "color": "#6467F2",
+  "install": [],
+  "default": "openrouter:free",
+  "fast": "openrouter:free",
+  "models": [
+    {
+      "id": "openrouter:free",
+      "label": "Free models",
+      "short": "Free",
+      "what": "Costs nothing. Up to 50 requests a day.",
+      "speed": 2,
+      "depth": 2,
+      "tag": "free"
+    },
+    {
+      "id": "openrouter:anthropic/claude-sonnet-5.5",
+      "label": "Claude Sonnet",
+      "short": "Sonnet",
+      "what": "Clear lessons and good code. Uses your OpenRouter credit.",
+      "speed": 2,
+      "depth": 3
+    },
+    {
+      "id": "openrouter:openai/gpt-6.1-sol",
+      "label": "GPT Sol",
+      "short": "Sol",
+      "what": "A strong all-rounder. Uses your OpenRouter credit.",
+      "speed": 2,
+      "depth": 3
+    },
+    {
+      "id": "openrouter:google/gemini-3.8-flash",
+      "label": "Gemini Flash",
+      "short": "Flash",
+      "what": "Fast answers. Uses your OpenRouter credit.",
+      "speed": 3,
+      "depth": 2
+    }
+  ]
+}

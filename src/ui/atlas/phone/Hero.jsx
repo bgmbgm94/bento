@@ -20,6 +20,8 @@ export function Hero({
   const name = full.split('/').pop();
   const owner = full.includes('/') ? full.split('/')[0] : '';
   const main = langs[0];
+  // a big project: Bento read a fair sample of it, and says so
+  const sampled = facts.readOf > facts.totals.files;
   const kind = gist?.kind || '';
   const kindIc = /web|site|blog|shop|store/i.test(kind)
     ? 'globe'
@@ -47,8 +49,8 @@ export function Hero({
             : main[0],
       `${Math.round((main[1] / totalL) * 100)}% of it`,
     ],
-    ['Files', fmtN(facts.totals.code), 'of code'],
-    ['Lines', fmtN(facts.totals.lines), 'of code'],
+    ['Files', fmtN(facts.totals.code), sampled ? `read of ${fmtN(facts.readOf)}` : 'of code'],
+    ['Lines', fmtN(facts.totals.lines), sampled ? 'in those' : 'of code'],
     tools.length > 0 && ['Tools', String(tools.length), 'from outside'],
     pushed && ['Updated', short(pushed), /\d/.test(pushed) ? 'ago' : ''],
   ].filter(Boolean);

@@ -1,12 +1,18 @@
-// Bento on the web (takeitapart.app/try): the same app, in any browser, with no AI behind it. Everything that ships
-// already written works: the clever ideas, the path, puzzles, the daily bug, simulations and the featured apps taken
-// apart, with lesson code running right in the page. Anything that needs an AI (a new question, a follow-up, taking
-// apart another repo or a website) opens a sheet pointing to the Mac app instead. Built by `npm run build:web`.
+// Bento on the web (takeitapart.app/try): the same app, in any browser, on a phone or a computer, with no server behind
+// it. Everything already written works with nothing set up, lesson code runs right in the page, and any public GitHub
+// repo is taken apart here too (web/repo.js). Questions need an AI: you sign in to one with free models (web/ai.js)
+// and your browser talks to it directly. Opening a folder and taking a website apart are the Mac app's. Anything that
+// needs an AI or the Mac opens one sheet (ui/WebBar.jsx). Built by `npm run build:web`.
+import FEATURED from './atlas-featured.json';
+import * as ai from './web/ai.js';
+import * as keep from './web/keep.js';
+import { setVoice } from './web/language.js';
 import { PLAY_SHIM } from './runtime/playShim.js';
 
 export const WEB = import.meta.env.VITE_BENTO_WEB === '1';
 
-export const MAC_ONLY = 'That needs the free Mac app: it uses the AI you already have.';
+export const NEEDS_AI = 'Connect an AI to ask. It takes a minute, and there’s a free one.';
+export const MAC_ONLY = 'That needs the free Mac app.';
 export const DOWNLOAD = 'https://takeitapart.app/';
 
 // anonymous counts for Lin's dashboard, the same counter as the website's (site/main.js): one row per event, no cookies,
@@ -44,21 +50,31 @@ export const countOnce = (ev, key, detail) => {
   count(ev, detail);
 };
 
-// ask the page to show the "get the Mac app" sheet (ui/WebBar.jsx listens)
-export const needsMac = (what) => {
+// ask the page to show the "connect an AI" or "get the Mac app" sheet (ui/WebBar.jsx listens). then: what to pick up
+// again once an AI is connected: { repo } or { q, o }
+/** @param {string} [what] @param {{ repo?: string, q?: string, o?: any } | null} [then] */
+export const needsMac = (what, then = null) => {
   count('needs_mac', what);
   try {
-    window.dispatchEvent(new CustomEvent('bento:needs-mac', { detail: what || null }));
+    window.dispatchEvent(new CustomEvent('bento:needs-mac', { detail: { what, then } }));
   } catch {}
 };
+// only the Mac app can do this
 const refuse = (what) => {
   needsMac(what);
   return Promise.reject(new Error(MAC_ONLY));
 };
+// what people use here, as a kind of click (the counter's list of events is short): try:open, try:share…
+export const used = (what) => count('click', `try:${what}`);
+export const aiReady = () => WEB && ai.ready();
 
-// a featured repo's files come straight from GitHub, read-only
-const RAW = 'https://raw.githubusercontent.com';
-const gh = (root) => (String(root).startsWith('gh:') ? String(root).slice(3) : null);
+// a page that can be sent to someone: opening it takes that project apart
+export const shareLink = (full) => `${DOWNLOAD}try/?repo=${full}`;
+
+// reading a project is loaded the first time you open one
+const repo = () => import('./web/repo.js');
+const prompts = () => import('../electron/prompts.cjs');
+const progress = new Set();
 
 // a lesson's web page (runtime/runner.js runWeb): the Mac app serves it on its own origin; here it goes into a
 // sandboxed frame (public/web-play.html, ui/Viz.jsx) with no access to this page. Same little script as the app's (electron/play-shim.cjs:
@@ -81,34 +97,73 @@ export const playDoc = (id) => PLAY.get(id) || '';
 export const webBridge = {
   web: true,
   playPut,
-  ask(_model, _prompt, { error }, kind) {
-    needsMac(kind);
-    setTimeout(() => error?.(MAC_ONLY), 0);
-    return () => {};
+  providers: async () => ({ openrouter: ai.ready(), gh: false }),
+  setPrefs: ({ voice }) => setVoice(voice),
+  aiReady: () => ai.ready(),
+  ask(model, prompt, { chunk, think, done, error }, kind) {
+    if (!ai.ready()) {
+      needsMac(kind || 'lesson');
+      setTimeout(() => error?.(NEEDS_AI), 0);
+      return () => {};
+    }
+    const stop = new AbortController();
+    let n = 0;
+    prompts()
+      .then(({ SYSTEM, ATLAS_SYSTEM, SITE_SYSTEM }) =>
+        ai.run({
+          model,
+          system: kind === 'atlas' ? ATLAS_SYSTEM : kind === 'site' ? SITE_SYSTEM : SYSTEM,
+          prompt,
+          signal: stop.signal,
+          onText: (t) => !stop.signal.aborted && chunk?.(t),
+          onThink: (t) => !stop.signal.aborted && think?.({ text: t, n: ++n }),
+        }),
+      )
+      .then(() => !stop.signal.aborted && done?.())
+      .catch((err) => !stop.signal.aborted && error?.(err.message));
+    return () => stop.abort();
   },
-  quick: () => refuse('quick'),
-  cacheGet: async () => null,
-  cachePut: async () => {},
-  atlasReopen: async () => false,
-  atlasList: async () => [],
-  atlasFetch: async (full) => {
-    countOnce('repo', full, full);
-    return { kind: 'github', full, root: `gh:${full}` };
+  async quick(model, prompt) {
+    if (!ai.ready()) {
+      needsMac('quick');
+      throw new Error(NEEDS_AI);
+    }
+    const { QUICK_SYSTEM } = await prompts();
+    return ai.run({ model, system: QUICK_SYSTEM, prompt });
   },
-  async readFile(root, filePath) {
-    const full = gh(root);
-    if (!full) throw new Error(MAC_ONLY);
-    const res = await fetch(
-      `${RAW}/${full}/HEAD/${String(filePath).split('/').map(encodeURIComponent).join('/')}`,
-    );
-    if (!res.ok) throw new Error(`GitHub didn’t send this file (${res.status}).`);
-    return res.text();
+  cacheGet: (key) => keep.get(key),
+  cachePut: (key, value) => keep.put(key, value),
+  atlasReopen: async (root) => String(root || '').startsWith('gh:'),
+  atlasList: async () =>
+    (await keep.all())
+      .filter((x) => x.src?.full)
+      .map((x) => ({
+        key: x.src.full,
+        name: x.name,
+        kind: 'github',
+        full: x.src.full,
+        root: x.src.root,
+        at: x.at,
+      })),
+  onAtlasProgress(cb) {
+    progress.add(cb);
+    return () => progress.delete(cb);
   },
-  atlasMeta: () => refuse('repo'),
-  atlasAnalyze: () => refuse('repo'),
-  atlasRefresh: () => refuse('repo'),
-  atlasSearch: () => refuse('repo'),
-  // browsing GitHub works (straight from the visitor's browser); taking a result apart is the Mac app's
+  async atlasFetch(full) {
+    countOnce('repo', full, FEATURED[full] ? full : 'own'); // which of the ready ones; never the name of yours
+    // a featured project is already taken apart: its files are fetched one by one, when you open them
+    if (FEATURED[full]) return { kind: 'github', name: full, full, root: `gh:${full}` };
+    return (await repo()).fetchRepo(full, (p) => progress.forEach((cb) => cb(full, p)));
+  },
+  readFile: async (root, filePath) => (await repo()).readFile(root, filePath),
+  atlasMeta: async (full) => (await repo()).meta(full),
+  atlasAnalyze: async (root, name) => (await repo()).analyze(root, name),
+  async atlasRefresh(full) {
+    (await repo()).forget(full);
+    await keep.put(full, null);
+  },
+  atlasSearch: async (root, words) => (await repo()).search(root, words),
+  // browsing GitHub, straight from the visitor's browser
   /**
    * @param {string} query
    * @param {{ limit?: number, language?: string, stars?: string, size?: string }} [opts]
@@ -143,7 +198,8 @@ export const webBridge = {
     }));
   },
   findProject: () => Promise.reject(new Error(MAC_ONLY)),
-  ghCode: () => refuse('repo'),
+  ghCode: () => refuse('github'),
+  ghFork: () => refuse('github'),
   siteInspect: () => refuse('site'),
   openFolder: async () => {
     needsMac('folder');

@@ -49,6 +49,22 @@ const devCsp = {
 // The web version (src/web.js, takeitapart.app/try) reads a featured project's files and searches repos straight from
 // GitHub, so its page may also connect there; and a lesson's web page runs in a sandboxed frame of its own (public/web-play.html). Only that build gets this.
 const WEB = process.env.VITE_BENTO_WEB === '1';
+const WEB_HEAD = `<title>Bento: take software apart</title>
+    <meta name="description" content="Paste any GitHub link and see how it works, right here. Nothing to install." />
+    <meta property="og:title" content="Take any app apart" />
+    <meta property="og:description" content="Paste a GitHub link and see how it works, right in your browser." />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18171b" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Bento" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./web.webmanifest" />`;
 const webCsp = {
   name: 'bento-web-csp',
   apply: 'build',
@@ -57,9 +73,11 @@ const webCsp = {
       ? html
           .replace(
             "connect-src 'self'",
-            "connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://cykxdotlcscwrnwgdtwl.supabase.co",
+            "connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com https://cdn.jsdelivr.net https://openrouter.ai https://cykxdotlcscwrnwgdtwl.supabase.co",
           )
           .replace('frame-src play:', "frame-src 'self'")
+          // it can sit on a phone's Home Screen like an app, and looks right when its link is shared
+          .replace('<title>Bento</title>', WEB_HEAD)
       : html,
 };
 

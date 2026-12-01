@@ -1,0 +1,454 @@
+/* takeitapart.app/try (web.js): the start (ui/WebStart.jsx, ui/PullApart.jsx), the sheet and pill (ui/WebBar.jsx), and
+   the card on a project with no AI explanation yet (ui/atlas/PlainCard.jsx) */
+.wst {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wst-in {
+  width: min(620px, 100%);
+  margin: 0 auto;
+  padding: 44px 24px 120px;
+}
+.wst-h {
+  margin: 0;
+  text-align: center;
+  font: 700 46px/1.05 var(--serif);
+  letter-spacing: -0.03em;
+}
+.wst h2 {
+  margin: 0 0 12px;
+  font: 650 22px/1.2 var(--sans);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.pull {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pull-say {
+  margin: 0 0 18px;
+  min-height: 24px;
+  font-size: 17px;
+  color: var(--ink-2);
+  animation: pull-in 0.35s both;
+}
+@keyframes pull-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* closed, the two layers underneath peek out below the first; open, the three stand apart */
+.pull-box {
+  position: relative;
+  width: min(330px, 100%);
+  height: 148px;
+  transition: height 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.pull.open .pull-box {
+  height: 336px;
+}
+.pull-l {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 124px;
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+  transition:
+    transform 0.55s cubic-bezier(0.2, 1.1, 0.3, 1),
+    height 0.4s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.pull-see {
+  z-index: 3;
+}
+.pull-rule {
+  z-index: 2;
+  background: var(--violet-soft);
+  transform: translateY(11px) scale(0.95);
+}
+.pull-memory {
+  z-index: 1;
+  background: var(--mint-soft);
+  transform: translateY(22px) scale(0.9);
+}
+.pull.open .pull-l {
+  height: 98px;
+}
+.pull.open .pull-rule {
+  transform: translateY(118px);
+}
+.pull.open .pull-memory {
+  transform: translateY(236px);
+}
+.pull-l.now {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.pull-tag {
+  position: absolute;
+  left: 14px;
+  top: 9px;
+  font: 600 12px var(--sans);
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.pull.open .pull-tag {
+  opacity: 1;
+}
+.pull:not(.open) .pull-rule > *,
+.pull:not(.open) .pull-memory > * {
+  opacity: 0;
+}
+.pull-like {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 128px;
+  height: 64px;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--bg-2);
+  font: 700 28px var(--round);
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.15s;
+}
+.pull.open .pull-like {
+  height: 54px;
+  margin-top: 10px;
+}
+.pull-like:active {
+  transform: scale(0.94);
+}
+.pull-like svg {
+  fill: none;
+  stroke: var(--rose);
+  stroke-width: 2;
+}
+.pull-like svg.on {
+  fill: var(--rose);
+}
+.pull-like b,
+.pull-memory b {
+  animation: pull-pop 0.35s;
+}
+@keyframes pull-pop {
+  40% {
+    transform: scale(1.28);
+  }
+}
+.pull-like b,
+.pull-memory b {
+  display: inline-block;
+}
+.pull-code {
+  margin-top: 8px;
+  font: 500 17px var(--mono);
+  white-space: nowrap;
+}
+.pull-code i {
+  font-style: normal;
+  color: var(--ink-3);
+}
+.pull-num {
+  min-width: 44px;
+  height: 44px;
+  margin: -10px 0;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1.5px solid var(--violet);
+  color: var(--violet-ink);
+  font: 700 18px var(--mono);
+}
+.pull-sum {
+  height: 18px;
+  font: 500 13px var(--mono);
+  color: var(--ink-3);
+}
+/* the next thing to press breathes */
+.pull .pull-hint {
+  animation: pull-breathe 1.5s ease-in-out infinite;
+}
+@keyframes pull-breathe {
+  50% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+}
+.pull-pull {
+  margin-top: 8px;
+  min-height: 48px;
+  padding: 6px 24px 8px;
+  border-radius: 999px;
+  font: 600 16px var(--sans);
+  color: var(--accent-ink);
+  touch-action: none;
+  cursor: grab;
+}
+.pull-pull i {
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 6px;
+  border-radius: 9px;
+  background: var(--line-2);
+}
+.wst-next {
+  margin-top: 30px;
+}
+.wst-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+}
+.wst-box:focus-within,
+.wst-box.nudge {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.wst-box input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 17px var(--sans);
+}
+.wst-go {
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 15px var(--sans);
+}
+.wst-go:disabled {
+  background: var(--bg-3);
+  color: var(--ink-4);
+}
+.wst-apps {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.wst-app {
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-align: center;
+}
+.wst-app img {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 5px;
+  border-radius: 12px;
+}
+.wst-app b,
+.wst-app span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wst-app b {
+  font: 600 14.5px var(--sans);
+}
+.wst-app span {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.wst-ideas {
+  margin-top: 44px;
+}
+.wst-foot {
+  margin-top: 36px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.wst-foot p {
+  margin: 8px 0;
+}
+.wst-foot a {
+  color: inherit;
+}
+.app.phone .wst-in {
+  padding: 8px 16px 40px;
+}
+.app.phone .wst-h {
+  font-family: var(--sans);
+  font-size: 34px;
+}
+.app.phone .wst-next {
+  margin-top: 14px;
+}
+
+/* the sheet */
+.web-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 16, 12, 0.32);
+  backdrop-filter: blur(3px);
+}
+.web-sheet {
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 26px 22px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 24px;
+  background: var(--popover);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+}
+.web-sheet h2 {
+  margin: 0 0 6px;
+  font: 650 23px/1.2 var(--sans);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.wst-opt {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+}
+.wst-opt b {
+  font: 600 17px var(--sans);
+}
+.wst-opt span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.wst-opt.main {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.wst-opt.main b,
+.wst-opt.main span {
+  color: var(--bg);
+}
+.wst-fine {
+  margin: 2px 6px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.wst-close {
+  min-height: 44px;
+  font: 500 16px var(--sans);
+  color: var(--ink-2);
+}
+@media (max-width: 700px) {
+  .web-veil {
+    place-items: end center;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .web-sheet {
+    animation: wst-up 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+}
+@keyframes wst-up {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+/* the pill is a computer's; a phone has the line at the bottom of Learn, and the AI in its drawer */
+body.web:has(.app.phone) .web-pill,
+body.web.web-ai .web-pill {
+  display: none;
+}
+body.web:has(.app.phone) .side-foot,
+body.web.web-ai .side-foot {
+  visibility: visible;
+}
+.web-note {
+  position: fixed;
+  z-index: 1001;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+}
+.plain-card {
+  margin: 14px 24px 0;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.plain-card b {
+  display: block;
+  color: var(--ink);
+}
+.plain-card .btn {
+  flex: none;
+}
+.app.phone .plain-card {
+  margin: 8px 16px 0;
+}
+.app.phone .plain-card .btn {
+  min-height: 44px;
+  border-radius: 999px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pull *,
+  .web-sheet {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -20,7 +20,7 @@ import { RACES } from '../races.js';
 import { puzzleLesson, codeParts, codeOf, englishMap } from '../puzzles.js';
 import { modelLabel } from '../ui/Side.jsx';
 import { tidyLesson } from '../verify.js';
-import { WEB, countOnce, needsMac } from '../web.js';
+import { WEB, aiReady, countOnce, needsMac } from '../web.js';
 
 export const RACE_LESSONS = RACES.map((r) => ({
   ...emptyLesson(r.q, r),
@@ -123,10 +123,12 @@ export default function useLessons({
   // asking for a new lesson
   const askLesson = useCallback(
     (question, options = {}) => {
-      if (WEB) {
-        needsMac('lesson');
+      // the web version with no AI connected yet: offer one, then come back to this question
+      if (WEB && !aiReady()) {
+        const { mode, lang, level } = options;
+        needsMac('lesson', question ? { q: question, o: { mode, lang, level } } : null);
         return null;
-      } // the web version has no AI: new lessons are the Mac app's
+      }
       const model = options.model || settings.model;
       const lang = options.lang || settings.lang;
       const level = options.level || settings.level;

@@ -2,8 +2,12 @@
 // Mac has, which one to fall back to when one can't answer, and how a plan's usage reads in plain words. The same
 // list the app itself uses (electron/ai-catalog.json), so the two never disagree.
 import CAT from '../electron/ai-catalog.json';
+import WEB_AI from './web/catalog.json';
 
-export const PROVIDERS = CAT.providers;
+// (takeitapart.app/try talks to one AI service, straight from the browser: web/ai.js)
+/** @type {typeof CAT.providers} */
+export const PROVIDERS =
+  import.meta.env?.VITE_BENTO_WEB === '1' ? [/** @type {any} */ (WEB_AI)] : CAT.providers;
 export const GITHUB = CAT.github;
 const BY = Object.fromEntries(PROVIDERS.map((p) => [p.id, p]));
 export const MODELS = PROVIDERS.flatMap((p) => p.models.map((m) => ({ ...m, prov: p.id })));

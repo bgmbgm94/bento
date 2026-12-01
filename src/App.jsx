@@ -12,7 +12,7 @@ import { addWord } from './progress.js';
 import { PRE, loadPrebuilt } from './prebuilt.js'; // lessons that ship already written, loaded just after the first screen
 import { SKILLS } from './skills.js';
 import { load, save } from './store.js';
-import { WEB } from './web.js';
+import { WEB, needsMac } from './web.js';
 
 import {
   useAgentBridge,
@@ -45,6 +45,8 @@ import Compare from './ui/Compare.jsx';
 import Explore from './ui/Explore.jsx';
 import FindBar from './ui/FindBar.jsx';
 import Home from './ui/Home.jsx';
+import WebStart from './ui/WebStart.jsx';
+import useWebStart from './hooks/useWebStart.js';
 import Icon from './ui/Icons.jsx';
 import Ideas from './ui/Ideas.jsx';
 import KeySheet from './ui/KeySheet.jsx';
@@ -298,6 +300,12 @@ export default function App() {
     projects,
     view,
   });
+  // takeitapart.app/try: back from connecting an AI, or opened from a shared link
+  const webNotice = useWebStart({
+    askLesson,
+    openRepo,
+    refreshProviders: () => api.providers().then(setProviders),
+  });
   const setView = (v) => {
     if (v === 'bug') {
       openDaily();
@@ -480,7 +488,7 @@ export default function App() {
         providers={providers}
         user={user}
         progress={progress}
-        onSetup={() => setOnb(1)}
+        onSetup={() => (WEB ? needsMac('connect') : setOnb(1))}
         onSettings={() => {
           setShowSettings(true);
           setDrawer(false);
@@ -527,7 +535,8 @@ export default function App() {
           onClose={() => setShowSettings(false)}
           onSetup={() => {
             setShowSettings(false);
-            setOnb(1);
+            if (WEB) needsMac('connect');
+            else setOnb(1);
           }}
           onOpenData={() => api.openData?.()}
           packs={packs}
@@ -585,7 +594,7 @@ export default function App() {
               {
                 label: 'Connections & setup',
                 icon: <Icon name="plus" size={15} />,
-                run: () => setOnb(1),
+                run: () => (WEB ? needsMac('connect') : setOnb(1)),
               },
               {
                 label: 'Open a folder on this Mac',
@@ -687,7 +696,25 @@ export default function App() {
             </div>
           );
         })()}
-        {view === 'home' && (
+        {webNotice && (
+          <div className="web-note" role="status">
+            {webNotice}
+          </div>
+        )}
+        {view === 'home' && WEB && (
+          <WebStart
+            builtins={builtins}
+            samples={SAMPLES}
+            onAsk={onAsk}
+            onOpen={openLesson}
+            onOpenAt={openRepoAt}
+            onOpenRepo={openRepo}
+            onOpenSite={openSite}
+            onScratch={() => newScratch()}
+            onSim={openSim}
+          />
+        )}
+        {view === 'home' && !WEB && (
           <Home
             builtins={builtins}
             skyDots={skyDots}
@@ -726,7 +753,7 @@ export default function App() {
             onOpenRepo={openRepo}
             onScratch={() => newScratch()}
             onSim={openSim}
-            onSetup={() => setOnb(1)}
+            onSetup={() => (WEB ? needsMac('connect') : setOnb(1))}
             onSuggest={async (rs) => {
               const list = rs
                 .slice(0, 25)
@@ -913,7 +940,7 @@ export default function App() {
             repos={repos}
             loadRepos={loadRepos}
             user={user}
-            onConnectGitHub={api.remote ? null : () => setOnb(1)}
+            onConnectGitHub={api.remote || WEB ? null : () => setOnb(1)}
           />
         )}
         {view === 'atlas' && atlases[atlasKey] && (

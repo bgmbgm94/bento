@@ -612,3 +612,8 @@ h2 {
     margin-left: 0;
   }
 }
+
+/* a phone: no Mac download buttons (main.js) */
+.ctas [hidden] {
+  display: none;
+}

@@ -67,6 +67,11 @@ export default function useLibrary({
   const narrate = (key, model = settings.model, firstErr = null) => {
     const atlas = atlasRef.current[key];
     if (!atlas?.facts) return;
+    // the web version with no AI connected: everything Bento works out by itself, without the written explanation
+    if (api.aiReady && !api.aiReady()) {
+      patchAtlas(key, { status: 'plain', error: null });
+      return;
+    }
     patchAtlas(key, { status: 'narrating', narr: emptyNarr(), error: null });
     const parser = ndjsonParser((block) => {
       patchAtlas(key, (a) => ({ narr: applyNarr(a.narr || emptyNarr(), block) }));

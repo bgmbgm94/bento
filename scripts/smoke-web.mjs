@@ -2,7 +2,7 @@
 // served together the way .github/workflows/pages.yml puts them, then opened in Chromium on a computer and WebKit on
 // an iPhone. It checks the site loads, /try opens on Learn, every tab opens without an error, and a Python lesson
 // runs in the page (Pyodide must load from /try/pyodide/, not the site's root). The visit counter is blocked, so
-// nothing is counted.
+// nothing is counted. GitHub and the AI are played by this script.
 //
 //   npm run build:web && node scripts/smoke-web.mjs
 // WebKit comes from Playwright (npx playwright-core install webkit chromium); WK=/path/to/pw_run.sh picks another build.
@@ -103,6 +103,81 @@ for (const { label, type, device, launch = {} } of browsers) {
       });
     } catch {}
   });
+  // GitHub and the AI are played by this script: nothing is fetched from them, and no AI is asked
+  const json = (body, status = 200) => ({
+    status,
+    contentType: 'application/json',
+    headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+    body: JSON.stringify(body),
+  });
+  const FILES = {
+    'package.json': '{"name":"tiny","dependencies":{"react":"18"}}',
+    'src/index.js': "import { add } from './add.js';\nimport React from 'react';\nadd(1, 2);",
+    'src/add.js': 'export const add = (a, b) => a + b;',
+  };
+  const asked = [];
+  let limited = false; // GitHub's hourly limit reached
+  await context.route('https://api.github.com/**', (route) => {
+    const url = route.request().url();
+    if (limited) return route.fulfill(json({ message: 'rate limit' }, 403));
+    if (/\/git\/trees\//.test(url))
+      return route.fulfill(
+        json({
+          tree: Object.entries(FILES).map(([p, x]) => ({ path: p, type: 'blob', size: x.length })),
+        }),
+      );
+    if (/\/repos\//.test(url))
+      return route.fulfill(
+        json({ full_name: 'me/tiny', description: 'A tiny app', stargazers_count: 3, owner: {} }),
+      );
+    return route.fulfill(json({ items: [] }));
+  });
+  await context.route('https://data.jsdelivr.com/**', (route) =>
+    route.fulfill(
+      json({ files: Object.entries(FILES).map(([p, x]) => ({ name: `/${p}`, size: x.length })) }),
+    ),
+  );
+  await context.route('https://raw.githubusercontent.com/**', (route) => {
+    const file = new URL(route.request().url()).pathname.split('/HEAD/')[1];
+    return FILES[file]
+      ? route.fulfill({ ...json(null), contentType: 'text/plain', body: FILES[file] })
+      : route.fulfill({ ...json(null), status: 404, body: '' });
+  });
+  await context.route('https://avatars.githubusercontent.com/**', (route) => route.abort());
+  await context.route('https://openrouter.ai/**', async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (req.method() === 'OPTIONS') return route.fulfill(json({}));
+    if (url.pathname === '/auth') {
+      asked.push({ auth: url.searchParams });
+      const back = new URL(url.searchParams.get('callback_url'));
+      back.search = new URLSearchParams({ code: 'c0de', state: url.searchParams.get('state') });
+      // (a page, not a redirect: WebKit doesn't follow a faked one)
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: `<script>location.replace(${JSON.stringify(String(back))})</script>`,
+      });
+    }
+    asked.push({ path: url.pathname, body: req.postDataJSON(), key: req.headers().authorization });
+    if (url.pathname === '/api/v1/auth/keys') return route.fulfill(json({ key: 'test-key' }));
+    const blocks = [
+      { t: 'title', title: 'Made by the test', kicker: '', lang: 'javascript', concepts: [] },
+      { t: 'p', md: 'It works.' },
+      { t: 'code', file: 'a.js', code: 'show([1, 2])' },
+      { t: 'pseudo', lines: ['show two bars'] },
+    ];
+    const text = blocks.map((b) => JSON.stringify(b)).join('\n');
+    const sse = text
+      .match(/[\s\S]{1,40}/g)
+      .map((content) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`)
+      .join('');
+    return route.fulfill({
+      ...json(null),
+      contentType: 'text/event-stream',
+      body: `: OPENROUTER PROCESSING\n\n${sse}data: [DONE]\n\n`,
+    });
+  });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -117,13 +192,89 @@ for (const { label, type, device, launch = {} } of browsers) {
 
   await step('/try opens on Learn', async () => {
     await page.goto(`${base}/try/`);
-    await page.getByText('Ask anything').first().waitFor({ timeout: 30000 });
+    await page.locator('.pull-like').waitFor({ timeout: 30000 });
+  });
+
+  const press = (sel) =>
+    page
+      .locator(sel)
+      .first()
+      .evaluate((el) => el.click());
+  const enter = async (text) => {
+    await page.locator('.wst-box input').fill(text);
+    await page.locator('.wst-box').evaluate((form) => form.requestSubmit());
+  };
+  await step('the like button comes apart, and changing its rule changes it', async () => {
+    const likes = () => page.locator('.pull-like b').innerText();
+    await press('.pull-like');
+    await page.waitForTimeout(200);
+    if ((await likes()) !== '13') throw new Error(`13 expected, ${await likes()} shown`);
+    await press('.pull-pull');
+    await press('.pull-num');
+    await press('.pull-like');
+    await page.waitForTimeout(2200);
+    if ((await likes()) !== '23') throw new Error(`23 expected, ${await likes()} shown`);
+  });
+
+  await step('any public repo is taken apart, with no AI', async () => {
+    await enter('https://github.com/me/tiny');
+    await page.locator('.plain-card').waitFor({ timeout: 15000 });
+    const text = await page.locator('.atlas').innerText();
+    if (!/A tiny app/.test(text) || !/React/.test(text)) throw new Error('its facts are missing');
+  });
+
+  await step('opened again, it comes from this browser', async () => {
+    limited = true;
+    await page.goto(`${base}/try/?repo=me/tiny`);
+    await page.locator('.plain-card').waitFor({ timeout: 15000 });
+    if (/repo=/.test(page.url())) throw new Error('the link is still in the address bar');
+  });
+
+  await step('GitHub’s hourly limit: the mirror answers instead', async () => {
+    await page.goto(`${base}/try/?repo=you/other`);
+    await page.locator('.plain-card').waitFor({ timeout: 15000 });
+    limited = false;
+  });
+
+  await step(
+    'a question with no AI offers one, signs in, and comes back to the question',
+    async () => {
+      await page.goto(`${base}/try/`);
+      await page.locator('.pull-like').waitFor();
+      await enter('zyxwv qponm lkjih');
+      await page.locator('.web-sheet').waitFor();
+      await press('.wst-opt.main');
+      await page.locator('#content').getByText('It works.').first().waitFor({ timeout: 20000 });
+      const { auth } = asked.find((x) => x.auth);
+      if (auth.get('code_challenge_method') !== 'S256') throw new Error('no PKCE');
+      const swap = asked.find((x) => x.path === '/api/v1/auth/keys');
+      if (!swap.body.code_verifier || /code=/.test(page.url())) throw new Error('code left behind');
+      const chat = asked.find((x) => x.path === '/api/v1/chat/completions');
+      if (chat.key !== 'Bearer test-key') throw new Error('the key wasn’t used');
+      if (!chat.body.models.every((m) => /:free$|\/free$/.test(m))) throw new Error('not free');
+    },
+  );
+
+  await step('a sign-in this tab didn’t start is ignored', async () => {
+    await page.evaluate(() => localStorage.removeItem('bento.web.ai'));
+    await page.goto(`${base}/try/?code=stolen&state=x`);
+    await page.waitForTimeout(1200);
+    if (await page.evaluate(() => localStorage.getItem('bento.web.ai')))
+      throw new Error('signed in');
+  });
+
+  await step('/try opens again', async () => {
+    await page.goto(`${base}/try/`);
+    await page.locator('.pull-like').waitFor();
   });
 
   await step('every tab opens without an error', async () => {
     const tabs = ['Explore', 'Practice', 'Path', 'You', 'Learn'];
     for (const tab of tabs) {
-      await page.getByRole('button', { name: tab, exact: true }).first().click();
+      await page
+        .getByRole('button', { name: tab, exact: true })
+        .first()
+        .evaluate((el) => el.click());
       await page.waitForTimeout(400);
     }
     if (errors.length) throw new Error(errors[0]);

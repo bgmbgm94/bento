@@ -70,7 +70,7 @@ class Safety extends Component {
           <span className="b3" />
         </div>
         <h2>Something went wrong drawing this screen.</h2>
-        <p>Your lessons, words and progress are safe on this Mac.</p>
+        <p>Your lessons, words and progress are safe on this {WEB ? 'device' : 'Mac'}.</p>
         <pre>{String(this.state.err?.message || this.state.err).slice(0, 300)}</pre>
         <div className="crash-acts">
           <button

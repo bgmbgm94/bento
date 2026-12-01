@@ -5,10 +5,11 @@ import { api } from '../bridge.js';
 import { setUILanguage } from '../i18n.js';
 import { parseJSONLoose } from '../lesson.js';
 import { load, save } from '../store.js';
+import { WEB } from '../web.js';
 
 export default function useSettings() {
   const [settings, setSettingsRaw] = useState(() => ({
-    model: 'claude:sonnet',
+    model: WEB ? 'openrouter:free' : 'claude:sonnet',
     level: 'student',
     lang: 'python',
     ...load('bento.settings', {}),

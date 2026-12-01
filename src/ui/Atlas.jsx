@@ -21,6 +21,7 @@ import { FileList } from './atlas/FileExplorer.jsx';
 import { Donut, Language, Hotspots } from './atlas/Overview.jsx';
 import { Study } from './atlas/Study.jsx';
 import { Toolbelt } from './atlas/Toolbelt.jsx';
+import { PlainCard, ShareButton } from './atlas/PlainCard.jsx';
 import { mergeTools, findTool } from './atlas/toolModel.js';
 
 const SECTIONS = [
@@ -400,6 +401,7 @@ export default function Atlas({
                       Explanations failed · retry
                     </button>
                   ))}
+                <ShareButton full={atlas.src?.full} />
                 {atlas.src?.kind === 'github' && (
                   <>
                     <button
@@ -491,6 +493,8 @@ export default function Atlas({
         />
       )}
 
+      <PlainCard atlas={atlas} onExplain={onRetry} />
+
       {phone ? (
         // a phone: the app for anyone first, then the technical side, then the code (AtlasPhone.jsx)
         <PhoneAtlas
@@ -569,7 +573,11 @@ export default function Atlas({
                 <div className="vt-rows">
                   <div>
                     <b>{facts.totals.code}</b>
-                    <span>code files</span>
+                    <span>
+                      {facts.readOf > facts.totals.files
+                        ? `files read of ${fmtN(facts.readOf)}`
+                        : 'code files'}
+                    </span>
                   </div>
                   <div>
                     <b>{fmtN(facts.totals.lines)}</b>

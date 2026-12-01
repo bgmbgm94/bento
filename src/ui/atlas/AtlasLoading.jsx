@@ -1,12 +1,13 @@
 // What shows while a project is being brought in and taken apart.
 import { useState, useEffect } from 'react';
+import { WEB, aiReady } from '../../web.js';
 import { AskedBanner } from './AskBar.jsx';
 
 export function AtlasLoading({ atlas, facts, onRetry, onBig, asked, onIdeaInstead }) {
   const steps = [
-    ['clone', 'Bringing the code onto your Mac'],
+    ['clone', WEB ? 'Bringing the code into your browser' : 'Bringing the code onto your Mac'],
     ['read', 'Reading every file and following the imports'],
-    ['narr', 'Asking your model to explain it'],
+    ['narr', WEB && !aiReady() ? 'Drawing the picture' : 'Asking your model to explain it'],
   ];
   const real = facts ? 2 : atlas.status === 'cloning' ? 0 : atlas.status === 'reading' ? 1 : 2;
   const [at, setAt] = useState(0);

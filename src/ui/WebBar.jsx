@@ -1,78 +1,169 @@
-// The web version's two additions (web.js): a small pill saying this is Bento in a browser, and the sheet that
-// opens when you try something only the Mac app can do (a new question, another repo, a website).
-import { useEffect, useState } from 'react';
-import { DOWNLOAD, count } from '../web.js';
+// The web version's two additions (web.js): on a computer, a small pill pointing at the Mac app; and one sheet, opened
+// by anything that needs an AI ("connect one", with a free one ready to use right here) or the Mac app itself. On a
+// device that isn't a Mac, "get the app" becomes "send it to my Mac", since a download would be a dead end.
+import { useEffect, useRef, useState } from 'react';
+import { DOWNLOAD, aiReady, count, used } from '../web.js';
+import { connect, disconnect } from '../web/ai.js';
 
-const WHY = {
-  lesson: 'Asking your own questions',
-  quick: 'Asking about this',
-  repo: 'Taking apart any repo',
-  site: 'Taking apart a website',
-  folder: 'Opening your own code',
-  atlas: 'Reading a new project',
+const AI = {
+  lesson: 'Bring an AI to ask that.',
+  quick: 'Bring an AI to ask that.',
+  explain: 'Let an AI explain it.',
+  atlas: 'Let an AI explain it.',
+  connect: 'Bring an AI.',
 };
+const MAC = {
+  site: 'Taking a website apart needs the Mac app.',
+  folder: 'Opening your own code needs the Mac app.',
+  github: 'That needs the Mac app.',
+  mac: 'Bento for Mac.',
+};
+// (an iPad says it's a Mac; a Mac has no touch screen)
+const ON_MAC = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
 
 export default function WebBar() {
-  const [why, setWhy] = useState(null);
+  const [ask, setAsk] = useState(null); // { what, then }
+  const [sent, setSent] = useState(false);
+  const [going, setGoing] = useState('');
+  const [on, setOn] = useState(aiReady);
+  const sheet = useRef(null);
+  const back = useRef(null);
   useEffect(() => {
-    const on = (e) => setWhy(WHY[e.detail] || 'This');
-    addEventListener('bento:needs-mac', on);
-    return () => removeEventListener('bento:needs-mac', on);
-  }, []);
-  useEffect(() => {
-    if (!why) return undefined;
-    const esc = (e) => {
-      if (e.key === 'Escape') setWhy(null);
+    const show = (e) => {
+      back.current = document.activeElement;
+      setSent(false);
+      setGoing('');
+      setOn(aiReady());
+      setAsk(e.detail || {});
     };
-    addEventListener('keydown', esc);
-    return () => removeEventListener('keydown', esc);
-  }, [why]);
+    addEventListener('bento:needs-mac', show);
+    return () => removeEventListener('bento:needs-mac', show);
+  }, []);
+  const close = () => {
+    setAsk(null);
+    back.current?.focus?.();
+  };
+  useEffect(() => {
+    if (!ask) return undefined;
+    sheet.current?.querySelector('button, a')?.focus();
+    const key = (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key !== 'Tab') return;
+      const all = [...sheet.current.querySelectorAll('button, a')];
+      const edge = e.shiftKey ? all[0] : all[all.length - 1];
+      if (document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? all[all.length - 1] : all[0]).focus();
+    };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, [ask]);
+  useEffect(() => {
+    document.body.classList.toggle('web-ai', on);
+  }, [on]);
+
+  const signIn = async () => {
+    setGoing('Opening OpenRouter…');
+    used('connect');
+    try {
+      await connect(ask.then);
+    } catch {
+      setGoing('This browser blocked the sign-in. Try again outside a private window.');
+    }
+  };
+  const send = async () => {
+    count('get_mac', 'send');
+    const link = { title: 'Bento for Mac', url: DOWNLOAD };
+    try {
+      if (navigator.share) await navigator.share(link);
+      else {
+        await navigator.clipboard.writeText(DOWNLOAD);
+        setSent(true);
+      }
+    } catch {}
+  };
+  const mac = ON_MAC ? (
+    <a className="wst-opt" href={DOWNLOAD} target="_top" onClick={() => count('get_mac', 'sheet')}>
+      <b>Get Bento for Mac</b>
+      <span>Uses the Claude, ChatGPT, Gemini or Copilot you already have.</span>
+    </a>
+  ) : (
+    <button className="wst-opt" type="button" onClick={send}>
+      <b>{sent ? 'Link copied' : 'Send it to my Mac'}</b>
+      <span>There it uses the Claude, ChatGPT, Gemini or Copilot you already have.</span>
+    </button>
+  );
+  const what = ask?.what;
+  const wantsAI = ask && !(what in MAC);
   return (
     <>
       <a
         className="web-pill"
         href={DOWNLOAD}
         target="_top"
-        onClick={() => count('get_mac', 'pill')}
+        onClick={(e) => {
+          count('get_mac', 'pill');
+          if (ON_MAC) return;
+          e.preventDefault();
+          setAsk({ what: 'mac' });
+        }}
       >
         <span>
           <span className="web-dot" aria-hidden="true" />
-          Web preview
+          In your browser
         </span>
-        <b>Get the Mac app</b>
+        <b>{ON_MAC ? 'Get the Mac app' : 'On my Mac'}</b>
       </a>
-      {why && (
-        <div className="web-veil" onClick={() => setWhy(null)}>
+      {ask && (
+        <div className="web-veil" onClick={close}>
           <div
             className="web-sheet"
             role="dialog"
             aria-modal="true"
             aria-labelledby="web-sheet-h"
+            ref={sheet}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="onb-logo mini" aria-hidden="true">
-              <span className="b1" />
-              <span className="b2" />
-              <span className="b3" />
-            </div>
-            <h2 id="web-sheet-h">{why} needs the Mac app.</h2>
-            <p>
-              It uses the AI you already have (Claude, ChatGPT, Gemini or Copilot) to write new
-              lessons. Free, no account.
-            </p>
-            <div className="web-acts">
-              <a
-                className="btn"
-                href={DOWNLOAD}
-                target="_top"
-                onClick={() => count('get_mac', 'sheet')}
-              >
-                Get Bento for Mac
-              </a>
-              <button className="btn ghost" type="button" onClick={() => setWhy(null)} autoFocus>
-                Keep exploring
+            <h2 id="web-sheet-h">
+              {wantsAI ? (on ? 'Your AI is connected.' : AI[what] || AI.connect) : MAC[what]}
+            </h2>
+            {wantsAI && !on && (
+              <button className="wst-opt main" type="button" onClick={signIn} disabled={!!going}>
+                <b>Use a free one here</b>
+                <span>
+                  Sign in to OpenRouter. Up to 50 free requests a day, and it works on this device
+                  alone.
+                </span>
               </button>
-            </div>
+            )}
+            {wantsAI && on && (
+              <button
+                className="wst-opt"
+                type="button"
+                onClick={() => {
+                  disconnect();
+                  location.reload();
+                }}
+              >
+                <b>Disconnect</b>
+                <span>Forget the sign-in on this device. Your lessons stay.</span>
+              </button>
+            )}
+            {mac}
+            {going && (
+              <p className="wst-fine" role="status">
+                {going}
+              </p>
+            )}
+            {wantsAI && !on && (
+              <p className="wst-fine">
+                Your questions go straight from this browser to OpenRouter. Free models may keep
+                what you send, so don’t paste secrets. Bento has no server and never sees them.
+              </p>
+            )}
+            <button className="wst-close" type="button" onClick={close}>
+              Not now
+            </button>
           </div>
         </div>
       )}
