@@ -46,6 +46,7 @@ import Explore from './ui/Explore.jsx';
 import FindBar from './ui/FindBar.jsx';
 import Home from './ui/Home.jsx';
 import WebStart from './ui/WebStart.jsx';
+import Showcase from './ui/Showcase.jsx';
 import useWebStart from './hooks/useWebStart.js';
 import Icon from './ui/Icons.jsx';
 import Ideas from './ui/Ideas.jsx';
@@ -134,6 +135,7 @@ export default function App() {
   // the sidebar can close (⌘\ or its button) to give the page the whole window
   const [sideOpen, setSideOpen] = useState(() => load('bento.side', true));
   useEffect(() => save('bento.side', sideOpen), [sideOpen]);
+  const [show, setShow] = useState(null); // the web version's showcase: 'ask' | 'open'
   const desk = useRef(null);
   const cancels = useRef(new Map());
 
@@ -696,6 +698,20 @@ export default function App() {
             </div>
           );
         })()}
+        {show && (
+          <Showcase
+            key={show}
+            kind={show}
+            onKind={setShow}
+            desk={desk}
+            openLesson={openLesson}
+            setLessons={setLessons}
+            openRepo={openRepo}
+            setPane={setPane}
+            goHome={() => setViewRaw('home')}
+            phone={phone}
+          />
+        )}
         {webNotice && (
           <div className="web-note" role="status">
             {webNotice}
@@ -704,14 +720,11 @@ export default function App() {
         {view === 'home' && WEB && (
           <WebStart
             builtins={builtins}
-            samples={SAMPLES}
             onAsk={onAsk}
-            onOpen={openLesson}
             onOpenAt={openRepoAt}
             onOpenRepo={openRepo}
             onOpenSite={openSite}
-            onScratch={() => newScratch()}
-            onSim={openSim}
+            onShow={setShow}
           />
         )}
         {view === 'home' && !WEB && (

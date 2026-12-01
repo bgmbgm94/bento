@@ -13,7 +13,7 @@
   "models": [
     {
       "id": "openrouter:free",
-      "label": "Free models",
+      "label": "The free AI",
       "short": "Free",
       "what": "Costs nothing. Up to 50 requests a day.",
       "speed": 2,

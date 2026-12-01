@@ -78,7 +78,7 @@ export default function LessonScreen({
         onPathPage={() => setViewRaw('path')}
         lesson={current}
         streaming={streaming}
-        modelLabel={modelLabel(current.model || settings.model)}
+        modelLabel={current.builtin ? 'Bento' : modelLabel(current.model || settings.model)}
         onLink={setLinkRange}
         onLinkClick={(r) => {
           setLinkRange(r);

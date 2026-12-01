@@ -192,7 +192,7 @@ for (const { label, type, device, launch = {} } of browsers) {
 
   await step('/try opens on Learn', async () => {
     await page.goto(`${base}/try/`);
-    await page.locator('.pull-like').waitFor({ timeout: 30000 });
+    await page.locator('.wst-card').first().waitFor({ timeout: 30000 });
   });
 
   const press = (sel) =>
@@ -204,16 +204,91 @@ for (const { label, type, device, launch = {} } of browsers) {
     await page.locator('.wst-box input').fill(text);
     await page.locator('.wst-box').evaluate((form) => form.requestSubmit());
   };
-  await step('the like button comes apart, and changing its rule changes it', async () => {
-    const likes = () => page.locator('.pull-like b').innerText();
-    await press('.pull-like');
-    await page.waitForTimeout(200);
-    if ((await likes()) !== '13') throw new Error(`13 expected, ${await likes()} shown`);
-    await press('.pull-pull');
-    await press('.pull-num');
-    await press('.pull-like');
-    await page.waitForTimeout(2200);
-    if ((await likes()) !== '23') throw new Error(`23 expected, ${await likes()} shown`);
+  const next = async (say) => {
+    await press('.demo-btn');
+    await page.getByText(say).waitFor({ timeout: 8000 });
+    await page.waitForTimeout(900);
+    // nothing (a sheet, a drawer) may cover the bar, or there's no way on
+    const onTop = await page
+      .locator('.demo-btn')
+      .first()
+      .evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+    if (!onTop) throw new Error(`“${say}”: something covers Next`);
+  };
+  const noSheet = async () => {
+    if (await page.locator('.web-sheet').count()) throw new Error('a sheet got in the way');
+  };
+  await step('the showcase: a question becomes a lesson that runs, and changes', async () => {
+    await press('.wst-card');
+    await page.locator('.demo-bar').waitFor();
+    await page.locator('.demo-btn.go').waitFor({ timeout: 15000 });
+    await next('Its code is real');
+    await page.locator('.desk-stage .cgrid').waitFor({ timeout: 10000 });
+    await next('Every line, in plain words');
+    await next('One street closes');
+    await page.waitForTimeout(3000);
+    await noSheet();
+    await next('That’s a lesson');
+  });
+
+  await step('the showcase: an app, a part of it, its code', async () => {
+    await next('Bento draws the whole app');
+    await page.locator('.demo-btn.go').waitFor({ timeout: 8000 });
+    await next('Press any part');
+    await page.waitForTimeout(1500);
+    await next('real code');
+    await page.locator('.drawer[aria-label="File"]').waitFor({ timeout: 8000 });
+    await next('That’s Bento');
+    await press('.demo-btn');
+    await page.locator('.wst-card').first().waitFor();
+    await noSheet();
+  });
+
+  await step('editing code never brings up the sheet', async () => {
+    await page.evaluate(() =>
+      window.__openLesson({
+        id: 'web-edit',
+        q: 'edit me',
+        mode: 'explain',
+        lang: 'javascript',
+        level: 'student',
+        status: 'done',
+        title: 'Edit me',
+        kicker: '',
+        concepts: [],
+        story: [{ t: 'p', md: '.' }],
+        code: 'show([1, 2])',
+        file: 'a.js',
+        pseudo: ['show two bars'],
+        notes: [],
+        steps: [],
+        chat: [],
+        createdAt: Date.now(),
+        builtin: true,
+      }),
+    );
+    await page.locator('.cm-content').first().waitFor({ state: 'attached' });
+    await page.evaluate(() => {
+      const el = document.querySelector('.cm-content');
+      /** @type {any} */ (el).cmTile?.view?.dispatch?.({
+        changes: { from: 0, insert: 'show([3])\n' },
+      });
+      /** @type {any} */ (el).cmView?.view?.dispatch?.({
+        changes: { from: 0, insert: 'show([3])\n' },
+      });
+    });
+    const text = await page
+      .locator('.cm-content')
+      .first()
+      .evaluate((el) => el.textContent);
+    if (!text.includes('show([3])')) throw new Error('the edit didn’t happen');
+    await page.waitForTimeout(4500);
+    await noSheet();
+    await page.goto(`${base}/try/`);
+    await page.locator('.wst-card').first().waitFor();
   });
 
   await step('any public repo is taken apart, with no AI', async () => {
@@ -240,7 +315,7 @@ for (const { label, type, device, launch = {} } of browsers) {
     'a question with no AI offers one, signs in, and comes back to the question',
     async () => {
       await page.goto(`${base}/try/`);
-      await page.locator('.pull-like').waitFor();
+      await page.locator('.wst-card').first().waitFor();
       await enter('zyxwv qponm lkjih');
       await page.locator('.web-sheet').waitFor();
       await press('.wst-opt.main');
@@ -265,7 +340,7 @@ for (const { label, type, device, launch = {} } of browsers) {
 
   await step('/try opens again', async () => {
     await page.goto(`${base}/try/`);
-    await page.locator('.pull-like').waitFor();
+    await page.locator('.wst-card').first().waitFor();
   });
 
   await step('every tab opens without an error', async () => {

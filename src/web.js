@@ -71,6 +71,21 @@ export const aiReady = () => WEB && ai.ready();
 // a page that can be sent to someone: opening it takes that project apart
 export const shareLink = (full) => `${DOWNLOAD}try/?repo=${full}`;
 
+// Did someone just press something that asks for an answer? Bento also asks by itself (plain words for a line you
+// edited, checking a lesson), and that must never put a sheet over what you're doing: not while typing code, running
+// it, switching how it's read, or watching the showcase.
+let pressed = 0;
+if (WEB && typeof addEventListener === 'function') {
+  const note = (e) => {
+    if (e.type === 'keydown' && e.key !== 'Enter') return;
+    const quiet = e.target?.closest?.('.cm-editor, .act.run, .lenses, .live, .ptabs, .side, .wst');
+    pressed = quiet ? 0 : Date.now();
+  };
+  addEventListener('click', note, true);
+  addEventListener('keydown', note, true);
+}
+const asked = () => Date.now() - pressed < 800 && !document.body.classList.contains('showing');
+
 // reading a project is loaded the first time you open one
 const repo = () => import('./web/repo.js');
 const prompts = () => import('../electron/prompts.cjs');
@@ -125,7 +140,7 @@ export const webBridge = {
   },
   async quick(model, prompt) {
     if (!ai.ready()) {
-      needsMac('quick');
+      if (asked()) needsMac('quick');
       throw new Error(NEEDS_AI);
     }
     const { QUICK_SYSTEM } = await prompts();

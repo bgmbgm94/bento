@@ -3,7 +3,17 @@
 import { useState } from 'react';
 import { K, keys, mod } from '../../platform.js';
 import Editor from '../Editor.jsx';
-import { Visuals } from '../Viz.jsx';
+import { Visuals, groupVisuals } from '../Viz.jsx';
+
+// a picture that moves (the same grid drawn again and again) is shown as it ends, in the colours its frames share
+function final(visuals, visual) {
+  const group = groupVisuals(visuals).find((g) => g.type === 'flip' && g.frames[0] === visual);
+  if (visual.type !== 'grid' || !group) return visual;
+  return {
+    ...group.frames[group.frames.length - 1],
+    palette: [...new Set(group.frames.flatMap((x) => x.data.flat().map(String)))],
+  };
+}
 
 // The lesson's picture first: the first thing its code draws, above the words
 export function HeroPicture({ lesson, run }) {
@@ -12,7 +22,7 @@ export function HeroPicture({ lesson, run }) {
   if (!visual) return null;
   return (
     <div className="hero-pic fade-in">
-      <Visuals list={[visual]} />
+      <Visuals list={[final(run.r.visuals, visual)]} />
     </div>
   );
 }
