@@ -135,6 +135,18 @@ export default function App() {
   // the sidebar can close (⌘\ or its button) to give the page the whole window
   const [sideOpen, setSideOpen] = useState(() => load('bento.side', true));
   useEffect(() => save('bento.side', sideOpen), [sideOpen]);
+  // an iPad held upright (or any window under 1000px wide): a lesson or a project gets the whole width, and the sidebar
+  // comes back with its button, until you go somewhere else
+  const [wide, setWide] = useState(() => innerWidth >= 1000);
+  useEffect(() => {
+    const fit = () => setWide(innerWidth >= 1000);
+    addEventListener('resize', fit);
+    return () => removeEventListener('resize', fit);
+  }, []);
+  const [peek, setPeek] = useState(false);
+  useEffect(() => setPeek(false), [view]);
+  const cramped = !wide && (view === 'lesson' || view === 'atlas');
+  const sideShown = sideOpen && (!cramped || peek);
   const [show, setShow] = useState(() => WEB && firstVisit()); // the web version's demo
   const desk = useRef(null);
   const cancels = useRef(new Map());
@@ -405,7 +417,7 @@ export default function App() {
   const streaming = current?.status === 'streaming';
   return (
     <div
-      className={`app ${phone ? `phone ${drawer ? 'drawer-open' : ''} ${isRoot(view) ? 'at-root' : 'at-detail'}` : sideOpen ? '' : 'side-closed'}`}
+      className={`app ${phone ? `phone ${drawer ? 'drawer-open' : ''} ${isRoot(view) ? 'at-root' : 'at-detail'}` : sideShown ? '' : 'side-closed'}`}
     >
       {phone && (
         <TopBar
@@ -467,8 +479,8 @@ export default function App() {
         Skip to the main area
       </a>
       <Sidebar
-        onClose={() => (phone ? setDrawer(false) : setSideOpen(false))}
-        closed={phone ? !drawer : !sideOpen}
+        onClose={() => (phone ? setDrawer(false) : cramped ? setPeek(false) : setSideOpen(false))}
+        closed={phone ? !drawer : !sideShown}
         view={view}
         setView={setView}
         lessons={lessons}
@@ -654,10 +666,13 @@ export default function App() {
         }
       >
         <div className="titlebar-drag" />
-        {!sideOpen && (
+        {!sideShown && (
           <button
             className="side-open"
-            onClick={() => setSideOpen(true)}
+            onClick={() => {
+              setSideOpen(true);
+              setPeek(true);
+            }}
             aria-label={`${t('Show the sidebar')} (${keys('⌘\\')})`}
             title={`${t('Show the sidebar')}  ${keys('⌘\\')}`}
           >

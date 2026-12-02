@@ -5,6 +5,9 @@
     gap: 18px;
   }
 }
+body.touch .side nav {
+  --nav-h: 42px;
+}
 body.touch .side nav button {
   height: 42px;
   font-size: 15px;

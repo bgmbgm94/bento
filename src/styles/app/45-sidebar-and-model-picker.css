@@ -95,7 +95,9 @@
   left: 0;
   right: 0;
   top: 0;
-  height: 32px;
+  /* one row of the nav: its height, plus the gap to the next (a touch screen's rows are taller) */
+  height: var(--nav-h, 32px);
+  transform: translateY(calc(var(--at, 0) * (var(--nav-h, 32px) + 2px)));
   border-radius: 9px;
   background: var(--panel);
   box-shadow:

@@ -369,7 +369,7 @@ export function Sidebar({
         <span
           className="nav-pill"
           aria-hidden="true"
-          style={{ transform: `translateY(${Math.max(0, ai) * 34}px)`, opacity: ai >= 0 ? 1 : 0 }}
+          style={{ '--at': Math.max(0, ai), opacity: ai >= 0 ? 1 : 0 }}
         />
         {GROUPS.map((group) => (
           <button

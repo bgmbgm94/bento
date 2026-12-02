@@ -52,7 +52,9 @@ function Flipbook({ frames }) {
     );
     return () => clearTimeout(timer);
   }, [playing, i, frames.length]);
-  const frame = frames[i];
+  // (a new run can have fewer pictures than the one before: until it starts again from its first, the last one)
+  const at = Math.min(i, frames.length - 1);
+  const frame = frames[at];
   const palette = useMemo(
     () =>
       frames[0].type === 'grid'
@@ -62,7 +64,7 @@ function Flipbook({ frames }) {
   );
   return (
     <div className="flip">
-      <Visual visual={{ ...frame, palette, label: frame.label || `step ${i + 1}` }} />
+      <Visual visual={{ ...frame, palette, label: frame.label || `step ${at + 1}` }} />
       <div className="flip-ctl">
         <button
           className="ib"
@@ -78,14 +80,14 @@ function Flipbook({ frames }) {
           type="range"
           min="0"
           max={frames.length - 1}
-          value={i}
+          value={at}
           onChange={(e) => {
             setPlaying(false);
             setI(+e.target.value);
           }}
         />
         <span className="flip-n">
-          {i + 1}/{frames.length}
+          {at + 1}/{frames.length}
         </span>
       </div>
     </div>

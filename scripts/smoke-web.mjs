@@ -71,8 +71,7 @@ async function step(name, run) {
       ?.evaluate(() => ({
         url: location.pathname + location.search,
         body: document.body.className,
-        demo: !!document.querySelector('.demo-top'),
-        end: document.querySelector('.demo-end')?.textContent?.slice(0, 60) || '',
+        tour: document.querySelector('.guide-card .gc-h')?.textContent || '',
         main: (document.querySelector('#content, main')?.textContent || '')
           .replace(/\s+/g, ' ')
           .slice(0, 160),
@@ -231,9 +230,10 @@ for (const { label, type, device, launch = {} } of browsers) {
       .locator('.desk-stage .cgrid i')
       .nth(n)
       .evaluate((el) => el.click());
-  // what the ring is on, and that it can really be pressed: on screen, with nothing over it
+  // the tour's card says this, and what it lights can really be pressed: on screen, with nothing over it (the blur
+  // has a hole there)
   const ringed = async (say, target) => {
-    await page.locator('.demo-tip', { hasText: say }).waitFor({ timeout: 25000 });
+    await page.locator('.guide-card', { hasText: say }).waitFor({ timeout: 25000 });
     // a slow computer is still sliding the drawer up: give it time to arrive
     let over = '';
     for (let i = 0; i < 12; i++) {
@@ -248,27 +248,39 @@ for (const { label, type, device, launch = {} } of browsers) {
     if (over) throw new Error(`“${say}”: covered by ${over}`);
     await noSheet();
   };
-  await step('/try opens on an app, and one thing to press', async () => {
+  const next = async (say) => {
+    await page.locator('.guide-card', { hasText: say }).waitFor({ timeout: 25000 });
+    await press('.gc-next');
+  };
+  await step('/try opens on Explore, with a tour of the real app', async () => {
     await page.goto(`${base}/try/`);
+    await page.locator('.ex-start-i').first().waitFor();
+    await next('Welcome to Bento');
+    await next('Everything is here');
+    await next('Start with an app');
+    await next('The whole app, as one picture');
     await ringed(
-      'Press this part',
+      'Press a part',
       page.locator('.fnode, .vf-node, .fx-n').filter({ hasText: 'The route finder' }),
     );
   });
 
-  await step('pressing it opens its real code', async () => {
+  await step('pressing it opens its real code, and says what to ask', async () => {
     await page
       .locator('.fnode, .vf-node, .fx-n')
       .filter({ hasText: 'The route finder' })
       .first()
       .evaluate((el) => el.click());
-    await ringed('real code', page.locator('.drawer[aria-label="File"] .dr-actions .btn'));
+    await page.locator('.guide-card', { hasText: 'Its real code' }).waitFor({ timeout: 25000 });
+    await page.locator('.drawer[aria-label="File"] .cm-content').waitFor();
     const code = await page.locator('.drawer[aria-label="File"] .cm-content').innerText();
     if (!/function findWay/.test(code)) throw new Error('its code isn’t there');
+    await page.locator('.gc-ask', { hasText: 'How does the route finder work?' }).waitFor();
   });
 
-  await step('asking how it works writes a lesson that runs', async () => {
-    await press('.drawer[aria-label="File"] .dr-actions .btn');
+  await step('asking writes a lesson that runs', async () => {
+    await press('.gc-ask');
+    await next('A lesson, written for you');
     await ringed('Press an orange street', page.locator('.desk-stage .cgrid i').nth(16));
   });
 
@@ -278,7 +290,7 @@ for (const { label, type, device, launch = {} } of browsers) {
     const before = await town();
     await square(0); // the kitchen stays open
     await square(16);
-    await page.getByText('it found another way').waitFor({ timeout: 12000 });
+    await page.locator('.guide-card', { hasText: 'found another way' }).waitFor({ timeout: 12000 });
     if ((await town()) === before) throw new Error('the code didn’t change');
     await noSheet();
   });
@@ -286,18 +298,21 @@ for (const { label, type, device, launch = {} } of browsers) {
   await step('with every way closed it says so, and opening one helps', async () => {
     await square(1);
     await square(12);
-    await page.getByText('No way through').waitFor({ timeout: 12000 });
+    await page.locator('.guide-card', { hasText: 'No way through' }).waitFor({ timeout: 12000 });
     await square(12);
     await page.locator('.desk-stage').getByText('the way there').waitFor({ timeout: 12000 });
   });
 
-  await step('it ends on Explore, where to start is lit, and doesn’t play again', async () => {
-    await press('.demo-btn');
+  await step('it ends with a rundown, then Explore, and doesn’t play again', async () => {
+    await press('.gc-next');
+    await next('That’s Bento');
     await page.locator('.ex-start-i').first().waitFor();
+    if (await page.locator('body.guiding').count()) throw new Error('still showing');
     await noSheet();
     await page.goto(`${base}/try/`);
     await page.locator('.ex-start-i.lit').first().waitFor();
-    if (await page.locator('.demo-top').count()) throw new Error('it played again');
+    await page.waitForTimeout(800);
+    if (await page.locator('.guide-card').count()) throw new Error('it played again');
     if (await page.locator('.site-try').count())
       throw new Error('offers a website, which needs the Mac');
   });
@@ -305,16 +320,20 @@ for (const { label, type, device, launch = {} } of browsers) {
   await step('it can be skipped, watched again, and found again if you wander off', async () => {
     await learn();
     await press('.wst-again');
-    await page.locator('.demo-tip').waitFor();
+    await next('Welcome to Bento');
+    await next('Everything is here');
+    await next('Start with an app');
+    await page.locator('.guide-card', { hasText: 'as one picture' }).waitFor();
+    await page.locator('.atlas').waitFor();
     await page.evaluate(() => {
       const el = /** @type {HTMLElement} */ (document.querySelector('.atlas'));
       el.style.display = 'none';
-      setTimeout(() => (el.style.display = ''), 4500);
+      setTimeout(() => (el.style.display = ''), 5000);
     });
-    await page.locator('.demo-back').waitFor({ timeout: 6000 });
-    await press('.demo-back');
-    await page.locator('.demo-tip').waitFor({ timeout: 8000 });
-    await press('.demo-top button');
+    await page.locator('.guide-back').waitFor({ timeout: 8000 });
+    await press('.guide-back');
+    await page.locator('.guide-card', { hasText: 'as one picture' }).waitFor({ timeout: 8000 });
+    await press('.gc-skip');
     await page.locator('.ex-start-i').first().waitFor();
     if (await page.locator('body.showing').count()) throw new Error('still showing');
   });
@@ -323,7 +342,7 @@ for (const { label, type, device, launch = {} } of browsers) {
     await page.evaluate(() => localStorage.removeItem('bento.web.seen'));
     await page.goto(`${base}/try/?repo=me/tiny`);
     await page.locator('.plain-card').waitFor({ timeout: 15000 });
-    if (await page.locator('.demo-top').count()) throw new Error('the demo is in the way');
+    if (await page.locator('.guide-card').count()) throw new Error('the tour is in the way');
     await page.evaluate(() => localStorage.setItem('bento.web.seen', '1'));
     await page.goto(`${base}/try/`);
   });
