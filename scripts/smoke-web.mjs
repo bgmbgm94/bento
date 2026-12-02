@@ -66,8 +66,22 @@ async function step(name, run) {
   } catch (err) {
     failures++;
     console.log(`✗ ${name}: ${String(err.message || err).split('\n')[0]}`);
+    // what the page was showing, to tell a slow computer from a real problem
+    const seen = await current
+      ?.evaluate(() => ({
+        url: location.pathname + location.search,
+        body: document.body.className,
+        demo: !!document.querySelector('.demo-top'),
+        end: document.querySelector('.demo-end')?.textContent?.slice(0, 60) || '',
+        main: (document.querySelector('#content, main')?.textContent || '')
+          .replace(/\s+/g, ' ')
+          .slice(0, 160),
+      }))
+      .catch((e) => String(e.message).slice(0, 80));
+    if (seen) console.log('   the page:', JSON.stringify(seen));
   }
 }
+let current = null; // the page the steps are on
 
 const webkitBuild =
   process.env.WK ||
@@ -179,6 +193,7 @@ for (const { label, type, device, launch = {} } of browsers) {
     });
   });
   const page = await context.newPage();
+  current = page;
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
   missing.length = 0;
