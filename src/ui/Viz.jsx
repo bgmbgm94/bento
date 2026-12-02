@@ -27,7 +27,10 @@ export function groupVisuals(vs) {
     .flat();
 }
 export function Visuals({ list }) {
-  return groupVisuals(list || []).map((v, i) =>
+  // (grouped once per result: a new frames list would send a playing flipbook back to its first picture on every
+  // redraw of the screen around it, and with redraws faster than a frame it never moves)
+  const groups = useMemo(() => groupVisuals(list || []), [list]);
+  return groups.map((v, i) =>
     v.type === 'flip' ? <Flipbook key={i} frames={v.frames} /> : <Visual key={i} visual={v} />,
   );
 }

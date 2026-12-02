@@ -210,12 +210,17 @@ for (const { label, type, device, launch = {} } of browsers) {
   // what the ring is on, and that it can really be pressed: on screen, with nothing over it
   const ringed = async (say, target) => {
     await page.locator('.demo-tip', { hasText: say }).waitFor({ timeout: 25000 });
-    await page.waitForTimeout(400);
-    const over = await target.first().evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-      return el.contains(top) ? '' : `.${top?.className || 'nothing'}`;
-    });
+    // a slow computer is still sliding the drawer up: give it time to arrive
+    let over = '';
+    for (let i = 0; i < 12; i++) {
+      await page.waitForTimeout(400);
+      over = await target.first().evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return el.contains(top) ? '' : `.${top?.className || 'nothing'}`;
+      });
+      if (!over) break;
+    }
     if (over) throw new Error(`“${say}”: covered by ${over}`);
     await noSheet();
   };
