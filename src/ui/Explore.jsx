@@ -134,20 +134,43 @@ export default function Explore({
         {top}
         <div className="hello">{t('Explore')}</div>
         <h1 className="home-h">{tx('Take apart *any* app.')}</h1>
-        <p className="ex-sub long">
-          {t(
-            WEB
-              ? 'Search open source or paste a GitHub link. Bento shows what every part does, how the parts connect, which outside tools it leans on, and why it was built that way.'
-              : 'Search open source, paste a GitHub link, or paste any website. Bento shows what every part does, how the parts connect, which outside tools it leans on, and why it was built that way.',
-          )}
-        </p>
-        <p className="ex-sub short">
-          {t(
-            WEB
-              ? 'Paste a GitHub link, or search.'
-              : 'Paste a GitHub link or a website, or search.',
-          )}
-        </p>
+        {WEB ? (
+          <>
+            <p className="ex-sub">
+              {t('See what every part does and how it all fits together, down to the code.')}
+            </p>
+            {/* (on the web, where to start: three apps that open instantly, the first one lit) */}
+            <div className="ex-start">
+              <div className="mini-h">{t('Start here · these open instantly')}</div>
+              <div className="ex-start-row">
+                {Object.entries(FEATURED).map(([k, featured], i) => (
+                  <button
+                    key={k}
+                    className={`ex-start-i ${i === 0 ? 'lit' : ''}`}
+                    onClick={() => onOpenRepo(k)}
+                  >
+                    <img src={featured.meta?.avatar} alt="" />
+                    <span>
+                      <b>{k.split('/')[1]}</b>
+                      <i>{featured.narr?.gist?.one || featured.narr?.gist?.kind || ''}</i>
+                    </span>
+                    <em aria-hidden="true">→</em>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mini-h ex-or">{t('Or find any app')}</div>
+          </>
+        ) : (
+          <>
+            <p className="ex-sub long">
+              {t(
+                'Search open source, paste a GitHub link, or paste any website. Bento shows what every part does, how the parts connect, which outside tools it leans on, and why it was built that way.',
+              )}
+            </p>
+            <p className="ex-sub short">{t('Paste a GitHub link or a website, or search.')}</p>
+          </>
+        )}
 
         <form className={`ex-search ${repo || site ? 'is-repo' : ''}`} onSubmit={submit}>
           <span className="ex-ic">{repo ? '⌥' : site ? '◎' : '⌕'}</span>
@@ -275,7 +298,7 @@ export default function Explore({
           </div>
 
           <aside className="ex-side" aria-label="Your projects">
-            {Object.keys(FEATURED).length > 0 && (
+            {!WEB && Object.keys(FEATURED).length > 0 && (
               <div className="ex-box feat">
                 <div className="mini-h">ready instantly</div>
                 {Object.entries(FEATURED).map(([k, featured]) => (

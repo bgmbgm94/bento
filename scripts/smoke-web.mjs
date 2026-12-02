@@ -195,7 +195,16 @@ for (const { label, type, device, launch = {} } of browsers) {
       .locator(sel)
       .first()
       .evaluate((el) => el.click());
+  // Learn, where a link or a question goes in (/try itself opens on Explore)
+  const learn = async () => {
+    await page
+      .getByRole('button', { name: 'Learn', exact: true })
+      .first()
+      .evaluate((el) => el.click());
+    await page.locator('.wst-known button').first().waitFor();
+  };
   const enter = async (text) => {
+    if (!(await page.locator('.wst-box').count())) await learn();
     await page.locator('.wst-box input').fill(text);
     await page.locator('.wst-box').evaluate((form) => form.requestSubmit());
   };
@@ -267,16 +276,19 @@ for (const { label, type, device, launch = {} } of browsers) {
     await page.locator('.desk-stage').getByText('the way there').waitFor({ timeout: 12000 });
   });
 
-  await step('it ends on opening any app, and doesn’t play again', async () => {
+  await step('it ends on Explore, where to start is lit, and doesn’t play again', async () => {
     await press('.demo-btn');
-    await page.locator('.wst-known button').first().waitFor();
+    await page.locator('.ex-start-i').first().waitFor();
     await noSheet();
     await page.goto(`${base}/try/`);
-    await page.locator('.wst-known button').first().waitFor();
+    await page.locator('.ex-start-i.lit').first().waitFor();
     if (await page.locator('.demo-top').count()) throw new Error('it played again');
+    if (await page.locator('.site-try').count())
+      throw new Error('offers a website, which needs the Mac');
   });
 
   await step('it can be skipped, watched again, and found again if you wander off', async () => {
+    await learn();
     await press('.wst-again');
     await page.locator('.demo-tip').waitFor();
     await page.evaluate(() => {
@@ -288,7 +300,7 @@ for (const { label, type, device, launch = {} } of browsers) {
     await press('.demo-back');
     await page.locator('.demo-tip').waitFor({ timeout: 8000 });
     await press('.demo-top button');
-    await page.locator('.wst-known button').first().waitFor();
+    await page.locator('.ex-start-i').first().waitFor();
     if (await page.locator('body.showing').count()) throw new Error('still showing');
   });
 
@@ -342,7 +354,7 @@ for (const { label, type, device, launch = {} } of browsers) {
     await page.waitForTimeout(4500);
     await noSheet();
     await page.goto(`${base}/try/`);
-    await page.locator('.wst-known button').first().waitFor();
+    await page.locator('.ex-start-i').first().waitFor();
   });
 
   await step('any public repo is taken apart, with no AI', async () => {
@@ -369,7 +381,7 @@ for (const { label, type, device, launch = {} } of browsers) {
     'a question with no AI offers one, signs in, and comes back to the question',
     async () => {
       await page.goto(`${base}/try/`);
-      await page.locator('.wst-known button').first().waitFor();
+      await page.locator('.ex-start-i').first().waitFor();
       await enter('zyxwv qponm lkjih');
       await page.locator('.web-sheet').waitFor();
       await press('.wst-opt.main');
@@ -394,7 +406,7 @@ for (const { label, type, device, launch = {} } of browsers) {
 
   await step('/try opens again', async () => {
     await page.goto(`${base}/try/`);
-    await page.locator('.wst-known button').first().waitFor();
+    await page.locator('.ex-start-i').first().waitFor();
   });
 
   await step('every tab opens without an error', async () => {

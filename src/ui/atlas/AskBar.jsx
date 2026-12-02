@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { fmtN } from '../../atlas/analyze.js';
 import { t } from '../../i18n.js';
-import { askHint } from '../../web.js';
 import { keys, mod } from '../../platform.js';
 import { save } from '../../store.js';
 import Md from '../Md.jsx';
@@ -195,7 +194,7 @@ export function AskBar({ name, threadKey, onAsk, onQuick, onOpen, initial, onFea
         value={value}
         onChange={(e) => setValue(e.target.value)}
         aria-busy={busy || undefined}
-        placeholder={askHint(thread.length ? t('Ask a follow-up…') : `Ask anything about ${name}…`)}
+        placeholder={thread.length ? t('Ask a follow-up…') : `Ask anything about ${name}…`}
         aria-label={thread.length ? t('Ask a follow-up') : `Ask anything about ${name}`}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && mod(e)) {

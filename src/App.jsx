@@ -96,7 +96,7 @@ export default function App() {
   const [lessons, setLessons] = useState(
     () => /** @type {import('./types/lesson').Lesson[]} */ (settle(load('bento.lessons', []))),
   );
-  const [view, setViewRaw] = useState('home');
+  const [view, setViewRaw] = useState(WEB ? 'explore' : 'home'); // (the web version starts on apps to take apart)
   const { setSettings, setSettingsRaw, settings } = useSettings();
   const [progress, setProgress] = useState(() =>
     load('bento.progress', { concepts: {}, coins: 5 }),
@@ -706,7 +706,7 @@ export default function App() {
             setLessons={setLessons}
             openAtlas={openAtlas}
             setPane={setPane}
-            goHome={() => setViewRaw('home')}
+            goHome={() => setViewRaw(WEB ? 'explore' : 'home')}
             phone={phone}
           />
         )}

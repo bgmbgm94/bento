@@ -90,35 +90,6 @@ export default function WebStart({ builtins, onAsk, onOpenAt, onOpenRepo, onOpen
             <em>{t('opens instantly, no AI needed')}</em>
           </button>
         )}
-        {/* what works where, said once, plainly, before anyone presses something that can't work here */}
-        <dl className="wst-where">
-          <div>
-            <dt>{t('Right here, free')}</dt>
-            <dd>{t('Take apart any project on GitHub')}</dd>
-            <dd>{t('Read, run and change every lesson')}</dd>
-            <dd>{t('Puzzles and learning paths')}</dd>
-          </div>
-          <div>
-            <dt>
-              <button className="link" onClick={() => needsMac('connect')}>
-                {t('With a free AI')}
-              </button>
-            </dt>
-            <dd>{t('Ask your own questions')}</dd>
-            <dd>{t('Have any file explained')}</dd>
-            <dd className="soft">{t('One minute to set up, on this device')}</dd>
-          </div>
-          <div>
-            <dt>
-              <button className="link" onClick={() => needsMac('mac')}>
-                {t('On the Mac')}
-              </button>
-            </dt>
-            <dd>{t('Your own code and folders')}</dd>
-            <dd>{t('Take apart any website')}</dd>
-            <dd>{t('The Claude or ChatGPT you already pay for')}</dd>
-          </div>
-        </dl>
         <footer className="wst-foot">
           {IOS && !STANDALONE && <p>{t('Keep it: tap Share, then Add to Home Screen.')}</p>}
           <p>

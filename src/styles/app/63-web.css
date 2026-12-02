@@ -470,51 +470,77 @@ body.showing .app.phone .desk-stage .cgrid i::after {
 body.showing .drawer[aria-label='File'] {
   padding-top: 26px;
 }
-/* what works where (ui/WebStart.jsx) */
-.wst-where {
+/* Explore on the web: where to start (ui/Explore.jsx) */
+.ex-start {
+  margin: 22px 0 26px;
+}
+.ex-start-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 28px 0 0;
-  text-align: left;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
 }
-.wst-where > div {
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--panel);
+.ex-start-i {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
   border: 1px solid var(--line);
+  background: var(--panel);
+  text-align: left;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
 }
-.wst-where dt {
+.ex-start-i:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-2);
+}
+.ex-start-i img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.ex-start-i span {
+  display: grid;
+  min-width: 0;
+}
+.ex-start-i b {
+  font-size: 16px;
+}
+.ex-start-i i {
+  font-style: normal;
   font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--mint-ink);
-  margin-bottom: 6px;
+  color: var(--ink-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.wst-where > div:nth-child(2) dt,
-.wst-where > div:nth-child(2) dt .link {
-  color: var(--violet-ink);
+.ex-start-i em {
+  font-style: normal;
+  color: var(--ink-3);
 }
-.wst-where > div:nth-child(3) dt,
-.wst-where > div:nth-child(3) dt .link {
+.ex-start-i.lit {
+  border-color: var(--accent);
+  animation: ex-lit 2.2s ease-in-out infinite;
+}
+.ex-start-i.lit em {
   color: var(--accent-ink);
 }
-.wst-where dt .link {
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
+@keyframes ex-lit {
+  50% {
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
 }
-.wst-where dd {
-  margin: 0;
-  padding: 3px 0;
-  font-size: 14px;
-  color: var(--ink-2);
+.ex-or {
+  margin-bottom: 10px;
 }
-.wst-where dd.soft {
-  color: var(--ink-3);
-  font-size: 13px;
-}
-.app.phone .wst-where {
-  grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .ex-start-i.lit {
+    animation: none;
+  }
 }

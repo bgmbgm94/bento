@@ -4,7 +4,6 @@
 import { useRef, useState, useEffect, Fragment } from 'react';
 import { slowLabel } from '../ai.js';
 import { t } from '../i18n.js';
-import { askHint } from '../web.js';
 import { IDEAS } from '../ideas.js';
 import BigPicture from './BigPicture.jsx';
 import Md from './Md.jsx';
@@ -481,11 +480,11 @@ export default function Story(props) {
         <FollowUp
           onAsk={props.onQuickAsk || props.onFollowUp}
           onLesson={props.onFollowUp}
-          placeholder={askHint(
+          placeholder={
             lesson.mode === 'challenge'
               ? 'Ask for a hint in your own words…'
-              : 'Ask anything about this…',
-          )}
+              : 'Ask anything about this…'
+          }
         />
       </div>
     </article>

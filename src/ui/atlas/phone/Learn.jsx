@@ -1,6 +1,5 @@
 // What to learn from a project, on a phone.
 import { useState } from 'react';
-import { askHint } from '../../../web.js';
 import { Head, I, Group, FileRow, Chev } from './kit.jsx';
 
 // ---------------------------------------------------------------- learning from it
@@ -142,7 +141,7 @@ export function Learn({
           <input
             value={feat}
             onChange={(e) => setFeat(e.target.value)}
-            placeholder={askHint('A dark mode switch…')}
+            placeholder="A dark mode switch…"
             enterKeyHint="go"
             aria-label={`A feature to add to ${name}`}
           />
