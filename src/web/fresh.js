@@ -1,0 +1,51 @@
+// Keeping an open /try current. Every update replaces the whole site, so a tab opened before it is running the old
+// version, and the parts it hasn't loaded yet (a project's reader, a language's runner) are gone from the server. Two
+// things keep that from showing: a part that fails to load reloads the page once, onto the new version; and coming
+// back to the tab checks whether there's a new version, and if so says so, with a way to switch (ui/WebBar.jsx listens
+// for "bento:fresh").
+const MINUTES = 10;
+const AGAIN = 'bento.web.reloaded';
+
+// the version this page is: its main script's name, which changes with every update
+const entry = (html) => /assets\/index-[\w-]+\.js/.exec(html)?.[0] || null;
+const mine = entry(
+  [...document.querySelectorAll('script[type=module][src]')]
+    .map((s) => s.getAttribute('src'))
+    .join(' '),
+);
+
+let checked = 0;
+let told = false;
+async function check() {
+  if (told || !mine || document.hidden || Date.now() - checked < MINUTES * 60_000) return;
+  checked = Date.now();
+  try {
+    const res = await fetch(location.pathname.replace(/[^/]*$/, ''), { cache: 'no-store' });
+    const now = res.ok ? entry(await res.text()) : null;
+    if (now && now !== mine) {
+      told = true;
+      dispatchEvent(new CustomEvent('bento:fresh'));
+    }
+  } catch {}
+}
+
+export function keepFresh() {
+  // a part of the old version that's gone: start again on the new one (once a minute at most, so it can't loop)
+  addEventListener('vite:preloadError', (e) => {
+    try {
+      const last = +sessionStorage.getItem(AGAIN) || 0;
+      if (Date.now() - last < 60_000) return;
+      sessionStorage.setItem(AGAIN, String(Date.now()));
+    } catch {
+      return;
+    }
+    e.preventDefault();
+    location.reload();
+  });
+  checked = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') check();
+  });
+  addEventListener('focus', check);
+  setInterval(check, MINUTES * 60_000);
+}

@@ -71,7 +71,7 @@ export default function WebStart({ builtins, onAsk, onOpenAt, onOpenRepo, onOpen
           ))}
         </div>
         <button className="wst-again" onClick={onShow}>
-          {t('Watch the demo')}
+          {t('Take the tour')}
         </button>
         {ready && (
           <button

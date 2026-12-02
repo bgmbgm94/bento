@@ -20,7 +20,8 @@ import { RACES } from '../races.js';
 import { puzzleLesson, codeParts, codeOf, englishMap } from '../puzzles.js';
 import { modelLabel } from '../ui/Side.jsx';
 import { tidyLesson } from '../verify.js';
-import { WEB, aiReady, countOnce, needsMac } from '../web.js';
+import { WEB, aiReady, countOnce, needsMac, nthLesson } from '../web.js';
+import { SHOW_ID } from '../web/showLesson.js';
 
 export const RACE_LESSONS = RACES.map((r) => ({
   ...emptyLesson(r.q, r),
@@ -70,7 +71,7 @@ export default function useLessons({
     [setLessons],
   );
   const openLesson = (lesson) => {
-    if (WEB) countOnce('lesson', lesson.id);
+    if (WEB) countOnce('lesson', lesson.id, lesson.id === SHOW_ID ? 'tour' : nthLesson(lesson.id));
     setLessons((ls) =>
       ls.some((x) => x.id === lesson.id) ? ls : [{ ...lesson, touched: true }, ...ls],
     );

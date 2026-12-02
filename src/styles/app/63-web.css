@@ -530,12 +530,53 @@ body.showing .desk-stage .cgrid i:last-child::after {
 }
 /* the pill is a computer's; a phone has the line at the bottom of Learn, and the AI in its drawer */
 body.web:has(.app.phone) .web-pill,
+body.web:has(.app.side-closed) .web-pill,
 body.web.web-ai .web-pill {
   display: none;
 }
 body.web:has(.app.phone) .side-foot,
 body.web.web-ai .side-foot {
   visibility: visible;
+}
+/* a new version is out (web/fresh.js, ui/WebBar.jsx) */
+.web-fresh {
+  position: fixed;
+  z-index: 1002;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: var(--shadow-2);
+  font: 500 15px var(--sans);
+  white-space: nowrap;
+  animation: guide-card 0.32s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+/* (a phone's tabs are along the bottom) */
+body.web:has(.app.phone) .web-fresh {
+  bottom: calc(84px + env(safe-area-inset-bottom));
+}
+.web-fresh button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 14px var(--sans);
+}
+.web-fresh .web-fresh-x {
+  min-width: 36px;
+  padding: 0;
+  background: none;
+  color: var(--bg);
+  font-size: 20px;
+  opacity: 0.7;
 }
 .web-note {
   position: fixed;

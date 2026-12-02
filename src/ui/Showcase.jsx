@@ -27,9 +27,10 @@ export const firstVisit = () => {
     return true;
   }
 };
+// (and the app's own first-time tips, ui/Coach.jsx, would teach the same things again: they're seen too)
 const saw = () => {
   try {
-    localStorage.setItem(SEEN, '1');
+    [SEEN, 'bento.coach.atlas', 'bento.coach.lesson'].forEach((k) => localStorage.setItem(k, '1'));
   } catch {}
 };
 

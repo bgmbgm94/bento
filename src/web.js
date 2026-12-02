@@ -43,6 +43,34 @@ export const count = (ev, detail) => {
     }).catch(() => {});
   } catch {}
 };
+// Do people come back, and do they keep going? This browser keeps its own tally (never sent: only what it adds up to
+// goes with a count). A visit is 'new' (first time here), 'back' (here before, over six hours ago) or 'again' (a
+// reload, or another tab, the same sitting).
+const LAST = 'bento.web.last';
+const LESSONS = 'bento.web.lessons';
+export const visit = () => {
+  try {
+    const last = +localStorage.getItem(LAST) || 0;
+    localStorage.setItem(LAST, String(Date.now()));
+    return !last ? 'new' : Date.now() - last > 6 * 3600_000 ? 'back' : 'again';
+  } catch {
+    return null;
+  }
+};
+// which lesson this is for this browser: its 1st, 2nd … 5th, then 5+ (the tour's own lesson isn't one)
+export const nthLesson = (id) => {
+  try {
+    const seen = JSON.parse(localStorage.getItem(LESSONS) || '{}');
+    if (!seen[id] && Object.keys(seen).length < 200) {
+      seen[id] = Object.keys(seen).length + 1;
+      localStorage.setItem(LESSONS, JSON.stringify(seen));
+    }
+    const n = seen[id] || 6;
+    return n > 5 ? '5+' : String(n);
+  } catch {
+    return null;
+  }
+};
 const seen = new Set();
 export const countOnce = (ev, key, detail) => {
   if (seen.has(ev + key)) return;

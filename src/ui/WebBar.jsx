@@ -61,6 +61,13 @@ export default function WebBar() {
   useEffect(() => {
     document.body.classList.toggle('web-ai', on);
   }, [on]);
+  // a new version is out (web/fresh.js): one press to switch to it
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => {
+    const show = () => setFresh(true);
+    addEventListener('bento:fresh', show);
+    return () => removeEventListener('bento:fresh', show);
+  }, []);
 
   const signIn = async () => {
     setGoing('Opening OpenRouter…');
@@ -114,6 +121,22 @@ export default function WebBar() {
         </span>
         <b>{ON_MAC ? 'Get the Mac app' : 'On my Mac'}</b>
       </a>
+      {fresh && (
+        <div className="web-fresh" role="status">
+          <span>Bento was updated.</span>
+          <button type="button" onClick={() => location.reload()}>
+            Refresh
+          </button>
+          <button
+            type="button"
+            className="web-fresh-x"
+            aria-label="Not now"
+            onClick={() => setFresh(false)}
+          >
+            ×
+          </button>
+        </div>
+      )}
       {ask && (
         <div className="web-veil" onClick={close}>
           <div
