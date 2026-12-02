@@ -67,6 +67,9 @@ const refuse = (what) => {
 // what people use here, as a kind of click (the counter's list of events is short): try:open, try:share…
 export const used = (what) => count('click', `try:${what}`);
 export const aiReady = () => WEB && ai.ready();
+// what a box that asks a question says before you type: on the web, until an AI is connected, that it needs one
+export const askHint = (text) =>
+  WEB && !ai.ready() ? `${String(text).replace(/…$/, '')} (uses a free AI)…` : text;
 
 // a page that can be sent to someone: opening it takes that project apart
 export const shareLink = (full) => `${DOWNLOAD}try/?repo=${full}`;

@@ -470,3 +470,51 @@ body.showing .app.phone .desk-stage .cgrid i::after {
 body.showing .drawer[aria-label='File'] {
   padding-top: 26px;
 }
+/* what works where (ui/WebStart.jsx) */
+.wst-where {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 28px 0 0;
+  text-align: left;
+}
+.wst-where > div {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.wst-where dt {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mint-ink);
+  margin-bottom: 6px;
+}
+.wst-where > div:nth-child(2) dt,
+.wst-where > div:nth-child(2) dt .link {
+  color: var(--violet-ink);
+}
+.wst-where > div:nth-child(3) dt,
+.wst-where > div:nth-child(3) dt .link {
+  color: var(--accent-ink);
+}
+.wst-where dt .link {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+.wst-where dd {
+  margin: 0;
+  padding: 3px 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.wst-where dd.soft {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.app.phone .wst-where {
+  grid-template-columns: 1fr;
+}

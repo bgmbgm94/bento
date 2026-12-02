@@ -1,5 +1,6 @@
 // Studying a project: ways to learn from it, from a guided read to building a mini version.
 import { useState } from 'react';
+import { askHint } from '../../web.js';
 import { Detective } from './Detective.jsx';
 import Md from '../Md.jsx';
 
@@ -88,7 +89,9 @@ export function Study({
           <input
             value={feat}
             onChange={(e) => setFeat(e.target.value)}
-            placeholder={`Build a feature in ${atlas.name.split('/').pop()}: “add a dark mode toggle”…`}
+            placeholder={askHint(
+              `Build a feature in ${atlas.name.split('/').pop()}: “add a dark mode toggle”…`,
+            )}
           />
           <button className="btn" disabled={!feat.trim()}>
             Show me how

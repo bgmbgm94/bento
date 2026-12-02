@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
 import { TOUCH } from '../platform.js';
 import { t, tx } from '../i18n.js';
+import { WEB } from '../web.js';
 import { sizeWord, fmtN, langColor } from '../atlas/analyze.js';
 import FEATURED from '../atlas-featured.json';
 
@@ -35,6 +36,8 @@ const PH = [
   'owner/repo',
   'a snake game',
 ];
+// (a website can only be taken apart on the Mac)
+const ASK = WEB ? PH.filter((p) => !/website/.test(p)) : PH;
 export const parseSite = (s) => {
   const t = String(s || '').trim();
   if (/github\.com/i.test(t) || /\s/.test(t)) return null;
@@ -133,10 +136,18 @@ export default function Explore({
         <h1 className="home-h">{tx('Take apart *any* app.')}</h1>
         <p className="ex-sub long">
           {t(
-            'Search open source, paste a GitHub link, or paste any website. Bento shows what every part does, how the parts connect, which outside tools it leans on, and why it was built that way.',
+            WEB
+              ? 'Search open source or paste a GitHub link. Bento shows what every part does, how the parts connect, which outside tools it leans on, and why it was built that way.'
+              : 'Search open source, paste a GitHub link, or paste any website. Bento shows what every part does, how the parts connect, which outside tools it leans on, and why it was built that way.',
           )}
         </p>
-        <p className="ex-sub short">{t('Paste a GitHub link or a website, or search.')}</p>
+        <p className="ex-sub short">
+          {t(
+            WEB
+              ? 'Paste a GitHub link, or search.'
+              : 'Paste a GitHub link or a website, or search.',
+          )}
+        </p>
 
         <form className={`ex-search ${repo || site ? 'is-repo' : ''}`} onSubmit={submit}>
           <span className="ex-ic">{repo ? '⌥' : site ? '◎' : '⌕'}</span>
@@ -144,7 +155,7 @@ export default function Explore({
             ref={inp}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Try “${PH[ph % PH.length]}”`}
+            placeholder={`Try “${ASK[ph % ASK.length]}”`}
           />
           <button className="send" disabled={!query.trim()}>
             {repo ? (
@@ -162,14 +173,16 @@ export default function Explore({
           </button>
         </form>
 
-        <div className="site-try">
-          <span>or take apart a website you use:</span>
-          {['stripe.com', 'airbnb.com', 'wikipedia.org', 'nytimes.com', 'linear.app'].map((d) => (
-            <button key={d} onClick={() => onOpenSite(`https://${d}`)}>
-              {d}
-            </button>
-          ))}
-        </div>
+        {!WEB && (
+          <div className="site-try">
+            <span>or take apart a website you use:</span>
+            {['stripe.com', 'airbnb.com', 'wikipedia.org', 'nytimes.com', 'linear.app'].map((d) => (
+              <button key={d} onClick={() => onOpenSite(`https://${d}`)}>
+                {d}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="shelves">
           {SHELVES.map(([shelve, , ic], i) => (
             <button
@@ -295,42 +308,44 @@ export default function Explore({
                 ))}
               </div>
             )}
-            <div className="ex-box">
-              <div className="mini-h">your own code</div>
-              {!api?.remote && (
-                <button className="ex-proj strong" onClick={onOpenFolder}>
-                  <span className="ex-pi">
-                    <Icon name="folder" size={14} />
-                  </span>
-                  Open a folder on this Mac…
-                </button>
-              )}
-              {user && !repos && <div className="muted small pad">Loading your repos…</div>}
-              {!user && (
-                <div className="muted small ex-gh">
-                  Your GitHub repos, private ones too, can show up here.{' '}
-                  {onConnectGitHub && (
-                    <button className="link small" onClick={onConnectGitHub}>
-                      Connect GitHub →
-                    </button>
-                  )}
-                </div>
-              )}
-              {(repos || []).slice(0, 12).map((repo) => (
-                <button
-                  key={repo.nameWithOwner}
-                  className="ex-proj"
-                  onClick={() => onOpenRepo(repo.nameWithOwner)}
-                >
-                  <span
-                    className="ldot"
-                    style={{ background: langColor(repo.primaryLanguage?.name) }}
-                  />
-                  {repo.name}
-                  {repo.isPrivate && <span className="priv">private</span>}
-                </button>
-              ))}
-            </div>
+            {!WEB && (
+              <div className="ex-box">
+                <div className="mini-h">your own code</div>
+                {!api?.remote && (
+                  <button className="ex-proj strong" onClick={onOpenFolder}>
+                    <span className="ex-pi">
+                      <Icon name="folder" size={14} />
+                    </span>
+                    Open a folder on this Mac…
+                  </button>
+                )}
+                {user && !repos && <div className="muted small pad">Loading your repos…</div>}
+                {!user && (
+                  <div className="muted small ex-gh">
+                    Your GitHub repos, private ones too, can show up here.{' '}
+                    {onConnectGitHub && (
+                      <button className="link small" onClick={onConnectGitHub}>
+                        Connect GitHub →
+                      </button>
+                    )}
+                  </div>
+                )}
+                {(repos || []).slice(0, 12).map((repo) => (
+                  <button
+                    key={repo.nameWithOwner}
+                    className="ex-proj"
+                    onClick={() => onOpenRepo(repo.nameWithOwner)}
+                  >
+                    <span
+                      className="ldot"
+                      style={{ background: langColor(repo.primaryLanguage?.name) }}
+                    />
+                    {repo.name}
+                    {repo.isPrivate && <span className="priv">private</span>}
+                  </button>
+                ))}
+              </div>
+            )}
           </aside>
         </div>
       </div>
