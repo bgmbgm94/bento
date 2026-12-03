@@ -3,6 +3,14 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## 0.3.5
+
+- **Interview rounds, in Practice.** Real interview loops (OpenAI's among them) now ask one problem in several parts, each adding a requirement to the code you already wrote, with tests that must pass and a clock. The first two rounds: **Cellular Infection Spreading** and a **Fault-Tolerant Work Queue**, four parts each.
+- **Watch, Together or Solo.** Watch Bento write each piece and say what it does. Take turns in Together: Bento writes a piece, you write the next, and "Check my reserve()" checks only yours. Or go Solo: your code, the tests and a clock. One card, one button; the brief, planning questions, hints and the solution open only when you ask.
+- **Suggestions as you type.** The editor finishes Python words and says what each one does ("popleft(): take from the front, the oldest"), plus the names in your own code. It never writes the answer. You can switch it off in Settings.
+- **Bento learns what you find hard.** Where you needed help before, the nudge is already open next time; after a part, Bento suggests watching the next one first, or trying it on your own; Practice keeps a short "Worth another look".
+- **Lessons remember you.** New lessons build on what you already know and slow down where you got stuck. It stays on your Mac and only goes to the AI you use; Settings can switch it off or forget it.
+
 ## 0.3.4
 
 - **More room on an iPad.** Held upright, a lesson or a project's Atlas tucks the sidebar away so the page gets the whole width (a button brings it back), and the little town in a lesson fits on the screen instead of running off its edge. On a touch screen, the sidebar's highlight lines up with the row you're on.
