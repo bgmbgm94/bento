@@ -22,7 +22,8 @@ import {
 import { ideaById } from '../ideas.js';
 import { run as runCode } from '../runtime/runner.js';
 import Md from './Md.jsx';
-import { RoundsShelf } from './Rounds.jsx';
+import { RoundsShelf, Think } from './Rounds.jsx';
+import { THINK } from '../think.js';
 
 const starsOf = (rec) => (rec?.s || []).filter(Boolean).length;
 
@@ -443,9 +444,13 @@ export function PuzzlePanel({ lesson, rec, getCode, setPuzzleCode, onResult, pyR
   const [phase, setPhase] = useState(null); // null | { lane } | 'done'
   const [res, setRes] = useState(null);
   const [party, setParty] = useState(0);
+  const [think, setThink] = useState(false);
+  const [picked, setPicked] = useState({});
   useEffect(() => {
     setPhase(null);
     setRes(null);
+    setThink(false);
+    setPicked({});
   }, [lesson.id]);
   if (!puzzle) return null;
   const stars = rec?.s || [];
@@ -530,6 +535,16 @@ export function PuzzlePanel({ lesson, rec, getCode, setPuzzleCode, onResult, pyR
             ↺ Obvious way
           </button>
         )}
+        {THINK[puzzle.id] && (
+          <button
+            className={`chip${think ? ' on' : ''}`}
+            onClick={() => setThink((x) => !x)}
+            aria-expanded={think}
+            title="A few questions that lead to the idea, before any code"
+          >
+            🧭 Think it through
+          </button>
+        )}
         {puzzle.lc && (
           <button
             className="link pz-lclink"
@@ -540,6 +555,15 @@ export function PuzzlePanel({ lesson, rec, getCode, setPuzzleCode, onResult, pyR
           </button>
         )}
       </div>
+      {think && THINK[puzzle.id] && (
+        <div className="pz-think">
+          <Think
+            part={{ think: THINK[puzzle.id] }}
+            picked={picked}
+            onPick={(i, j) => setPicked((p) => ({ ...p, [i]: j }))}
+          />
+        </div>
+      )}
       {busy && <Race puzzle={puzzle} lane={phase.lane} />}
       {res && <Results puzzle={puzzle} result={res} />}
       {party > 0 && (

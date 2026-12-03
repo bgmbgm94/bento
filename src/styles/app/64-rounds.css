@@ -632,3 +632,12 @@
   font-weight: 600;
   color: var(--violet-ink);
 }
+
+/* a puzzle's "Think it through", under its buttons */
+.pz-think {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--paper, transparent);
+  border: 1px solid var(--line);
+}

@@ -7,6 +7,9 @@ Write for learners, not for developers.
 
 - **Python, again.** A 30-minute warm-up before the interview rounds, for anyone new to Python or rusty: a little café built up through lists, a dictionary of prices, a line of customers, and your first test. Bento checks your test by trying it on a café that gets things wrong, so it only passes if it would catch the bug.
 
+- **Two more interview rounds.** A **Memory Allocator** (hand out blocks, catch double frees, then make it work for a billion billion slots, then grow blocks in place) and a **Time-Travel Store** (a key-value store that remembers every change: deletes, values that expire, and messages that arrive late). That's all four coding rounds from the OpenAI loop.
+- **Think it through, on every puzzle.** Two questions that lead you to the idea before you write any code, each explaining why, so a wrong pick still teaches.
+
 ## 0.3.5
 
 - **Interview rounds, in Practice.** Real interview loops (OpenAI's among them) now ask one problem in several parts, each adding a requirement to the code you already wrote, with tests that must pass and a clock. The first two rounds: **Cellular Infection Spreading** and a **Fault-Tolerant Work Queue**, four parts each.

@@ -9,6 +9,7 @@ import { PUZZLES, codeParts, codeOf, fitScale, tierOf } from '../src/puzzles.js'
 
 import fs from 'node:fs';
 import { validatePack } from '../src/packs.js';
+import { THINK } from '../src/think.js';
 // node scripts/check-puzzles.mjs --pack my-pack.json checks a content pack's puzzles the same way
 const packAt = process.argv.indexOf('--pack');
 let source = PUZZLES;
@@ -188,5 +189,24 @@ for (const p of which) {
       `✓ puzzle ${p.id} (${desc})${tries > 1 ? ` · timings settled on try ${tries}` : ''}`,
     );
 }
+// every puzzle has "Think it through", and every question a real answer and a why
+for (const p of PUZZLES) {
+  const qs = THINK[p.id];
+  if (!qs?.length) {
+    bad++;
+    console.log(`✗ ${p.id}: no "Think it through" questions (src/think.js)`);
+  } else
+    qs.forEach((q, i) => {
+      if (!(q.ok >= 0 && q.ok < q.a.length) || !q.why || !q.q) {
+        bad++;
+        console.log(`✗ ${p.id}: think question ${i + 1} has no valid answer`);
+      }
+    });
+}
+for (const id of Object.keys(THINK))
+  if (!PUZZLES.some((p) => p.id === id)) {
+    bad++;
+    console.log(`✗ src/think.js has questions for ${id}, which isn't a puzzle`);
+  }
 console.log(bad ? `${bad} puzzle(s) need fixing` : `all ${which.length} puzzles check out`);
 process.exit(bad ? 1 : 0);

@@ -685,7 +685,7 @@ function Help({ round, k, setCode, setRec, rec, setK }) {
 }
 
 // "Plan it first": one question at a time, as options you pick; picking shows why, right or wrong
-function Think({ part, picked, onPick }) {
+export function Think({ part, picked, onPick }) {
   const shown = part.think.findIndex((_, i) => picked[i] == null);
   const upTo = shown < 0 ? part.think.length : shown + 1;
   return part.think.slice(0, upTo).map((q, i) => (

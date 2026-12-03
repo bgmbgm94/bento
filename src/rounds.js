@@ -1801,6 +1801,1026 @@ assert q.reserve("w2", now=12) == "b"`,
       },
     ],
   },
+  {
+    id: 'allocator',
+    title: 'Memory Allocator',
+    loop: 'openai',
+    where:
+      'Reported in OpenAI coding rounds (Dec 2026): hand out and take back blocks of memory, then handle mistakes, then make it work for a huge memory. This version is written fresh in the same style.',
+    mins: 60,
+    hook: 'Hand out blocks of memory, take them back, and never let two blocks overlap.',
+    basics: [
+      {
+        t: 'Memory is a long row of slots',
+        md: 'An address is a slot’s number. A block is a run of slots side by side, named by where it starts.',
+      },
+      {
+        t: 'First fit',
+        md: 'Hand out the first gap, from the left, that is big enough. Simple, and what most allocators start from.',
+      },
+      {
+        t: 'Remember the gaps, not every slot',
+        md: 'A billion slots is too many to look at. A short list of free ranges `[start, length]` says the same thing.',
+        puzzle: 'merge',
+      },
+      {
+        t: 'Join gaps that touch',
+        md: 'When a block comes back, glue it to the gaps on either side, or memory crumbles into pieces too small to use.',
+        puzzle: 'meetings',
+      },
+    ],
+    start: py`class Allocator:                             #> a memory of size slots, numbered 0 to size - 1
+    def __init__(self, size):                #> size: how many slots there are
+        pass  # your code here               #> your code goes here
+
+    def alloc(self, n):                      #> hand out a block of n slots side by side
+        pass  # your code here               #> give back where it starts, or None if it won't fit
+
+    def free(self, addr):                    #> take back the block that starts at addr
+        pass  # your code here               #> your code goes here`,
+    parts: [
+      {
+        t: 'First fit',
+        skills: ['list', 'loop'],
+        goal: 'Hand out the first gap that fits, and take blocks back.',
+        turns: [
+          {
+            who: 'bento',
+            m: '__init__',
+            note: 'One `True` / `False` per slot (is it in use?), and a dict from each block’s start to its size, so `free` knows how much to give back.',
+          },
+          {
+            who: 'you',
+            m: 'alloc',
+            skill: 'loop',
+            note: 'Walk the slots from 0, counting free ones in a row. When the count reaches `n`, mark those slots used, remember the block’s size, and give back where it starts. No gap big enough? `None`.',
+            nudge:
+              'Keep `run`: add 1 on a free slot, reset to 0 on a used one. When `run == n`, the block starts at `i - n + 1`.',
+          },
+          {
+            who: 'bento',
+            m: 'free',
+            note: 'Looks up the block’s size, then marks its slots free again.',
+          },
+        ],
+        md: 'Write `Allocator(size)`: memory with `size` slots, numbered from 0. `alloc(n)` hands out `n` slots side by side and returns the address of the first one: the **lowest** address where `n` free slots fit (first fit), or `None` if nothing fits. `free(addr)` takes back the block that starts at `addr`, so its slots can be handed out again.',
+        api: ['Allocator(size)', 'alloc(n) → address or None', 'free(addr)'],
+        think: [
+          {
+            q: '`free(addr)` only gets the address. How does it know how many slots to give back?',
+            a: [
+              'Scan forward until a free slot',
+              'Remember each block’s size when you hand it out',
+            ],
+            ok: 1,
+            why: 'Two blocks can sit side by side with no gap, so scanning would free your neighbour too. Real allocators keep the size in a little header just before the block; a dict `start → size` does the same job.',
+          },
+          {
+            q: 'Memory has a free gap of 2 at the start and a gap of 5 later. You ask for 3. Where does it go?',
+            a: ['At the start, it’s first', 'In the gap of 5: the first gap that is big enough'],
+            ok: 1,
+            why: 'First fit means the first gap that **fits**, not the first gap. The gap of 2 stays free for a later small request.',
+          },
+        ],
+        hints: [
+          '`__init__`: `self.taken = [False] * size` and `self.sizes = {}`.',
+          '`alloc`: count free slots in a row; when you have `n`, the block is `i - n + 1` to `i`.',
+          'Mark them `True`, store `self.sizes[start] = n`, return `start`. After the loop: `return None`.',
+        ],
+        solution: py`class Allocator:
+    def __init__(self, size):
+        self.taken = [False] * size
+        self.sizes = {}
+
+    def alloc(self, n):
+        run = 0
+        for i in range(len(self.taken)):
+            run = 0 if self.taken[i] else run + 1
+            if run == n:
+                start = i - n + 1
+                for j in range(start, i + 1):
+                    self.taken[j] = True
+                self.sizes[start] = n
+                return start
+        return None
+
+    def free(self, addr):
+        n = self.sizes.pop(addr)
+        for j in range(addr, addr + n):
+            self.taken[j] = False`,
+        checks: [
+          [
+            'blocks go one after another',
+            py`m = Allocator(10)
+assert m.alloc(3) == 0, "the first block starts at 0"
+assert m.alloc(4) == 3, "the next one starts right after it, at 3"`,
+          ],
+          [
+            'no room, no block',
+            py`m = Allocator(5)
+m.alloc(3)
+got = m.alloc(3)
+assert got is None, f"only 2 slots are left, so alloc(3) is None, not {got}"`,
+          ],
+          [
+            'freed slots are handed out again',
+            py`m = Allocator(8)
+a = m.alloc(4)
+m.alloc(4)
+m.free(a)
+got = m.alloc(2)
+assert got == 0, f"slots 0 to 3 came back, so the next block starts at 0, not {got}"`,
+          ],
+          [
+            'first fit skips a gap that is too small',
+            py`m = Allocator(10)
+a = m.alloc(2)
+m.alloc(3)
+m.free(a)
+got = m.alloc(3)
+assert got == 5, f"the gap at 0 holds only 2, so 3 slots go at 5, not {got}"`,
+          ],
+        ],
+      },
+      {
+        t: 'Mistakes',
+        skills: ['debug', 'dict'],
+        goal: 'Refuse bad requests clearly, and count what’s in use.',
+        turns: [
+          {
+            who: 'bento',
+            m: 'alloc',
+            note: 'The same, with one guard at the top: asking for 0 or fewer slots is a mistake, so it raises `ValueError`.',
+          },
+          {
+            who: 'you',
+            m: 'free',
+            skill: 'debug',
+            note: 'If no block starts at `addr` (never handed out, already freed, or the middle of a block), raise `ValueError` **before** changing anything.',
+            nudge:
+              'The dict knows every block that is out: `if addr not in self.sizes: raise ValueError(...)`. Check first, then free.',
+          },
+          {
+            who: 'you',
+            m: 'used',
+            skill: 'dict',
+            note: 'How many slots are handed out right now?',
+            nudge: 'Every block out is in `self.sizes`: add up its values.',
+          },
+        ],
+        md: '`alloc(n)` with `n` of 0 or less raises `ValueError`. `free(addr)` raises `ValueError` if no block starts at `addr`: an address never handed out, one already freed (a *double free*), or the middle of a block. A refused call changes nothing. Add `used()`: how many slots are handed out.',
+        api: ['ValueError', 'used()'],
+        think: [
+          {
+            q: 'Someone frees the same block twice. What should happen?',
+            a: ['Ignore it quietly', 'Raise an error'],
+            ok: 1,
+            why: 'In C, a double free can corrupt memory and is a classic security hole. Failing loudly at the mistake is far kinder than a strange bug later.',
+          },
+          {
+            q: '`free` finds the address is bad halfway through. What then?',
+            a: ['Undo what it did so far', 'Check everything first, then change things'],
+            ok: 1,
+            why: 'Check, then act. If every check comes before the first change, a refused call can’t leave things half done.',
+          },
+        ],
+        hints: [
+          '`if addr not in self.sizes: raise ValueError(f"no block starts at {addr}")`.',
+          'That one line catches never-handed-out, double free and the middle of a block.',
+          '`used`: `return sum(self.sizes.values())`.',
+        ],
+        solution: py`class Allocator:
+    def __init__(self, size):
+        self.taken = [False] * size
+        self.sizes = {}
+
+    def alloc(self, n):
+        if n <= 0:
+            raise ValueError("ask for at least one slot")
+        run = 0
+        for i in range(len(self.taken)):
+            run = 0 if self.taken[i] else run + 1
+            if run == n:
+                start = i - n + 1
+                for j in range(start, i + 1):
+                    self.taken[j] = True
+                self.sizes[start] = n
+                return start
+        return None
+
+    def free(self, addr):
+        if addr not in self.sizes:
+            raise ValueError(f"no block starts at {addr}")
+        n = self.sizes.pop(addr)
+        for j in range(addr, addr + n):
+            self.taken[j] = False
+
+    def used(self):
+        return sum(self.sizes.values())`,
+        checks: [
+          [
+            'freeing twice is an error',
+            py`m = Allocator(10)
+a = m.alloc(2)
+m.free(a)
+try:
+    m.free(a)
+except ValueError:
+    pass
+else:
+    raise AssertionError("freeing the same block twice should raise ValueError")`,
+          ],
+          [
+            'freeing the middle of a block is an error',
+            py`m = Allocator(10)
+a = m.alloc(4)
+try:
+    m.free(a + 1)
+except ValueError:
+    pass
+else:
+    raise AssertionError("no block starts at 1, so free(1) should raise ValueError")`,
+          ],
+          [
+            'asking for nothing is an error',
+            py`m = Allocator(10)
+try:
+    m.alloc(0)
+except ValueError:
+    pass
+else:
+    raise AssertionError("alloc(0) should raise ValueError")`,
+          ],
+          [
+            'used() counts what is handed out',
+            py`m = Allocator(10)
+a = m.alloc(3)
+m.alloc(4)
+m.free(a)
+assert m.used() == 4, f"one block of 4 is out, so 4, not {m.used()}"`,
+          ],
+          [
+            'a refused free changes nothing',
+            py`m = Allocator(10)
+m.alloc(2)
+try:
+    m.free(7)
+except ValueError:
+    pass
+assert m.used() == 2, f"the bad free shouldn't change anything: used() is {m.used()}"`,
+          ],
+        ],
+      },
+      {
+        t: 'A huge memory',
+        skills: ['list', 'bigo'],
+        goal: 'Make it work for a billion billion slots: keep a list of free gaps, not every slot.',
+        turns: [
+          {
+            who: 'bento',
+            m: '__init__',
+            note: 'No more list of slots. `self.holes` is the free gaps as `[start, length]`, kept in address order: at first one gap, the whole memory.',
+          },
+          {
+            who: 'you',
+            m: 'alloc',
+            skill: 'list',
+            note: 'First fit over the gaps: take the first hole that is long enough, cut `n` slots off its front, and drop the hole if it’s used up.',
+            nudge:
+              '`for h in self.holes: if h[1] >= n:` then `start = h[0]`, `h[0] += n`, `h[1] -= n`. If `h[1] == 0`, remove it. Remember the size, return `start`.',
+          },
+          {
+            who: 'bento',
+            m: 'free',
+            note: 'Checks the address as before, then hands the slots to `_give_back`.',
+          },
+          {
+            who: 'bento',
+            m: '_give_back',
+            note: 'Puts the gap back in address order, then glues it to the next gap and the one before if they touch. Without that, memory breaks into crumbs.',
+          },
+          {
+            who: 'you',
+            m: 'largest_free',
+            skill: 'list',
+            note: 'The longest free gap. 0 when memory is full.',
+            nudge: '`max(h[1] for h in self.holes)`, with `default=0` for when there are no holes.',
+          },
+        ],
+        md: 'Now `Allocator(10**18)` must work: a billion billion slots, so you can’t keep one value per slot. Keep the free gaps instead. Freed gaps that touch must join up, so a big block fits again once its neighbours come back. Add `largest_free()`: the longest run of free slots.',
+        api: ['Allocator(10**18)', 'largest_free()'],
+        think: [
+          {
+            q: 'A billion billion `True`/`False` values. Roughly how much memory is that in Python?',
+            a: ['A few megabytes', 'About 8 billion gigabytes'],
+            ok: 1,
+            why: 'Each list slot is 8 bytes, so 10¹⁸ of them is 8 billion GB. No computer has that. What you store has to grow with the number of **blocks**, not the size of memory. A handful of `[start, length]` gaps says exactly the same thing.',
+          },
+          {
+            q: 'Blocks A, B, C sit side by side. You free A, then C, then B. How many free gaps should there be?',
+            a: ['Three', 'One'],
+            ok: 1,
+            why: 'They all touch, so they’re one gap. If you never join them, a request that needs all three slots fails even though they’re free. That’s called *fragmentation*, and joining neighbours is how allocators fight it.',
+          },
+        ],
+        hints: [
+          '`self.holes = [[0, size]]`. Each hole is `[start, length]`, in address order.',
+          '`alloc`: first hole with `h[1] >= n`; take from its front.',
+          '`largest_free`: `return max((h[1] for h in self.holes), default=0)`.',
+        ],
+        solution: py`class Allocator:
+    def __init__(self, size):
+        self.holes = [[0, size]]
+        self.sizes = {}
+
+    def alloc(self, n):
+        if n <= 0:
+            raise ValueError("ask for at least one slot")
+        for h in self.holes:
+            if h[1] >= n:
+                start = h[0]
+                h[0] += n
+                h[1] -= n
+                if h[1] == 0:
+                    self.holes.remove(h)
+                self.sizes[start] = n
+                return start
+        return None
+
+    def free(self, addr):
+        if addr not in self.sizes:
+            raise ValueError(f"no block starts at {addr}")
+        self._give_back(addr, self.sizes.pop(addr))
+
+    def _give_back(self, start, n):
+        i = 0
+        while i < len(self.holes) and self.holes[i][0] < start:
+            i += 1
+        self.holes.insert(i, [start, n])
+        if i + 1 < len(self.holes) and start + n == self.holes[i + 1][0]:
+            self.holes[i][1] += self.holes.pop(i + 1)[1]
+        if i > 0 and self.holes[i - 1][0] + self.holes[i - 1][1] == start:
+            self.holes[i - 1][1] += self.holes.pop(i)[1]
+
+    def used(self):
+        return sum(self.sizes.values())
+
+    def largest_free(self):
+        return max((h[1] for h in self.holes), default=0)`,
+        checks: [
+          [
+            'a billion billion slots',
+            py`try:
+    m = Allocator(10**18)
+except (MemoryError, OverflowError):
+    raise AssertionError("Allocator(10**18) can't keep one value per slot: that would be 8 billion GB. Keep a list of the free gaps instead.")
+a = m.alloc(10**9)
+b = m.alloc(5)
+assert (a, b) == (0, 10**9), f"blocks at 0 and 10**9, got {a} and {b}"
+m.free(a)
+assert m.alloc(10) == 0, "the freed space at 0 is used first"`,
+          ],
+          [
+            'freed neighbours join up',
+            py`m = Allocator(10)
+a, b = m.alloc(3), m.alloc(3)
+m.alloc(4)
+m.free(a)
+m.free(b)
+got = m.alloc(6)
+assert got == 0, f"slots 0 to 5 are free together, so 6 fit at 0, not {got}"`,
+          ],
+          [
+            'joining on both sides',
+            py`m = Allocator(9)
+a, b, c = m.alloc(3), m.alloc(3), m.alloc(3)
+m.free(a)
+m.free(c)
+m.free(b)
+assert m.largest_free() == 9, f"everything is free again, so 9, not {m.largest_free()}"`,
+          ],
+          [
+            'largest_free sees the pieces',
+            py`m = Allocator(10)
+a, b, c = m.alloc(2), m.alloc(2), m.alloc(2)
+m.free(a)
+m.free(c)
+assert m.largest_free() == 6, f"free: 0-1 and 4-9, so the largest is 6, not {m.largest_free()}"`,
+          ],
+          [
+            'full memory has no free gap',
+            py`m = Allocator(4)
+m.alloc(4)
+assert m.largest_free() == 0`,
+          ],
+        ],
+      },
+      {
+        t: 'Grow a block',
+        skills: ['condition', 'list'],
+        goal: 'Resize a block: in place if you can, somewhere else if you must.',
+        turns: [
+          {
+            who: 'bento',
+            m: '_grow_in_place',
+            note: 'If the gap right after the block is long enough, takes `extra` slots from its front and makes the block bigger. Says whether it worked.',
+          },
+          {
+            who: 'you',
+            m: 'realloc',
+            skill: 'condition',
+            note: 'Three cases. Smaller: keep the address, give the tail back. Bigger: try `_grow_in_place`. Can’t? Get a new block, then free the old one. If nothing fits, return `None` and change nothing.',
+            nudge:
+              'Check `addr` and `n` first. Shrink with `self._give_back(addr + n, old - n)`. To move: `new = self.alloc(n)`, and only if it isn’t `None`, `self.free(addr)`.',
+          },
+        ],
+        md: 'Add `realloc(addr, n)`: make the block at `addr` hold `n` slots and return its address. Smaller: same address, the slots at the end come back. Bigger: grow where it is if the slots right after it are free; otherwise move it to a new block (first fit) and free the old one. If it can’t fit anywhere, return `None` and leave everything as it was. A bad `addr` or `n` of 0 or less raises `ValueError`.',
+        api: ['realloc(addr, n) → address or None'],
+        think: [
+          {
+            q: 'Why try to grow in place before moving?',
+            a: ['Moving means copying everything in the block', 'It’s the same either way'],
+            ok: 0,
+            why: 'A real move copies every byte to the new place. Growing in place copies nothing. Python lists do something similar: they keep spare room at the end so most `append`s never move.',
+          },
+          {
+            q: 'When moving, should you free the old block before or after getting the new one?',
+            a: [
+              'Before: more room',
+              'After: if there’s no room, the old block must still be there',
+            ],
+            ok: 1,
+            why: 'If you free first and then nothing fits, the block is gone and so is its data. Get the new one first; only then let go of the old.',
+          },
+        ],
+        hints: [
+          'Smaller: `self.sizes[addr] = n`, then `self._give_back(addr + n, old - n)`.',
+          'Bigger: `if self._grow_in_place(addr, n - old): return addr`.',
+          'Otherwise: `new = self.alloc(n)`; `if new is not None: self.free(addr)`; `return new`.',
+        ],
+        solution: py`class Allocator:
+    def __init__(self, size):
+        self.holes = [[0, size]]
+        self.sizes = {}
+
+    def alloc(self, n):
+        if n <= 0:
+            raise ValueError("ask for at least one slot")
+        for h in self.holes:
+            if h[1] >= n:
+                start = h[0]
+                h[0] += n
+                h[1] -= n
+                if h[1] == 0:
+                    self.holes.remove(h)
+                self.sizes[start] = n
+                return start
+        return None
+
+    def free(self, addr):
+        if addr not in self.sizes:
+            raise ValueError(f"no block starts at {addr}")
+        self._give_back(addr, self.sizes.pop(addr))
+
+    def _give_back(self, start, n):
+        i = 0
+        while i < len(self.holes) and self.holes[i][0] < start:
+            i += 1
+        self.holes.insert(i, [start, n])
+        if i + 1 < len(self.holes) and start + n == self.holes[i + 1][0]:
+            self.holes[i][1] += self.holes.pop(i + 1)[1]
+        if i > 0 and self.holes[i - 1][0] + self.holes[i - 1][1] == start:
+            self.holes[i - 1][1] += self.holes.pop(i)[1]
+
+    def used(self):
+        return sum(self.sizes.values())
+
+    def largest_free(self):
+        return max((h[1] for h in self.holes), default=0)
+
+    def _grow_in_place(self, addr, extra):
+        end = addr + self.sizes[addr]
+        for h in self.holes:
+            if h[0] == end and h[1] >= extra:
+                h[0] += extra
+                h[1] -= extra
+                if h[1] == 0:
+                    self.holes.remove(h)
+                self.sizes[addr] += extra
+                return True
+        return False
+
+    def realloc(self, addr, n):
+        if addr not in self.sizes:
+            raise ValueError(f"no block starts at {addr}")
+        if n <= 0:
+            raise ValueError("ask for at least one slot")
+        old = self.sizes[addr]
+        if n < old:
+            self.sizes[addr] = n
+            self._give_back(addr + n, old - n)
+            return addr
+        if n == old or self._grow_in_place(addr, n - old):
+            return addr
+        new = self.alloc(n)
+        if new is not None:
+            self.free(addr)
+        return new`,
+        checks: [
+          [
+            'grows in place when the next slots are free',
+            py`m = Allocator(10)
+a = m.alloc(3)
+assert m.realloc(a, 5) == 0, "slots 3 and 4 are free, so it grows where it is"
+assert m.used() == 5
+assert m.alloc(5) == 5, "the block now ends at 4, so the next one starts at 5"`,
+          ],
+          [
+            'moves when a neighbour is in the way',
+            py`m = Allocator(10)
+a = m.alloc(2)
+m.alloc(2)
+got = m.realloc(a, 4)
+assert got == 4, f"can't grow past the block at 2, so it moves to 4, not {got}"
+assert m.used() == 6, f"2 + 4 slots are out, not {m.used()}"
+assert m.alloc(2) == 0, "the old block at 0 was freed"`,
+          ],
+          [
+            'shrinking gives the end back',
+            py`m = Allocator(10)
+a = m.alloc(6)
+assert m.realloc(a, 2) == 0
+got = m.alloc(4)
+assert got == 2, f"slots 2 to 5 came back, so 4 fit at 2, not {got}"`,
+          ],
+          [
+            'no room: nothing changes',
+            py`m = Allocator(6)
+a = m.alloc(2)
+m.alloc(4)
+got = m.realloc(a, 3)
+assert got is None, f"nothing can hold 3 slots, so None, not {got}"
+assert m.used() == 6, "the old block must still be there"
+m.free(a)`,
+          ],
+          [
+            'resizing a bad address is an error',
+            py`m = Allocator(10)
+try:
+    m.realloc(3, 2)
+except ValueError:
+    pass
+else:
+    raise AssertionError("no block starts at 3, so realloc should raise ValueError")`,
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'timestore',
+    title: 'Time-Travel Store',
+    loop: 'openai',
+    where:
+      'Reported in OpenAI coding rounds (Dec 2026) as "in-memory state over time": a key-value store where every write has a time and you can ask what anything was at any moment. This version is written fresh in the same style.',
+    mins: 60,
+    hook: 'A key-value store that remembers every change, so you can ask what anything was at any time.',
+    basics: [
+      {
+        t: 'Keep every version',
+        md: 'Don’t overwrite. Each key keeps a list of `(time, value)`: its whole history.',
+      },
+      {
+        t: 'A delete is a write too',
+        md: 'Write a marker that says “gone from here”. The past stays readable. Databases call it a *tombstone*.',
+        idea: 'lsm',
+      },
+      {
+        t: 'Find a time by halving',
+        md: 'In a sorted list of times, binary search finds “the last one at or before t” in about 20 steps for a million.',
+        puzzle: 'search',
+      },
+      {
+        t: 'Messages arrive late',
+        md: 'Time is when it **happened**, not when it reached you. Put a late write where its time says.',
+        idea: 'vclock',
+      },
+    ],
+    start: py`class Store:                                 #> a key-value store that remembers the past
+    def __init__(self):
+        pass  # your code here               #> your code goes here
+
+    def set(self, key, value, at):           #> key became value at time at
+        pass  # your code here               #> your code goes here
+
+    def get(self, key, at):                  #> what was key at time at?
+        pass  # your code here               #> None if it had no value yet`,
+    parts: [
+      {
+        t: 'Remember every version',
+        skills: ['dict', 'loop'],
+        goal: 'Keep every value a key ever had, and answer “what was it at time t?”.',
+        turns: [
+          {
+            who: 'bento',
+            m: '__init__',
+            note: 'One dict: key → its history, a list of `(time, value)`, oldest first.',
+          },
+          {
+            who: 'you',
+            m: 'set',
+            skill: 'dict',
+            note: 'Add `(at, value)` to the end of the key’s history. A new key starts with an empty list.',
+            nudge:
+              '`self.history.setdefault(key, [])` gives the key’s list, making it if needed. Then `.append((at, value))`.',
+          },
+          {
+            who: 'you',
+            m: 'get',
+            skill: 'loop',
+            note: 'Walk the key’s history from newest to oldest; the first entry at or before `at` is the answer. Nothing? `None`.',
+            nudge:
+              '`for t, v in reversed(self.history.get(key, [])):` and `if t <= at: return v`. After the loop, `return None`.',
+          },
+        ],
+        md: 'Write `Store()` with `set(key, value, at)`: `key` becomes `value` at time `at` (a number). `get(key, at)` returns the value `key` had at time `at`: the latest one set at or before `at`, or `None` if it had none yet. In this part, writes arrive in time order.',
+        api: ['Store()', 'set(key, value, at)', 'get(key, at)'],
+        think: [
+          {
+            q: 'A normal dict forgets the old value when you set a new one. What do you keep instead?',
+            a: ['Just the newest value and its time', 'Every (time, value), per key'],
+            ok: 1,
+            why: 'To answer questions about the past you need the past. Keeping the whole history per key is how version control, bank ledgers and many databases work.',
+          },
+          {
+            q: '`x` was set at times 1 and 5. What is `get("x", 3)`?',
+            a: ['The value from time 1', 'The value from time 5', 'None'],
+            ok: 0,
+            why: 'At time 3, the write at time 5 hadn’t happened yet. The answer is the **latest write at or before** 3.',
+          },
+        ],
+        hints: [
+          '`__init__`: `self.history = {}`.',
+          '`set`: `self.history.setdefault(key, []).append((at, value))`.',
+          '`get`: walk `reversed(...)` and return the first value with `t <= at`.',
+        ],
+        solution: py`class Store:
+    def __init__(self):
+        self.history = {}
+
+    def set(self, key, value, at):
+        self.history.setdefault(key, []).append((at, value))
+
+    def get(self, key, at):
+        for t, v in reversed(self.history.get(key, [])):
+            if t <= at:
+                return v
+        return None`,
+        checks: [
+          [
+            'get what was set',
+            py`s = Store()
+s.set("x", 1, at=1)
+assert s.get("x", 1) == 1, f"x was set to 1 at time 1, got {s.get('x', 1)}"`,
+          ],
+          [
+            'the past stays the past',
+            py`s = Store()
+s.set("x", "old", at=1)
+s.set("x", "new", at=5)
+assert s.get("x", 3) == "old", f"at time 3, x was still 'old', got {s.get('x', 3)!r}"
+assert s.get("x", 5) == "new"
+assert s.get("x", 100) == "new"`,
+          ],
+          [
+            'before the first write',
+            py`s = Store()
+s.set("x", 1, at=10)
+assert s.get("x", 9) is None, "at time 9, x had no value yet"`,
+          ],
+          [
+            'keys don’t mix',
+            py`s = Store()
+s.set("x", 1, at=1)
+s.set("y", 2, at=2)
+assert s.get("x", 5) == 1 and s.get("y", 5) == 2
+assert s.get("z", 5) is None, "z was never set"`,
+          ],
+        ],
+      },
+      {
+        t: 'Deleting',
+        skills: ['dict', 'list'],
+        goal: 'Delete a key from a time on, and list what existed at any time.',
+        turns: [
+          {
+            who: 'you',
+            m: 'delete',
+            skill: 'dict',
+            note: 'From `at` on, `get` should give `None`, but asking about earlier times must still work. Don’t remove anything: write a marker.',
+            nudge:
+              'A delete is a write of `None`: `self.set(key, None, at)`. `get` already returns whatever was written last, so it gives `None` from then on.',
+          },
+          {
+            who: 'bento',
+            m: 'keys',
+            note: 'Every key that had a value at time `at`, in alphabetical order: asks `get` about each one.',
+          },
+        ],
+        md: 'Add `delete(key, at)`: from time `at` on, `key` has no value (`get` returns `None`) until it is set again. Times before `at` still see the old value. Add `keys(at)`: the keys that had a value at time `at`, sorted.',
+        api: ['delete(key, at)', 'keys(at) → sorted list'],
+        think: [
+          {
+            q: 'Why not just remove the key’s history when it’s deleted?',
+            a: [
+              'It would save memory, so you should',
+              'Then you couldn’t ask what it was before the delete',
+            ],
+            ok: 1,
+            why: 'The past didn’t change because of something later. A *tombstone* (a write that means “gone”) keeps history true. Databases like Cassandra and RocksDB delete exactly this way.',
+          },
+        ],
+        hints: [
+          '`delete`: `self.set(key, None, at)`.',
+          '`get` needs no change: it returns the latest write, and that’s now `None`.',
+          '`keys`: `sorted(k for k in self.history if self.get(k, at) is not None)`.',
+        ],
+        solution: py`class Store:
+    def __init__(self):
+        self.history = {}
+
+    def set(self, key, value, at):
+        self.history.setdefault(key, []).append((at, value))
+
+    def get(self, key, at):
+        for t, v in reversed(self.history.get(key, [])):
+            if t <= at:
+                return v
+        return None
+
+    def delete(self, key, at):
+        self.set(key, None, at)
+
+    def keys(self, at):
+        return sorted(k for k in self.history if self.get(k, at) is not None)`,
+        checks: [
+          [
+            'deleted means gone',
+            py`s = Store()
+s.set("x", 1, at=1)
+s.delete("x", at=5)
+assert s.get("x", 6) is None, f"x was deleted at 5, got {s.get('x', 6)}"`,
+          ],
+          [
+            'a delete doesn’t change the past',
+            py`s = Store()
+s.set("x", 1, at=1)
+s.delete("x", at=5)
+assert s.get("x", 4) == 1, "at time 4, x was still 1"`,
+          ],
+          [
+            'set again after a delete',
+            py`s = Store()
+s.set("x", 1, at=1)
+s.delete("x", at=5)
+s.set("x", 2, at=8)
+assert s.get("x", 9) == 2`,
+          ],
+          [
+            'the keys at a time',
+            py`s = Store()
+s.set("b", 1, at=1)
+s.set("a", 1, at=2)
+s.delete("b", at=3)
+assert s.keys(2) == ["a", "b"], f"at time 2: {s.keys(2)}"
+assert s.keys(3) == ["a"], f"b was deleted at 3: {s.keys(3)}"
+assert s.keys(0) == []`,
+          ],
+        ],
+      },
+      {
+        t: 'Things expire',
+        skills: ['condition'],
+        goal: 'A value can come with a lifetime, and is gone when it runs out.',
+        turns: [
+          {
+            who: 'bento',
+            m: 'set',
+            note: 'Takes an optional `ttl` (*time to live*). Each history entry now has three parts: `(time, value, until)`, where `until` is when it runs out, or `None` for never.',
+          },
+          {
+            who: 'you',
+            m: 'get',
+            skill: 'condition',
+            note: 'Find the latest entry at or before `at`, as before. Then: if it has an `until` and `at` has reached it, the value has expired: `None`.',
+            nudge:
+              'Unpack three: `for t, v, until in reversed(...)`. Once `t <= at`: `if until is not None and at >= until: return None`, else `return v`.',
+          },
+        ],
+        md: '`set(key, value, at, ttl=None)` can take a lifetime: the value lasts from `at` up to, but not including, `at + ttl`. After that `get` returns `None` (and `keys` leaves the key out) until it is set again. Without `ttl` it lasts until changed.',
+        api: ['set(key, value, at, ttl=None)'],
+        think: [
+          {
+            q: 'A value is set at time 10 with `ttl=5`. Is it still there at time 15?',
+            a: ['Yes', 'No: it lasts up to, not including, 15'],
+            ok: 1,
+            why: 'Pick one rule for the edge and test exactly that moment. Off-by-one at a boundary is the most common bug in timing code.',
+          },
+          {
+            q: 'Do you need a timer to delete expired values?',
+            a: ['Yes, something must remove them on time', 'No: work it out when someone asks'],
+            ok: 1,
+            why: 'Store when it runs out and check at read time. Redis does exactly this (*lazy expiry*), with an occasional sweep to free memory.',
+          },
+        ],
+        hints: [
+          'Entries are now `(t, v, until)`.',
+          'Find the newest entry with `t <= at`, as before.',
+          'Then `if until is not None and at >= until: return None`.',
+        ],
+        solution: py`class Store:
+    def __init__(self):
+        self.history = {}
+
+    def set(self, key, value, at, ttl=None):
+        until = at + ttl if ttl is not None else None
+        self.history.setdefault(key, []).append((at, value, until))
+
+    def get(self, key, at):
+        for t, v, until in reversed(self.history.get(key, [])):
+            if t <= at:
+                if until is not None and at >= until:
+                    return None
+                return v
+        return None
+
+    def delete(self, key, at):
+        self.set(key, None, at)
+
+    def keys(self, at):
+        return sorted(k for k in self.history if self.get(k, at) is not None)`,
+        checks: [
+          [
+            'a value with a lifetime runs out',
+            py`s = Store()
+s.set("x", 1, at=10, ttl=5)
+assert s.get("x", 14) == 1, "at 14 it is still alive"
+assert s.get("x", 15) is None, "at 15 (10 + 5) it has run out"`,
+          ],
+          [
+            'a new write starts a new life',
+            py`s = Store()
+s.set("x", 1, at=10, ttl=5)
+s.set("x", 2, at=12)
+assert s.get("x", 20) == 2, "the write at 12 had no lifetime, so it lasts"`,
+          ],
+          [
+            'expired keys aren’t listed',
+            py`s = Store()
+s.set("a", 1, at=1, ttl=2)
+s.set("b", 1, at=1)
+assert s.keys(2) == ["a", "b"]
+assert s.keys(3) == ["b"], f"a ran out at 3: {s.keys(3)}"`,
+          ],
+        ],
+      },
+      {
+        t: 'Late arrivals',
+        skills: ['search', 'sort'],
+        goal: 'Writes can arrive out of order. Put each where its time says, and find it fast.',
+        turns: [
+          {
+            who: 'bento',
+            m: '__init__',
+            note: 'Two dicts now: each key’s times, kept sorted, and its entries `(value, until)` in the same order, so a time and its entry share a position.',
+          },
+          {
+            who: 'bento',
+            m: '_slot',
+            note: 'Binary search: how many of the sorted `times` are at or before `at`. Halves the range each step, so a million times takes about 20 steps.',
+          },
+          {
+            who: 'you',
+            m: 'set',
+            skill: 'sort',
+            note: 'Insert the write where its time belongs, not at the end. `_slot` tells you the position; put the time and the entry there, in both lists.',
+            nudge:
+              '`times = self.times.setdefault(key, [])`, `i = self._slot(times, at)`, then `times.insert(i, at)` and the same `i` in `self.entries.setdefault(key, [])`.',
+          },
+          {
+            who: 'you',
+            m: 'get',
+            skill: 'search',
+            note: 'The entry you want is just before the slot: `_slot(...) - 1`. Below 0 means no value yet. Then check `until` as before.',
+            nudge:
+              '`i = self._slot(self.times.get(key, []), at) - 1`. `if i < 0: return None`. `value, until = self.entries[key][i]`.',
+          },
+          {
+            who: 'bento',
+            m: 'keys',
+            note: 'The same idea, reading the new `self.times`.',
+          },
+        ],
+        md: 'Writes (and deletes) can now arrive late: a write for time 3 may come after one for time 7. `get` must answer by the **time** of each write, not the order they arrived. Two writes for the same time: the one that arrived later wins. Keep each key’s history sorted by time and find times with binary search.',
+        api: ['late writes', 'binary search'],
+        think: [
+          {
+            q: 'A write for time 3 arrives after one for time 7. Where does it belong?',
+            a: ['At the end, it arrived last', 'Before the write for time 7'],
+            ok: 1,
+            why: 'History is ordered by when things **happened**. Networks deliver late and out of order all the time, which is why distributed systems put a time (or a version) on every message.',
+          },
+          {
+            q: 'A key has a million versions. How do you find the one for time t quickly?',
+            a: ['Walk back from the newest', 'Binary search on the sorted times'],
+            ok: 1,
+            why: 'Walking back can take a million steps; binary search takes about 20. It only works because the list is sorted, and that is what inserting in the right place keeps true.',
+          },
+        ],
+        hints: [
+          '`_slot(times, at)` counts the times at or before `at`; that’s also where a new write for `at` goes (after any equal times, so the later arrival wins).',
+          '`set`: insert at that position in both lists.',
+          '`get`: the answer is at `_slot(...) - 1`.',
+        ],
+        solution: py`class Store:
+    def __init__(self):
+        self.times = {}
+        self.entries = {}
+
+    def _slot(self, times, at):
+        lo, hi = 0, len(times)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if times[mid] <= at:
+                lo = mid + 1
+            else:
+                hi = mid
+        return lo
+
+    def set(self, key, value, at, ttl=None):
+        until = at + ttl if ttl is not None else None
+        times = self.times.setdefault(key, [])
+        i = self._slot(times, at)
+        times.insert(i, at)
+        self.entries.setdefault(key, []).insert(i, (value, until))
+
+    def get(self, key, at):
+        i = self._slot(self.times.get(key, []), at) - 1
+        if i < 0:
+            return None
+        value, until = self.entries[key][i]
+        if until is not None and at >= until:
+            return None
+        return value
+
+    def delete(self, key, at):
+        self.set(key, None, at)
+
+    def keys(self, at):
+        return sorted(k for k in self.times if self.get(k, at) is not None)`,
+        checks: [
+          [
+            'a late write lands in its place',
+            py`s = Store()
+s.set("x", "new", at=7)
+s.set("x", "old", at=3)
+assert s.get("x", 5) == "old", f"at 5, x was 'old', got {s.get('x', 5)!r}"
+assert s.get("x", 8) == "new", f"at 8, x was 'new', got {s.get('x', 8)!r}"`,
+          ],
+          [
+            'a late delete',
+            py`s = Store()
+s.set("x", 1, at=1)
+s.set("x", 2, at=10)
+s.delete("x", at=5)
+assert s.get("x", 6) is None, "x was deleted at 5"
+assert s.get("x", 11) == 2, f"and set again at 10, got {s.get('x', 11)}"`,
+          ],
+          [
+            'same time: the later arrival wins',
+            py`s = Store()
+s.set("x", "first", at=5)
+s.set("x", "second", at=5)
+assert s.get("x", 5) == "second"`,
+          ],
+          [
+            'lots of shuffled writes',
+            py`import random
+rng = random.Random(7)
+order = list(range(500))
+rng.shuffle(order)
+s = Store()
+for t in order:
+    s.set("x", t, at=t * 2)
+for q in (0, 1, 2, 401, 998, 5000):
+    want = min(q // 2, 499)
+    got = s.get("x", q)
+    assert got == want, f"at {q}, x should be {want}, got {got}"`,
+          ],
+        ],
+      },
+    ],
+  },
 ];
 
 export const roundById = (id) => ROUNDS.find((r) => r.id === id) || null;
