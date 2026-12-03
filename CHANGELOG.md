@@ -3,6 +3,10 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## Unreleased
+
+- **Python, again.** A 30-minute warm-up before the interview rounds, for anyone new to Python or rusty: a little café built up through lists, a dictionary of prices, a line of customers, and your first test. Bento checks your test by trying it on a café that gets things wrong, so it only passes if it would catch the bug.
+
 ## 0.3.5
 
 - **Interview rounds, in Practice.** Real interview loops (OpenAI's among them) now ask one problem in several parts, each adding a requirement to the code you already wrote, with tests that must pass and a clock. The first two rounds: **Cellular Infection Spreading** and a **Fault-Tolerant Work Queue**, four parts each.

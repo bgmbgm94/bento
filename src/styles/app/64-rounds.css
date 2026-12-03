@@ -57,6 +57,10 @@
   padding: 2px 8px;
   border-radius: 99px;
 }
+.rd-tag.warm {
+  color: var(--mint-ink);
+  background: var(--mint-soft);
+}
 .rd-dots {
   display: flex;
   align-items: center;
