@@ -912,3 +912,78 @@ h2 {
     border-bottom: 0;
   }
 }
+
+/* the badge page */
+.bdg {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(48px, 7vw, 72px) 0 0;
+}
+.bdg-in {
+  display: block;
+}
+.bdg-in span,
+.bdg-h {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+.bdg-in input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px var(--mono);
+  outline: none;
+}
+.bdg-in input:focus {
+  border-color: var(--fg-3);
+}
+.bdg-bad {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #d4573b;
+}
+.bdg-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 22px 0 30px;
+  padding: 26px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.bdg-preview img {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+.bdg-try {
+  font-size: 14px;
+  color: var(--fg-2);
+  text-underline-offset: 3px;
+}
+.bdg-h {
+  margin-top: 22px;
+}
+.bdg .code pre {
+  margin: 0;
+  padding: 18px 90px 18px 18px;
+  overflow-x: auto;
+  font: 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.bdg-notes {
+  margin: 30px 0 0;
+  padding: 0 0 0 18px;
+  color: var(--fg-2);
+  font-size: 15px;
+  line-height: 1.8;
+}

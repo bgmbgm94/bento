@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Explore in Bento: a badge for your README</title>
+    <meta
+      name="description"
+      content="Add an Explore in Bento badge to your GitHub README. Anyone who presses it sees your project taken apart: one picture of the whole app, every part in plain words, nothing to install."
+    />
+    <meta property="og:title" content="Explore in Bento: a badge for your README" />
+    <meta
+      property="og:description"
+      content="Let anyone see how your project works: one picture, every part in plain words, in their browser."
+    />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/badge/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/badge/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Explore in Bento: a badge for your README",
+        "url": "https://takeitapart.app/badge/",
+        "isPartOf": {
+          "@id": "https://takeitapart.app/#site"
+        },
+        "about": {
+          "@id": "https://takeitapart.app/#app"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/#learn">Learn</a>
+        <a href="/#apart">Take apart</a>
+        <a href="/#more">Features</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a
+          class="btn sm"
+          href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+          data-dl
+          >Download</a
+        >
+      </div>
+    </header>
+
+    <main id="top" class="page">
+      <section class="page-head">
+        <p class="eyebrow">For your README</p>
+        <h1 class="page-h1">Explore in Bento</h1>
+        <p class="sub">
+          Add this badge to your project. Anyone who presses it sees your app taken apart: one
+          picture of the whole thing, every part in plain words, and its real code. Nothing to
+          install.
+        </p>
+      </section>
+
+      <section class="bdg">
+        <label class="bdg-in">
+          <span>Your GitHub repo</span>
+          <input
+            id="repo"
+            type="text"
+            value="lhz56/bento"
+            placeholder="owner/name, or paste its GitHub link"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </label>
+        <p class="bdg-bad" id="bad" hidden>That doesn’t look like a GitHub repo. Try owner/name.</p>
+
+        <div class="bdg-preview">
+          <a id="preview" href="/try/?repo=lhz56/bento&amp;from=badge"
+            ><img src="/badge.svg" alt="Explore in Bento" width="134" height="20"
+          /></a>
+          <a class="bdg-try" id="try" href="/try/?repo=lhz56/bento&amp;from=badge"
+            >See what it opens</a
+          >
+        </div>
+
+        <p class="bdg-h">Markdown</p>
+        <div class="code">
+          <button class="copy-btn" type="button" data-copy="" id="copy-md">Copy</button>
+          <pre><code id="md"></code></pre>
+        </div>
+
+        <p class="bdg-h">HTML</p>
+        <div class="code">
+          <button class="copy-btn" type="button" data-copy="" id="copy-html">Copy</button>
+          <pre><code id="html"></code></pre>
+        </div>
+
+        <ul class="bdg-notes">
+          <li>Works for any public repo, in any language.</li>
+          <li>It opens your project straight to its picture, with no sign-up and no AI needed.</li>
+          <li>Free. Nobody is tracked: Bento counts that a badge was pressed, not which one.</li>
+        </ul>
+      </section>
+
+      <section class="last">
+        <h2>See it on your own repo first.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/">Open Bento in your browser</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="https://github.com/lhz56/bento-releases/releases">Releases</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script>
+      // the badge's link and snippets follow what's typed: owner/name, or any GitHub link to the repo
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const parse = (s) => {
+          const m = String(s)
+            .trim()
+            .replace(/^https?:\/\//, '')
+            .replace(/^(www\.)?github\.com\//, '')
+            .replace(/\.git$/, '')
+            .match(/^([\w.-]+)\/([\w.-]+)/);
+          return m && !/^\.+$/.test(m[2]) ? `${m[1]}/${m[2]}` : null;
+        };
+        const show = () => {
+          const full = parse($('repo').value);
+          $('bad').hidden = !!full || !$('repo').value.trim();
+          const repo = full || 'owner/name';
+          const link = `https://takeitapart.app/try/?repo=${repo}&from=badge`;
+          const img = 'https://takeitapart.app/badge.svg';
+          const md = `[![Explore in Bento](${img})](${link})`;
+          const html = `<a href="${link}"><img src="${img}" alt="Explore in Bento" height="20"></a>`;
+          $('md').textContent = md;
+          $('html').textContent = html;
+          $('copy-md').dataset.copy = md;
+          $('copy-html').dataset.copy = html;
+          // (the snippets carry the full address; on this site the preview stays on this site)
+          $('preview').href = $('try').href = full ? `/try/?repo=${repo}&from=badge` : '/try/';
+        };
+        $('repo').addEventListener('input', show);
+        show();
+      })();
+    </script>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -24,6 +24,11 @@ if (!window.bento) document.body.classList.add('browser');
 if (WEB) {
   document.body.classList.add('web');
   count('try_open', visit());
+  // came from an "Explore in Bento" badge in someone's README (only this fixed word is counted, never the link's repo)
+  try {
+    if (new URLSearchParams(location.search).get('from') === 'badge')
+      count('click', 'try:from-badge');
+  } catch {}
   keepFresh();
 }
 // a phone or iPad using Bento on a Mac; and anything driven by touch gets bigger targets and no hover-only details

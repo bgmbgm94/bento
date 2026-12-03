@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-121212?style=for-the-badge" alt="MIT license"></a>
 </p>
 
-<p align="center"><sub>No Mac? <a href="https://takeitapart.app/try/"><b>takeitapart.app/try</b></a> runs the lessons, ideas, puzzles and featured projects that ship already written, with their code running in the page. Anything that needs an AI is the Mac app's.</sub></p>
+<p align="center"><sub>No Mac? <a href="https://takeitapart.app/try/"><b>takeitapart.app/try</b></a> runs in any browser, phones included: take apart any public GitHub repo, run the lessons that ship with Bento, and connect a free AI to ask your own questions.</sub></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-13%2B-121212?style=flat-square" alt="macOS 13+">
@@ -20,7 +20,10 @@
   <img src="https://img.shields.io/badge/accounts-0-121212?style=flat-square" alt="No accounts">
   <img src="https://img.shields.io/badge/app%20telemetry-none-121212?style=flat-square" alt="No telemetry in the app">
   <img src="https://img.shields.io/badge/signed%20%26%20notarized-Apple-121212?style=flat-square" alt="Signed and notarized by Apple">
+  <a href="https://takeitapart.app/try/?repo=lhz56/bento&from=badge"><img src="https://takeitapart.app/badge.svg" alt="Explore in Bento" height="20"></a>
 </p>
+
+<p align="center"><sub>Show people how your own project works: add an <a href="https://takeitapart.app/badge/"><b>Explore in Bento</b></a> badge to its README.</sub></p>
 
 <p align="center"><sub>🤖 <b>Using an AI agent?</b> Paste this into Claude Code, Codex or Cursor: <code>Install Bento from github.com/lhz56/bento</code>. It follows <a href="AGENTS.md">AGENTS.md</a>.</sub></p>
 
