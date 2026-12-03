@@ -259,18 +259,28 @@ for (const { label, type, device, launch = {} } of browsers) {
     await next('Everything is here');
     // a quick second tap lands on one of the apps it's showing: that opens the tour's app, not that one
     await page.locator('.guide-card', { hasText: 'Start with an app' }).waitFor();
-    await page.waitForTimeout(800); // (the lit place slides there)
-    const spot = await page.evaluate(() => {
-      for (const b of document.querySelectorAll('.ex-start-i')) {
-        const r = b.getBoundingClientRect();
-        const x = r.x + r.width / 2,
-          y = r.y + r.height / 2;
-        if (b.contains(document.elementFromPoint(x, y))) return { x, y };
-      }
-      return null;
-    });
+    // (the lit place slides there, and a slow machine is still drawing the apps)
+    let spot = null;
+    await page.waitForTimeout(800);
+    for (let i = 0; i < 25 && !spot; i++) {
+      if (i) await page.waitForTimeout(400);
+      spot = await page.evaluate(() => {
+        for (const b of document.querySelectorAll('.ex-start-i')) {
+          const r = b.getBoundingClientRect();
+          // (anywhere on it the tour's card isn't covering)
+          for (const fx of [0.5, 0.2, 0.8])
+            for (const fy of [0.5, 0.25, 0.75]) {
+              const x = r.x + r.width * fx,
+                y = r.y + r.height * fy;
+              if (r.width && b.contains(document.elementFromPoint(x, y))) return { x, y };
+            }
+        }
+        return null;
+      });
+    }
     if (!spot) throw new Error('none of the apps it shows can be seen');
-    await page.mouse.click(spot.x, spot.y);
+    // (a finger on a phone, a mouse on a computer)
+    await page.touchscreen.tap(spot.x, spot.y).catch(() => page.mouse.click(spot.x, spot.y));
     await next('The whole app, as one picture');
     await ringed(
       'Press a part',
