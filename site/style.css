@@ -617,3 +617,90 @@ h2 {
 .ctas [hidden] {
   display: none;
 }
+
+/* Product Hunt: a pill over the headline, and what someone said there */
+.ph-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 22px;
+  padding: 6px 14px 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--fg-2);
+  text-decoration: none;
+  background: var(--bg);
+  transition: border-color 0.2s var(--ease);
+}
+.ph-pill b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.ph-pill .ph-p {
+  width: 20px;
+  height: 20px;
+}
+.said {
+  padding: clamp(72px, 10vw, 120px) 0 0;
+  text-align: center;
+}
+.said blockquote {
+  max-width: 760px;
+  margin: 0 auto;
+  font-size: clamp(21px, 2.4vw, 28px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+.said blockquote span {
+  color: var(--fg-3);
+}
+.said .who {
+  margin-top: 22px;
+  font-size: 15px;
+  color: var(--fg-2);
+}
+.said .who b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.ph-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 30px;
+  padding: 9px 18px 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--bg);
+  transition: border-color 0.2s var(--ease);
+}
+.ph-badge .ph-p {
+  width: 32px;
+  height: 32px;
+}
+.ph-badge small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+  line-height: 1.2;
+}
+.ph-badge strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: left;
+}
+@media (hover: hover) {
+  .ph-pill:hover,
+  .ph-badge:hover {
+    border-color: var(--fg-3);
+  }
+}
