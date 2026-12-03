@@ -16,14 +16,134 @@
     <meta property="og:image" content="https://takeitapart.app/media/social.png" />
     <meta property="og:url" content="https://takeitapart.app/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bento" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Bento: take software apart" />
+    <meta name="twitter:title" content="Bento: take software apart" />
+    <meta
+      name="twitter:description"
+      content="Ask anything and get a lesson you can run. Take apart any app. Free and open source."
+    />
+    <meta name="twitter:image" content="https://takeitapart.app/media/social.png" />
     <link rel="canonical" href="https://takeitapart.app/" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Bento, for AI assistants" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
     <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
     <link rel="stylesheet" href="style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://takeitapart.app/#site",
+            "url": "https://takeitapart.app/",
+            "name": "Bento",
+            "description": "Take software apart: lessons you can run, and any GitHub repo as one picture."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://takeitapart.app/#app",
+            "name": "Bento",
+            "url": "https://takeitapart.app/",
+            "description": "A free, open-source app for learning how software works: ask anything and get a lesson you can run, or paste any GitHub repo and see how it’s built, in plain words.",
+            "applicationCategory": "EducationalApplication",
+            "applicationSubCategory": "Learn to code",
+            "operatingSystem": "macOS 13 or later; any modern web browser",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "downloadUrl": "https://github.com/lhz56/bento-releases/releases/latest",
+            "installUrl": "https://takeitapart.app/try/",
+            "screenshot": "https://takeitapart.app/media/social.png",
+            "image": "https://takeitapart.app/media/social.png",
+            "featureList": [
+              "Lessons with code you can run and change",
+              "Any public GitHub repo as one picture of the whole app",
+              "Plain-language explanation of every part and file",
+              "The tools a project uses, and why",
+              "Coding puzzles and learning paths",
+              "Works with Claude, ChatGPT, Gemini or GitHub Copilot"
+            ],
+            "author": {
+              "@type": "Person",
+              "name": "Lin Zaw",
+              "url": "https://github.com/lhz56"
+            },
+            "sameAs": [
+              "https://github.com/lhz56/bento",
+              "https://www.producthunt.com/products/bento-11"
+            ],
+            "codeRepository": "https://github.com/lhz56/bento"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://takeitapart.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is Bento?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Bento is a free, open-source app for learning how software works. Ask a question and get a lesson you can run and change, or paste any public GitHub repository and see the whole app as one picture: its parts, the tools it uses, and its real code, explained in plain words."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is Bento free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. It’s free and MIT-licensed, with no account. The Mac app uses the AI plan you already have (Claude, ChatGPT, Gemini or GitHub Copilot), so there’s no API key and no extra bill."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I have to install anything?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Bento runs in your browser at takeitapart.app/try, on a computer, phone or iPad. The ready-made lessons and taking apart any public GitHub repo work there without an AI. The Mac app adds your own questions with your AI plan, private projects, and folders on your computer."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which projects can I take apart?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Any public repository on GitHub, in any language, from a small script to the Linux kernel. Private repositories and folders on your computer need the Mac app."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is Bento different from DeepWiki or GitDiagram?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "DeepWiki, Google Code Wiki and GitDiagram write documentation or draw diagrams of a codebase for developers who already code. Bento is made for learning: the picture first, then plain words, then lessons where the code actually runs and you can change it."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Bento work on Windows or Linux?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The app is for Mac (macOS 13 or later, Apple Silicon and Intel). On Windows, Linux, iPhone, iPad or Android, use the browser version at takeitapart.app/try."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <header class="nav">
@@ -253,6 +373,61 @@
         </div>
       </section>
 
+      <section class="faq" id="faq">
+        <div class="copy"><h2>Questions</h2></div>
+        <div class="faq-list">
+          <details>
+            <summary>What is Bento?</summary>
+            <p>
+              Bento is a free, open-source app for learning how software works. Ask a question and
+              get a lesson you can run and change, or paste any public GitHub repository and see the
+              whole app as one picture: its parts, the tools it uses, and its real code, explained
+              in plain words.
+            </p>
+          </details>
+          <details>
+            <summary>Is Bento free?</summary>
+            <p>
+              Yes. It’s free and MIT-licensed, with no account. The Mac app uses the AI plan you
+              already have (Claude, ChatGPT, Gemini or GitHub Copilot), so there’s no API key and no
+              extra bill.
+            </p>
+          </details>
+          <details>
+            <summary>Do I have to install anything?</summary>
+            <p>
+              No. Bento runs in your browser at <a href="/try/">takeitapart.app/try</a>, on a
+              computer, phone or iPad. The ready-made lessons and taking apart any public GitHub
+              repo work there without an AI. The Mac app adds your own questions with your AI plan,
+              private projects, and folders on your computer.
+            </p>
+          </details>
+          <details>
+            <summary>Which projects can I take apart?</summary>
+            <p>
+              Any public repository on GitHub, in any language, from a small script to the Linux
+              kernel. Private repositories and folders on your computer need the Mac app.
+            </p>
+          </details>
+          <details>
+            <summary>How is Bento different from DeepWiki or GitDiagram?</summary>
+            <p>
+              DeepWiki, Google Code Wiki and GitDiagram write documentation or draw diagrams of a
+              codebase for developers who already code. Bento is made for learning: the picture
+              first, then plain words, then lessons where the code actually runs and you can change
+              it. <a href="/compare/">See how they compare</a>.
+            </p>
+          </details>
+          <details>
+            <summary>Does Bento work on Windows or Linux?</summary>
+            <p>
+              The app is for Mac (macOS 13 or later, Apple Silicon and Intel). On Windows, Linux,
+              iPhone, iPad or Android, use the browser version at takeitapart.app/try.
+            </p>
+          </details>
+        </div>
+      </section>
+
       <section class="last">
         <h2>What will you take apart first?</h2>
         <div class="ctas">
@@ -281,6 +456,8 @@
       <nav aria-label="Links">
         <a href="https://github.com/lhz56/bento">GitHub</a>
         <a href="https://github.com/lhz56/bento-releases/releases">Releases</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="#faq">FAQ</a>
         <a href="https://github.com/lhz56/bento/blob/main/SECURITY.md">Security</a>
         <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
       </nav>

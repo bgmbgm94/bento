@@ -50,11 +50,15 @@ const devCsp = {
 // GitHub, so its page may also connect there; and a lesson's web page runs in a sandboxed frame of its own (public/web-play.html). Only that build gets this.
 const WEB = process.env.VITE_BENTO_WEB === '1';
 const WEB_HEAD = `<title>Bento: take software apart</title>
-    <meta name="description" content="Paste any GitHub link and see how it works, right here. Nothing to install." />
+    <meta name="description" content="Paste any GitHub link and see how the app works: one picture of the whole thing, its parts in plain words, its real code, and lessons that run. Free, nothing to install." />
     <meta property="og:title" content="Take any app apart" />
     <meta property="og:description" content="Paste a GitHub link and see how it works, right in your browser." />
     <meta property="og:image" content="https://takeitapart.app/media/social.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:url" content="https://takeitapart.app/try/" />
+    <meta property="og:site_name" content="Bento" />
+    <link rel="canonical" href="https://takeitapart.app/try/" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Bento in your browser", "url": "https://takeitapart.app/try/", "isPartOf": {"@id": "https://takeitapart.app/#site"}, "applicationCategory": "EducationalApplication", "operatingSystem": "Any modern web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isAccessibleForFree": true, "description": "Paste any public GitHub link and see how the app works: one picture of the whole app, its parts and tools in plain words, its real code, and lessons that run in the page. Nothing to install."}</script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#18171b" media="(prefers-color-scheme: dark)" />

@@ -1,0 +1,33 @@
+# Bento
+
+> Bento is a free, open-source app for learning how software works. Ask a question and get a lesson you can run and change, or paste any public GitHub repository and see the whole app as one picture: its parts, the tools it uses, and its real code, explained in plain words. It's a Mac app, and it also runs in any browser at https://takeitapart.app/try with nothing to install.
+
+Bento is made for people learning to code and anyone curious how real apps are built, not only for professional developers. It's MIT-licensed and made by Lin Zaw.
+
+## What it does
+
+- **Lessons you can run:** ask "how does Uber find a driver?" or "why are hash maps fast?" and Bento writes a lesson with runnable code (JavaScript, TypeScript, Python, SQL), plain-language explanations of each line, and pictures that move as the code runs.
+- **Take apart any GitHub repo:** paste a link and get the app's big picture (what talks to what), its toolbelt (frameworks, databases, services and why it uses them), hot spots, and every file with a plain explanation. Press any part to read its real code and ask about it.
+- **Practice and paths:** small coding puzzles you can push to huge inputs to see which answer is fast, and step-by-step learning paths.
+
+## How it's different from DeepWiki, GitDiagram and Google Code Wiki
+
+Those tools write documentation or draw diagrams of a codebase for developers who already code. Bento teaches: picture first, plain words, and lessons where the code actually runs and can be changed. Comparison: https://takeitapart.app/compare/
+
+## Cost and AI
+
+- Free. No account.
+- The Mac app uses the AI plan you already have (Claude, ChatGPT, Gemini or GitHub Copilot): no API key and no extra bill.
+- In the browser, the ready-made lessons and taking apart any public repo work without any AI. To ask your own questions there, you can connect a free OpenRouter account.
+
+## Platforms
+
+- Mac app: macOS 13 or later, Apple Silicon and Intel. Download: https://github.com/lhz56/bento-releases/releases/latest
+- Browser: https://takeitapart.app/try (works on Windows, Linux, iPhone, iPad and Android too)
+
+## Links
+
+- Website: https://takeitapart.app
+- Try it in the browser: https://takeitapart.app/try
+- Source code: https://github.com/lhz56/bento
+- Product Hunt: https://www.producthunt.com/products/bento-11

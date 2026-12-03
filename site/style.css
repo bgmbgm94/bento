@@ -704,3 +704,211 @@ h2 {
     border-color: var(--fg-3);
   }
 }
+
+/* questions */
+.faq {
+  padding: clamp(112px, 14vw, 168px) 0 0;
+}
+.faq-list {
+  max-width: 760px;
+  margin: 0 auto;
+  border-top: 1px solid var(--line);
+}
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 2px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: '+';
+  flex: none;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--fg-3);
+  transition: transform 0.25s var(--ease);
+}
+.faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+.faq details p {
+  margin: -6px 0 24px;
+  padding: 0 2px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--fg-2);
+  max-width: 680px;
+}
+.faq details a {
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+
+/* pages beyond the home page (compare) */
+.page-head {
+  text-align: center;
+  padding: clamp(64px, 11vh, 120px) 0 0;
+}
+.page-h1 {
+  font-size: clamp(38px, 6vw, 72px);
+  max-width: 900px;
+  margin: 0 auto;
+}
+.cmp {
+  padding: clamp(56px, 8vw, 88px) 0 0;
+}
+.cmp-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.cmp table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cmp th,
+.cmp td {
+  text-align: left;
+  vertical-align: top;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.cmp tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.cmp thead th {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.cmp thead th:first-of-type,
+.cmp td:nth-child(2) {
+  background: var(--bg-2);
+}
+.cmp tbody th {
+  width: 16%;
+  font-weight: 600;
+  color: var(--fg-2);
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+}
+.cmp td {
+  color: var(--fg-2);
+}
+.cmp td b {
+  color: var(--fg);
+}
+.cmp-note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--fg-3);
+  text-align: center;
+}
+.cmp-note a,
+.which a {
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+.which {
+  padding: clamp(96px, 12vw, 140px) 0 0;
+  text-align: center;
+}
+.which-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 920px;
+  margin: 40px auto 0;
+  text-align: left;
+}
+.which-grid > div {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.which-grid b {
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+.which-grid p {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+@media (max-width: 700px) {
+  .which-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* on a phone, each question is a short list: the four tools one under the other */
+@media (max-width: 700px) {
+  .cmp-scroll {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .cmp table,
+  .cmp tbody,
+  .cmp tr,
+  .cmp th,
+  .cmp td {
+    display: block;
+    min-width: 0;
+    width: auto;
+  }
+  .cmp thead {
+    display: none;
+  }
+  .cmp tbody tr {
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .cmp tbody th {
+    width: auto;
+    position: static;
+    padding: 14px 16px 10px;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+    border-bottom: 0;
+  }
+  .cmp td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cmp td::before {
+    content: attr(data-tool);
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .cmp td:nth-child(2) {
+    background: var(--bg-2);
+  }
+  .cmp tbody tr > td:last-child {
+    border-bottom: 0;
+  }
+}

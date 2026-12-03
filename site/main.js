@@ -26,14 +26,17 @@ const once = new IntersectionObserver(
     }),
   { threshold: 0.15 },
 );
-$$('.ais, .feature .copy, .feature .window, .tabs, .facts, .open > *, .last').forEach((el) => {
+$$(
+  '.ais, .said, .feature .copy, .feature .window, .tabs, .facts, .open > *, .faq-list, .which-grid, .last',
+).forEach((el) => {
   el.classList.add('rv');
   once.observe(el);
 });
 
 // nav: a hairline once you scroll, and the section you're in
 const nav = $('.nav');
-const marks = $$('.links a')
+// (only links to a part of this page; on another page they lead back to the home page's parts)
+const marks = $$('.links a[href^="#"]')
   .map((a) => [a, $(a.getAttribute('href'))])
   .filter(([, s]) => s);
 const onScroll = () => {
@@ -168,7 +171,12 @@ const count = (ev, detail) => {
     }).catch(() => {});
   } catch {}
 };
-count('view');
+// (the home page is a plain view; another page says which, like /compare/)
+// (a missing page is just "404": what was typed could be anything)
+count(
+  'view',
+  document.body.dataset.page || (location.pathname === '/' ? null : location.pathname.slice(0, 80)),
+);
 document.addEventListener(
   'click',
   (e) => {
@@ -176,7 +184,7 @@ document.addEventListener(
     if (!a) return;
     const h = a.getAttribute('href') || '';
     if (/\.dmg$/.test(h)) count('click', 'download');
-    else if (/^try\/?$/.test(h)) count('click', 'try');
+    else if (/^\/?try\/?$/.test(h)) count('click', 'try');
     else if (/github\.com\/lhz56\/bento(\/|$)/.test(h)) count('click', 'github');
   },
   true,
