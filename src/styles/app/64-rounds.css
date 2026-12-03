@@ -57,7 +57,7 @@
   padding: 2px 8px;
   border-radius: 99px;
 }
-.rd-tag.warm {
+.rd-tag.start {
   color: var(--mint-ink);
   background: var(--mint-soft);
 }

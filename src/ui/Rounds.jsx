@@ -66,7 +66,7 @@ export function RoundsShelf({ progress = {}, onOpen, onReview }) {
           const passed = passedOf(recs[r.id], r);
           return (
             <button key={r.id} className="rd-card" onClick={() => onOpen(r)}>
-              <span className={`rd-tag${r.loop === 'warmup' ? ' warm' : ''}`}>
+              <span className={`rd-tag${r.loop === 'warmup' ? ' start' : ''}`}>
                 {LOOPS[r.loop]?.tag || `${LOOPS[r.loop]?.name} loop`}
               </span>
               <b>{r.title}</b>
