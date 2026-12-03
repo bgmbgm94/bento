@@ -17,6 +17,7 @@ import { parseJSONLoose, quickPrompts } from '../lesson.js';
 import { keys } from '../platform.js';
 import { typeCheck } from '../runtime/runner.js';
 import Editor from './Editor.jsx';
+import { methodLines } from '../rounds.js';
 import Stage from './Stage.jsx';
 import { Interlinear } from './desk/Interlinear.jsx';
 import CoachCard from './desk/CoachCard.jsx';
@@ -59,12 +60,12 @@ function addedLines(prev, cur) {
  *   model: string, linkRange?: [number, number] | null, stepSel?: number | null, onMastery?: (kind: string) => void,
  *   pyReady?: boolean, streaming?: boolean, onRemix?: (code: string, lang: string) => void,
  *   knownWords?: Set<string>, onWord?: (word: { term: string, plain: string, like?: string }) => void,
- *   phone?: boolean,
+ *   phone?: boolean, complete?: boolean,
  *   noteFlash?: { from: number, at: number } | null,
  *   onResult?: (lessonId: string, result: any, src: string) => void,
  * }} DeskProps
  * @typedef {{ run: () => void, step: () => void, tests: () => void, setCode: (code: string) => void,
- *   getCode: () => string }} DeskHandle
+ *   getCode: () => string, setWho: (who: { bento?: string[], you?: string[] } | null) => void }} DeskHandle
  */
 /** @type {import('react').ForwardRefExoticComponent<DeskProps & import('react').RefAttributes<DeskHandle>>} */
 const Desk = forwardRef(function Desk(/** @type {DeskProps} */ props, ref) {
@@ -82,6 +83,7 @@ const Desk = forwardRef(function Desk(/** @type {DeskProps} */ props, ref) {
     knownWords,
     onWord,
     phone,
+    complete = true,
   } = props;
   const lang = lesson.lang;
   // a phone shows code to read (a tap explains a word, a drag changes a number); Edit brings up the keyboard
@@ -91,6 +93,9 @@ const Desk = forwardRef(function Desk(/** @type {DeskProps} */ props, ref) {
   }, [lesson.id]);
   const ed = useRef(null);
   const [code, setCode] = useState(lesson.work ?? lesson.code);
+  // an interview round marks which methods Bento wrote and which one you're writing (by name, so edits keep up)
+  const [who, setWho] = useState(null);
+  useEffect(() => setWho(null), [lesson.id]);
   const [lens, setLens] = useState(/** @type {'code' | 'english' | 'both' | 'twin'} */ ('code'));
   useEffect(() => {
     if (phone && lens === 'both') setLens('english');
@@ -257,6 +262,7 @@ const Desk = forwardRef(function Desk(/** @type {DeskProps} */ props, ref) {
       onPatch({ work: c });
     },
     getCode: () => codeRef.current,
+    setWho,
   }));
 
   // run once when a lesson is ready
@@ -421,8 +427,25 @@ const Desk = forwardRef(function Desk(/** @type {DeskProps} */ props, ref) {
             ? { line: typeErrs[0].line, msg: `Type error: ${typeErrs[0].msg}` }
             : null,
       diff,
+      who: who && {
+        bento: (who.bento || []).map((n) => methodLines(code, n)).filter(Boolean),
+        you: (who.you || []).map((n) => methodLines(code, n)).filter(Boolean),
+      },
     }),
-    [linkRange, noteRange, twinHover, tab, step, errShown, result, diff, typeErrs, pageLine],
+    [
+      linkRange,
+      noteRange,
+      twinHover,
+      tab,
+      step,
+      errShown,
+      result,
+      diff,
+      typeErrs,
+      pageLine,
+      who,
+      code,
+    ],
   );
 
   const explain = useCallback(
@@ -762,6 +785,7 @@ const Desk = forwardRef(function Desk(/** @type {DeskProps} */ props, ref) {
               explain={explain}
               touch={!!phone}
               reading={!!phone && !editing}
+              complete={complete}
             />
           </div>
           {lens === 'twin' && (

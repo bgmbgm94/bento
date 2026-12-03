@@ -86,6 +86,8 @@ export interface Lesson {
   check?: { at: number; local?: unknown[]; corrections?: unknown[]; by?: string };
   repaired?: string;
   puzzle?: string;
+  /** an interview round's id (src/rounds.js) */
+  round?: string;
   race?: boolean;
   builtin?: boolean;
   touched?: boolean;

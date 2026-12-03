@@ -10,6 +10,9 @@
 //   node scripts/bench-ai.mjs --compare docs/benchmarks/baseline.json  after the run: fail if any model got worse
 //   node scripts/bench-ai.mjs --save-baseline                          keep this run as the baseline to compare with
 //   node scripts/bench-ai.mjs --pretend                                a free dry run with pretend AIs (checks this script)
+//   node scripts/bench-ai.mjs --learner                                every lesson is written for a learner with a
+//                                                                      history (shaky on recursion and distributed
+//                                                                      systems), so "Lessons remember you" is measured
 //
 // For each model, in its own app with every other AI hidden (so Bento can't quietly hand a failure to another one):
 //   lessons  six questions: a concept with a picture, an algorithm, a web page, a complete beginner, an engineer, and
@@ -54,7 +57,8 @@ function packagedApp() {
 const exe = packaged ? packagedApp() : require('electron');
 const AI_IDS = CAT.providers.map((p) => p.id);
 const STARTED = new Date().toISOString(); // a run is filed under the day it started, even if it ends after midnight
-const DOCS = path.join(root, 'docs', 'benchmarks');
+// --out keeps a run (and its saved lessons) somewhere else, so two runs on one day don't mix
+const DOCS = arg('--out') ? path.resolve(arg('--out')) : path.join(root, 'docs', 'benchmarks');
 
 const LESSONS = [
   {
@@ -100,6 +104,25 @@ const LEVEL_NAME = {
   engineer: 'working engineer',
 };
 const QUESTION = 'Why is that faster than checking every item one by one?';
+const learner = flag('--learner');
+const LEARNER = {
+  skills: {
+    recursion: {
+      shaky: 2,
+      solid: 0,
+      last: Date.now(),
+      what: 'writing _bury() in Fault-Tolerant Work Queue',
+      at: { round: 'workqueue', k: 3 },
+    },
+    dist: {
+      shaky: 2,
+      solid: 0,
+      last: Date.now(),
+      what: 'writing _expire() in Fault-Tolerant Work Queue',
+      at: { round: 'workqueue', k: 2 },
+    },
+  },
+};
 const GOAL = 'learn SQL for a small online shop';
 const JUDGES = (arg('--judges') || 'claude:sonnet,antigravity:flash').split(',');
 const PER_JUDGE = +(arg('--per-judge') || 2); // grades at once, per grader
@@ -157,6 +180,20 @@ async function launch(prov, model) {
     for (const k of ['lesson', 'home', 'path', 'atlas', 'desk'])
       localStorage.setItem(`bento.coach.${k}`, '1');
   });
+  if (learner) {
+    // a learner with a history (src/learner.js): browser storage newer than the disk copy, so it's the one that loads
+    await p.evaluate((L) => {
+      const prog = JSON.parse(localStorage.getItem('bento.progress') || '{}');
+      localStorage.setItem('bento.progress', JSON.stringify({ ...prog, learner: L }));
+      localStorage.setItem('bento.savedAt', String(Date.now() + 1e9));
+    }, LEARNER);
+    await p.reload();
+    await p.waitForSelector('.side', { timeout: 60000 });
+    const ok = await p.evaluate(
+      () => !!JSON.parse(localStorage.getItem('bento.progress') || '{}').learner?.skills?.recursion,
+    );
+    if (!ok) throw new Error('the learner profile didn’t load');
+  }
   return {
     app,
     p,

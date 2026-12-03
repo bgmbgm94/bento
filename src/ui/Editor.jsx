@@ -37,6 +37,7 @@ import {
   indentUnit,
 } from '@codemirror/language';
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
+import { completeExt, completionKeymap } from './complete.js';
 import { python } from '@codemirror/lang-python';
 import { html } from '@codemirror/lang-html';
 import { javascript } from '@codemirror/lang-javascript';
@@ -105,7 +106,15 @@ const setMarks = /** @type {import('@codemirror/state').StateEffectType<any>} */
   StateEffect.define()
 );
 const marksField = StateField.define({
-  create: () => ({ link: null, step: null, err: null, diff: null, note: null, hover: null }),
+  create: () => ({
+    link: null,
+    step: null,
+    err: null,
+    diff: null,
+    note: null,
+    hover: null,
+    who: null,
+  }),
   update(v, tr) {
     for (const e of tr.effects) if (e.is(setMarks)) v = { ...v, ...e.value };
     return v;
@@ -135,6 +144,12 @@ const marksDeco = EditorView.decorations.compute([marksField, 'doc'], (state) =>
     if (l >= 1 && l <= lineCount) cls.set(l, (cls.get(l) || '') + ' ' + c);
   };
   if (marks.diff) marks.diff.forEach((l) => add(l, 'cm-hl-add'));
+  (marks.who?.bento || []).forEach(([a, b]) => {
+    for (let l = a; l <= b; l++) add(l, 'cm-who-bento' + (l === a ? ' cm-who-first' : ''));
+  });
+  (marks.who?.you || []).forEach(([a, b]) => {
+    for (let l = a; l <= b; l++) add(l, 'cm-who-you' + (l === a ? ' cm-who-first' : ''));
+  });
   if (marks.link)
     for (let l = marks.link[0]; l <= marks.link[1]; l++)
       add(
@@ -706,7 +721,7 @@ const NONE = [];
  * @typedef {{
  *   value: string, lang: string, readOnly?: boolean, marks?: any, lens?: 'code' | 'english' | 'both' | 'twin',
  *   english?: string[], notes?: Note[], hoverLine?: number | null, label?: string,
- *   touch?: boolean, reading?: boolean, openNoteAt?: { from: number } | null,
+ *   touch?: boolean, reading?: boolean, complete?: boolean, openNoteAt?: { from: number } | null,
  *   onChange?: (value: string, byScrub?: boolean) => void, onRun?: () => void, onStep?: () => void, onScrub?: () => void,
  *   onLineHover?: (line: number | null) => void, onNoteHover?: (range: [number, number] | null) => void,
  *   onEnglishHover?: (line: number | null) => void, onEnglishClick?: (line: number) => void,
@@ -731,6 +746,7 @@ const Editor = forwardRef(function Editor(/** @type {EditorProps} */ props, ref)
     onEnglishHover,
     touch = false,
     reading = false,
+    complete = true,
   } = props;
   const host = useRef(null),
     wrap = useRef(null);
@@ -740,7 +756,8 @@ const Editor = forwardRef(function Editor(/** @type {EditorProps} */ props, ref)
   const langC = useRef(new Compartment()),
     roC = useRef(new Compartment()),
     touchC = useRef(new Compartment()),
-    editC = useRef(new Compartment());
+    editC = useRef(new Compartment()),
+    compC = useRef(new Compartment());
   const [geo, setGeo] = useState({ tops: [], lh: 22, off: 0 });
   const [openNote, setOpenNote] = useState(null);
   const [card, setCard] = useState(null); // the card for a tapped word: { word, at: DOMRect-ish, info, loading }
@@ -798,6 +815,7 @@ const Editor = forwardRef(function Editor(/** @type {EditorProps} */ props, ref)
           touchC.current.of(touch ? touchExt : tokenTooltip(() => cb.current.explain)),
           editC.current.of(EditorView.editable.of(!reading)),
           langC.current.of(langExt(lang)),
+          compC.current.of(completeExt(lang, complete && !readOnly)),
           roC.current.of(EditorState.readOnly.of(!!readOnly)),
           keymap.of([
             {
@@ -814,6 +832,7 @@ const Editor = forwardRef(function Editor(/** @type {EditorProps} */ props, ref)
                 return true;
               },
             },
+            ...completionKeymap,
             ...closeBracketsKeymap,
             ...defaultKeymap,
             ...historyKeymap,
@@ -876,6 +895,11 @@ const Editor = forwardRef(function Editor(/** @type {EditorProps} */ props, ref)
   useEffect(() => {
     view.current?.dispatch({ effects: langC.current.reconfigure(langExt(lang)) });
   }, [lang]);
+  useEffect(() => {
+    view.current?.dispatch({
+      effects: compC.current.reconfigure(completeExt(lang, complete && !readOnly)),
+    });
+  }, [lang, complete, readOnly]);
   useEffect(() => {
     view.current?.dispatch({
       effects: roC.current.reconfigure(EditorState.readOnly.of(!!readOnly)),

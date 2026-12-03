@@ -76,7 +76,7 @@ export default function Story(props) {
           : lesson.mode === 'feature'
             ? 'feature'
             : lesson.mode === 'challenge'
-              ? lesson.puzzle
+              ? lesson.puzzle || lesson.round
                 ? lesson.kicker
                 : 'challenge'
               : lesson.context?.repo
@@ -120,7 +120,7 @@ export default function Story(props) {
           <header className="story-head">
             {kind && <div className="kicker">{kind}</div>}
             <h1>{lesson.title}</h1>
-            {!streaming && lesson.story.length > 0 && (
+            {!streaming && lesson.story.length > 0 && !lesson.round && (
               <div className="lesson-acts">
                 <Listen lesson={lesson} />
                 <CopyNotes lesson={lesson} />
@@ -205,7 +205,9 @@ export default function Story(props) {
           </header>
         ) : null}
 
-        {!props.article && !lesson.puzzle && <HeroPicture lesson={lesson} run={props.run} />}
+        {!props.article && !lesson.puzzle && !lesson.round && (
+          <HeroPicture lesson={lesson} run={props.run} />
+        )}
         {lesson.story.filter((b) => b.t === 'h').length >= 3 && (
           <nav className="toc" aria-label={t('In this lesson')}>
             {lesson.story

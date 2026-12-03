@@ -1841,4 +1841,62 @@ if (process.platform !== 'win32') {
   );
 }
 
+// lessons remember you (src/learner.js): what was shaky goes into the prompt, never when it's switched off
+{
+  const { noteLearning, isShaky, shakyOf, learnerText } = await import('../src/learner.js');
+  const { buildPrompt } = await import('../src/lesson.js');
+  let p = {};
+  p = noteLearning(p, 'dist', 'shaky', 'writing _expire() in Work Queue', {
+    round: 'workqueue',
+    k: 2,
+  });
+  check(!isShaky(p, 'dist'), 'one struggle isn’t enough to call something shaky');
+  p = noteLearning(p, 'dist', 'shaky', 'writing _expire() in Work Queue', {
+    round: 'workqueue',
+    k: 2,
+  });
+  check(
+    isShaky(p, 'dist') && shakyOf(p)[0]?.at?.k === 2,
+    'two struggles make it shaky, and remember where',
+  );
+  const solid = noteLearning(
+    noteLearning(noteLearning(p, 'dist', 'solid'), 'dist', 'solid'),
+    'dist',
+    'solid',
+  );
+  check(!isShaky(solid, 'dist'), 'getting it right later makes it solid again');
+  check(
+    !isShaky(noteLearning({}, 'not-a-skill', 'shaky'), 'not-a-skill'),
+    'only real skills are noted',
+  );
+  const lessons = [{ q: 'how does a deque work', mode: 'explain', createdAt: 1 }];
+  const text = learnerText({ progress: p, lessons, question: 'what is a lease' });
+  const prompt = buildPrompt({
+    q: 'what is a lease',
+    mode: 'explain',
+    lang: 'python',
+    level: 'student',
+    learner: text,
+  });
+  check(
+    /THE LEARNER/.test(prompt) &&
+      /distributed systems/i.test(prompt) &&
+      /how does a deque work/.test(prompt),
+    'a lesson prompt carries what was shaky and what was asked',
+    prompt.slice(0, 300),
+  );
+  check(
+    !learnerText({ progress: p, lessons, on: false }),
+    'switched off in Settings, nothing goes in',
+  );
+  check(
+    !learnerText({ progress: { ...p, learner: {} }, lessons: [] }),
+    'after “Forget it”, nothing goes in',
+  );
+  check(
+    !/THE LEARNER/.test(buildPrompt({ q: 'x', mode: 'explain', lang: 'python', level: 'student' })),
+    'without anything to say, the prompt is as it was',
+  );
+}
+
 process.exit(fail ? 1 : 0);

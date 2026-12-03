@@ -22,15 +22,25 @@ import {
 import { ideaById } from '../ideas.js';
 import { run as runCode } from '../runtime/runner.js';
 import Md from './Md.jsx';
+import { RoundsShelf } from './Rounds.jsx';
 
 const starsOf = (rec) => (rec?.s || []).filter(Boolean).length;
 
 // ─────────────────────────────────────────────── the page
 /**
- * @param {{ progress?: Record<string, any>, onOpen: (puzzle: any) => void, onIdeas?: () => void,
+ * @param {{ progress?: Record<string, any>, onOpen: (puzzle: any) => void, onRound?: (round: any) => void, onRoundAt?: (round: any, k: number) => void, onIdeas?: () => void,
  *   onIdea?: (idea: any) => void, races?: any[], onRace?: (race: any) => void }} props
  */
-export default function Puzzles({ progress = {}, onOpen, onIdeas, onIdea, races = [], onRace }) {
+export default function Puzzles({
+  progress = {},
+  onOpen,
+  onRound,
+  onRoundAt,
+  onIdeas,
+  onIdea,
+  races = [],
+  onRace,
+}) {
   const PUZZLES = allPuzzles();
   const STATIONS = allStations();
   const done = progress.puzzles || {};
@@ -81,6 +91,7 @@ export default function Puzzles({ progress = {}, onOpen, onIdeas, onIdea, races 
           </div>
         </div>
         {compass && <Compass onClose={() => setCompass(false)} onOpen={onOpen} />}
+        {onRound && <RoundsShelf progress={progress} onOpen={onRound} onReview={onRoundAt} />}
         <ScaleChart onOpen={onOpen} />
         {races.length > 0 && (
           <div className="races">

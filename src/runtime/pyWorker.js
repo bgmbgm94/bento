@@ -371,6 +371,35 @@ def _run(code, mode, extra_json):
                         results.append({'ok': False, 'got': '%s: %s' % (type(e).__name__, e)})
                     finally: sys.settrace(None)
                 res['tests'] = results
+        elif mode == 'checks':
+            # an interview round's unit tests: each one starts from your code, freshly run, then runs a few
+            # lines that use it. A failed assert's message is the reason shown.
+            results = []
+            for c in extra['checks']:
+                g2 = _fresh(); g2['input'] = g['input']
+                count[0] = 0
+                sys.settrace(global_count)
+                try:
+                    exec(compiled, g2)
+                    exec(compile(c['code'], '<check>', 'exec'), g2)
+                    results.append({'ok': True, 'got': ''})
+                except AssertionError as e:
+                    msg = str(e)
+                    if not msg:
+                        # no message of its own: say which line of the test failed
+                        ln, tb = None, e.__traceback__
+                        while tb:
+                            if tb.tb_frame.f_code.co_filename == '<check>': ln = tb.tb_lineno
+                            tb = tb.tb_next
+                        src = c['code'].split('\n')
+                        msg = ('this check failed: ' + src[ln - 1].strip()) if ln and ln <= len(src) else 'an assert failed'
+                    results.append({'ok': False, 'got': msg})
+                except _NeedInput as e:
+                    results.append({'ok': False, 'got': 'it asked for input() (%s), but tests can only pass values in' % e.prompt})
+                except Exception as e:
+                    results.append({'ok': False, 'got': '%s: %s' % (type(e).__name__, e)})
+                finally: sys.settrace(None)
+            res['tests'] = results
     except _NeedInput as e:
         res['need'] = {'prompt': e.prompt}
         if mode == 'trace': res['steps'] = steps

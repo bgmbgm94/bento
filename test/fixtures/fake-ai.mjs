@@ -145,6 +145,9 @@ const answerFor = (prompt) =>
 const readStdin = async () => {
   let s = '';
   for await (const c of process.stdin) s += c;
+  // FAKE_AI_LOG=<file>: keep every request, so a test can see what Bento asked
+  if (process.env.FAKE_AI_LOG)
+    (await import('node:fs')).appendFileSync(process.env.FAKE_AI_LOG, s + '\n\u001e\n');
   return s;
 };
 // the answer in pieces, one every STEP ms after THINK ms

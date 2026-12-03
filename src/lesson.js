@@ -235,9 +235,11 @@ const LEVEL = {
   engineer: 'engineer (precise, mention trade-offs)',
 };
 
-export function buildPrompt({ q: question, mode, lang, level, context, prev, path }) {
+// learner: a few lines about this learner (src/learner.js learnerText), or '' to leave them out
+export function buildPrompt({ q: question, mode, lang, level, context, prev, path, learner = '' }) {
   const langInfo = LANG_NAME[lang] || 'Python';
   let prompt = `MODE: ${mode}\nLANGUAGE: ${langInfo}\nLEVEL: ${LEVEL[level] || 'student'}\n`;
+  if (learner) prompt += learner;
   if (path) prompt += `\nLEARNING PATH: ${path}\n`;
   if (prev)
     prompt += `\nThis is a FOLLOW-UP to the lesson "${prev.title}". Its code was:\n${prev.code}\n`;

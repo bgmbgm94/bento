@@ -106,7 +106,10 @@ let pressed = 0;
 if (WEB && typeof addEventListener === 'function') {
   const note = (e) => {
     if (e.type === 'keydown' && e.key !== 'Enter') return;
-    const quiet = e.target?.closest?.('.cm-editor, .act.run, .lenses, .live, .ptabs, .side, .wst');
+    // (an interview round's buttons never ask the AI; Bento writing a method there mustn't count as you asking)
+    const quiet = e.target?.closest?.(
+      '.cm-editor, .act.run, .lenses, .live, .ptabs, .side, .wst, .rd2',
+    );
     pressed = quiet ? 0 : Date.now();
   };
   addEventListener('click', note, true);

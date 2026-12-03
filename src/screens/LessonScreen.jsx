@@ -4,6 +4,8 @@ import { addWord } from '../progress.js';
 import { useStoryWidth, useTutor } from '../hooks/index.js';
 import Desk from '../ui/Desk.jsx';
 import { PuzzleEnd, PuzzlePanel } from '../ui/Puzzles.jsx';
+import { RoundPanel } from '../ui/Rounds.jsx';
+import { isShaky, noteLearning } from '../learner.js';
 import { modelLabel } from '../ui/Side.jsx';
 import Story from '../ui/Story.jsx';
 
@@ -207,6 +209,33 @@ export default function LessonScreen({
               pyReady={pyReady}
               onOpenUrl={(u) => api.openExternal(u)}
             />
+          ) : current.round ? (
+            <RoundPanel
+              lesson={current}
+              rec={progress.rounds?.[current.round]}
+              setRec={(patch) =>
+                setProgress((p) => ({
+                  ...p,
+                  rounds: {
+                    ...(p.rounds || {}),
+                    [current.round]: {
+                      ...(p.rounds?.[current.round] || {}),
+                      ...patch,
+                      at: Date.now(),
+                    },
+                  },
+                }))
+              }
+              getCode={() => desk.current?.getCode() ?? current.work ?? current.code}
+              setCode={(code) => desk.current?.setCode(code)}
+              setWho={(who) => desk.current?.setWho(who)}
+              level={settings.level}
+              onLearn={(skill, kind, what, at) =>
+                setProgress((p) => noteLearning(p, skill, kind, what, at))
+              }
+              shaky={(skill) => isShaky(progress, skill)}
+              pyReady={pyReady}
+            />
           ) : null
         }
         puzzleEnd={
@@ -240,6 +269,7 @@ export default function LessonScreen({
       <Desk
         ref={desk}
         phone={phone}
+        complete={settings.autocomplete !== false}
         lesson={current}
         onPatch={(p) => patch(current.id, p)}
         quick={api.quick}

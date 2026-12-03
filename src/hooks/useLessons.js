@@ -18,6 +18,8 @@ import { PRE, loadPrebuilt } from '../prebuilt.js';
 import { addWord } from '../progress.js';
 import { RACES } from '../races.js';
 import { puzzleLesson, codeParts, codeOf, englishMap } from '../puzzles.js';
+import { roundLesson } from '../rounds.js';
+import { learnerText } from '../learner.js';
 import { modelLabel } from '../ui/Side.jsx';
 import { tidyLesson } from '../verify.js';
 import { WEB, aiReady, countOnce, needsMac, nthLesson } from '../web.js';
@@ -40,6 +42,7 @@ export default function useLessons({
   lessons,
   lessonsRef,
   preReady,
+  progressRef,
   providersRef,
   setLessons,
   setPop,
@@ -96,6 +99,11 @@ export default function useLessons({
   const openPuzzle = (pz) => {
     const have = lessons.find((l) => l.id === `pz-${pz.id}`);
     openLesson(have || puzzleLesson(pz));
+  };
+  // an interview round opens where you left it: your code is kept on its lesson
+  const openRound = (round) => {
+    const have = lessons.find((l) => l.id === `rd-${round.id}`);
+    openLesson(have || roundLesson(round));
   };
   const setPuzzleCode = (pz, which) => {
     const parts = codeParts(pz, which);
@@ -210,6 +218,13 @@ export default function useLessons({
         level,
         context: options.context,
         path: options.path,
+        // what Bento knows about this learner, unless Settings says not to
+        learner: learnerText({
+          progress: progressRef?.current || {},
+          lessons: lessonsRef?.current || [],
+          question,
+          on: settings.remember !== false,
+        }),
         prev: options.prev
           ? { title: options.prev.title, code: options.prev.work ?? options.prev.code }
           : null,
@@ -325,6 +340,7 @@ export default function useLessons({
     onPuzzleResult,
     openLesson,
     openPuzzle,
+    openRound,
     openSim,
     patch,
     reopened,

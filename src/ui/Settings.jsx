@@ -46,6 +46,7 @@ const INTERESTS = [
 ];
 
 export default function Settings({
+  onForget,
   packs = [],
   onAddPack,
   onRemovePack,
@@ -117,6 +118,42 @@ export default function Settings({
               </option>
             ))}
           </select>
+        </div>
+        <div className="set-row">
+          <div>
+            <b>{t('Lessons remember you')}</b>
+            <span>
+              New lessons build on what you know and slow down where you got stuck. It stays on this
+              device and only goes to the AI you use.{' '}
+              {onForget && (
+                <button className="link" onClick={onForget}>
+                  {t('Forget it')}
+                </button>
+              )}
+            </span>
+          </div>
+          <Seg
+            value={settings.remember === false ? 'off' : 'on'}
+            options={[
+              ['on', 'on'],
+              ['off', 'off'],
+            ]}
+            onChange={(v) => setSettings({ remember: v === 'on' })}
+          />
+        </div>
+        <div className="set-row">
+          <div>
+            <b>{t('Suggestions as you type')}</b>
+            <span>The editor finishes Python words and says what each one does.</span>
+          </div>
+          <Seg
+            value={settings.autocomplete === false ? 'off' : 'on'}
+            options={[
+              ['on', 'on'],
+              ['off', 'off'],
+            ]}
+            onChange={(v) => setSettings({ autocomplete: v === 'on' })}
+          />
         </div>
         <div className="set-row">
           <div>

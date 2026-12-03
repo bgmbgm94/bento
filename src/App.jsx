@@ -149,6 +149,9 @@ export default function App() {
   const sideShown = sideOpen && (!cramped || peek);
   const [show, setShow] = useState(() => WEB && firstVisit()); // the web version's demo
   const desk = useRef(null);
+  // the latest progress, for things that read it at the moment they run (what a new lesson knows about you)
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
   const cancels = useRef(new Map());
 
   const lib = useLibrary({
@@ -223,6 +226,7 @@ export default function App() {
     onPuzzleResult,
     openLesson,
     openPuzzle,
+    openRound,
     openSim,
     patch,
     reopened,
@@ -238,6 +242,7 @@ export default function App() {
     lessons,
     lessonsRef,
     preReady,
+    progressRef,
     providersRef,
     setLessons,
     setPop,
@@ -543,6 +548,7 @@ export default function App() {
       {findOpen && <FindBar onClose={() => setFindOpen(false)} />}
       {showSettings && (
         <Settings
+          onForget={() => setProgress((p) => ({ ...p, learner: {} }))}
           settings={settings}
           setSettings={setSettings}
           providers={providers}
@@ -931,6 +937,21 @@ export default function App() {
             onRace={openLesson}
             progress={progress}
             onOpen={openPuzzle}
+            onRound={openRound}
+            onRoundAt={(round, k) => {
+              // go back over a part you found hard: it opens there, in Watch
+              setProgress((p) => {
+                const r = p.rounds?.[round.id] || {};
+                return {
+                  ...p,
+                  rounds: {
+                    ...(p.rounds || {}),
+                    [round.id]: { ...r, k, mode: 'watch', turn: { ...(r.turn || {}), [k]: -1 } },
+                  },
+                };
+              });
+              openRound(round);
+            }}
             onIdeas={() => setViewRaw('ideas')}
             onIdea={readIdea}
           />

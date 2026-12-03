@@ -1,0 +1,630 @@
+/* Interview rounds (ui/Rounds.jsx): the shelf on Practice, and the panel above a round's editor */
+
+/* the shelf */
+.rd-shelf {
+  margin: 28px 0 8px;
+}
+.rd-shelf-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+.rd-shelf-h b {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.rd-shelf-h span {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.rd-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+}
+.rd-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-1);
+  text-align: left;
+  transition: transform 0.2s;
+}
+.rd-card b {
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.rd-card i {
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.rd-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.rd-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+}
+.rd-dots em {
+  width: 22px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--bg-3);
+}
+.rd-dots em.on {
+  background: var(--mint);
+}
+.rd-dots small {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* the panel: one card, one big button; everything else is a quiet link until you open it */
+.rd2 {
+  margin: 4px 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rd2-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rd2-where {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+}
+.rd2-where b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rd2-dots {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.rd2-dots button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.rd2-dots button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bg-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rd2-dots button.done::before {
+  background: var(--mint);
+  box-shadow: none;
+}
+.rd2-dots button.on::before {
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+  box-shadow: none;
+}
+.rd2-dots button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.rd2-modes {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-2);
+  flex: none;
+}
+.rd2-modes button {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.rd2-modes button.on {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 0 0 1px var(--line);
+}
+
+/* the turns: who writes which piece */
+.rd2-trail {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rd2-trail div {
+  flex: 1 0 auto;
+  min-width: 84px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--bg-2);
+  color: var(--ink-3);
+}
+.rd2-trail code {
+  display: block;
+  font: 600 12px var(--mono);
+}
+.rd2-trail small {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.rd2-trail .bento {
+  background: var(--violet-soft);
+  color: var(--violet-ink);
+}
+.rd2-trail .you {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.rd2-trail .later {
+  opacity: 0.55;
+}
+.rd2-trail .did::after {
+  content: '✓';
+  float: right;
+  margin-top: -30px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.rd2-trail .now {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* the card */
+.rd2-card {
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 18px -10px rgba(0, 0, 0, 0.18);
+}
+.rd2-card.ok {
+  box-shadow:
+    0 0 0 1.5px var(--mint),
+    0 6px 18px -10px rgba(0, 0, 0, 0.18);
+}
+.rd2-kick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.rd2-kick.you {
+  color: var(--accent-ink);
+}
+.rd2-kick.you::before,
+.rd2-kick.bento::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.rd2-kick.bento {
+  color: var(--violet-ink);
+}
+.rd2-kick.bento::before {
+  background: var(--violet);
+}
+.rd2-kick.ok {
+  color: var(--mint-ink);
+}
+.rd2-card h2 {
+  margin: 8px 0 6px;
+  font: 700 24px/1.15 var(--sans);
+  letter-spacing: -0.02em;
+}
+.rd2-card h2 code {
+  font: 700 22px var(--mono);
+}
+.rd2-card > p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.rd2-nudge {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--violet-soft);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.rd2-not,
+.rd2-pass {
+  margin-top: 14px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.rd2-not {
+  background: var(--rose-soft);
+  color: var(--ink-2);
+}
+.rd2-not b {
+  color: var(--rose-ink);
+}
+.rd2-not span {
+  font: 12px var(--mono);
+  color: var(--rose-ink);
+}
+.rd2-not em {
+  font-style: normal;
+  color: var(--ink-3);
+}
+.rd2-pass {
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+  font-weight: 600;
+}
+.rd2-big {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin-top: 16px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font: 700 16px var(--sans);
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 18px -8px rgba(255, 107, 61, 0.7);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.rd2-card.ok .rd2-big {
+  background: var(--mint);
+  box-shadow: 0 8px 18px -8px rgba(18, 163, 122, 0.6);
+}
+@media (hover: hover) {
+  .rd2-big:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+.rd2-big:not(:disabled):active {
+  transform: scale(0.99);
+}
+.rd2-big:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.rd2-fine {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.rd2-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin-top: 12px;
+}
+.rd2-links.left {
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+.rd2-links button {
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+@media (hover: hover) {
+  .rd2-links button:not(:disabled):hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.rd2-links button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rd2-sep {
+  flex-basis: 100%;
+  height: 0;
+}
+.rd2-clock {
+  align-self: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 99px;
+  font: 600 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  background: var(--bg-2);
+}
+
+/* what opens when you ask */
+.rd2-drawer {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--bg-2);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.rd2-drawer > p {
+  margin: 0 0 8px;
+}
+.rd2-drawer.plan {
+  background: var(--violet-soft);
+}
+.rd2-src {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.rd2-api {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.rd2-api code {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rd2-hints {
+  margin: 0;
+  padding-left: 20px;
+}
+.rd2-hints li + li {
+  margin-top: 6px;
+}
+
+/* "Plan it first": answers you pick, as full rows with a circle */
+.rd-q + .rd-q {
+  margin-top: 14px;
+}
+.rd-qq {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.rd-a {
+  display: grid;
+  gap: 6px;
+}
+.rd-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  transition: box-shadow 0.15s;
+}
+.rd-opt i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px var(--ink-4);
+}
+@media (hover: hover) {
+  .rd-opt:not(:disabled):hover {
+    box-shadow: inset 0 0 0 1.5px var(--violet);
+  }
+  .rd-opt:not(:disabled):hover i {
+    box-shadow: inset 0 0 0 5px var(--violet);
+  }
+}
+.rd-opt:disabled {
+  cursor: default;
+}
+.rd-opt.right {
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+  box-shadow: inset 0 0 0 1.5px var(--mint);
+}
+.rd-opt.right i {
+  background: var(--mint);
+  color: #fff;
+  box-shadow: none;
+}
+.rd-opt.wrong {
+  background: var(--rose-soft);
+  color: var(--rose-ink);
+  box-shadow: inset 0 0 0 1.5px var(--rose);
+}
+.rd-opt.wrong i {
+  background: var(--rose);
+  color: #fff;
+  box-shadow: none;
+}
+.rd-opt.dim {
+  opacity: 0.5;
+}
+.rd-why {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.rd-why.right b {
+  color: var(--mint-ink);
+}
+.rd-why.wrong b {
+  color: var(--rose-ink);
+}
+
+/* Solo's solution */
+.rd-sol {
+  margin-top: 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.rd-sol-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.rd-sol pre {
+  margin: 0;
+  padding: 0 14px 14px;
+  max-height: 360px;
+  overflow: auto;
+  font: 12px/1.55 var(--mono);
+}
+
+@media (max-width: 760px) {
+  .rd2-card {
+    padding: 16px;
+  }
+  .rd2-card h2 {
+    font-size: 21px;
+  }
+}
+
+/* the editor: who wrote which lines, and suggestions that say what they do */
+.cm-editor .cm-who-bento {
+  background: linear-gradient(90deg, var(--violet-soft), transparent 80%);
+  box-shadow: inset 3px 0 var(--violet);
+}
+.cm-editor .cm-who-you {
+  background: linear-gradient(90deg, var(--accent-soft), transparent 80%);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 14px 30px -12px rgba(0, 0, 0, 0.3);
+}
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul {
+  max-height: 260px;
+  min-width: 260px;
+  max-width: 420px;
+  font-family: var(--sans);
+}
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 12px;
+  line-height: 1.35;
+}
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--violet-soft);
+  color: var(--ink);
+}
+.cm-editor .cm-completionLabel {
+  font: 600 12px var(--mono);
+}
+.cm-editor .cm-completionDetail {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: normal;
+}
+.cm-editor .cm-completionMatchedText {
+  text-decoration: none;
+  color: var(--violet-ink);
+}
+
+/* going back over what was hard */
+.rd-again {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 12px;
+}
+.rd-again > span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+  margin-right: 2px;
+}
+.rd-again button {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--violet-ink);
+  background: var(--violet-soft);
+}
+.rd-again em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.rd2-why-nudge {
+  font-weight: 600;
+  color: var(--violet-ink);
+}
