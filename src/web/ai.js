@@ -159,7 +159,10 @@ export async function run({ model, system, prompt, signal, onText, onThink }) {
     if (!res.ok) {
       const said = await res.text().catch(() => '');
       if (res.status === 401) disconnect();
-      throw Object.assign(new Error(explain(res.status, said, !paid)), { told: true });
+      throw Object.assign(new Error(explain(res.status, said, !paid)), {
+        told: true,
+        status: res.status,
+      });
     }
     const reader = res.body.getReader();
     const decode = new TextDecoder();
@@ -185,7 +188,7 @@ export async function run({ model, system, prompt, signal, onText, onThink }) {
         if (event.error)
           throw Object.assign(
             new Error(explain(+event.error.code || 500, event.error.message, !paid)),
-            { told: true },
+            { told: true, status: +event.error.code || 500 },
           );
         const delta = event.choices?.[0]?.delta;
         if (delta?.reasoning) onThink?.(delta.reasoning);

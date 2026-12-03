@@ -42,6 +42,8 @@ const explain = () => $('.drawer[aria-label="File"] .dr-actions .btn');
 
 // Each step: what to look at (spot), what the card says, and how you move on: a button in the card (next), or
 // pressing the thing itself (press). A step with no spot is a card in the middle, over everything.
+// (the steps before anything is pressed)
+const READ = new Set(['hello', 'side', 'explore', 'picture']);
 const STEPS = [
   {
     id: 'hello',
@@ -211,6 +213,8 @@ export default function Showcase(props) {
     setAt(at$('lesson'));
   };
   const leave = () => {
+    // (where people leave it, to see which step loses them)
+    used(step.id === 'rundown' ? 'tour-done' : `tour-left-${step.id}`);
     stop();
     saw();
     closeSheets();
@@ -240,7 +244,15 @@ export default function Showcase(props) {
   useEffect(() => {
     const click = (e) => {
       const el = /** @type {HTMLElement} */ (e.target);
-      if (!el?.closest || el.closest('.guide-card')) return;
+      if (!el?.closest || el.closest('.guide-card, .guide-back')) return;
+      // a step to read, not press: what's lit can't be pressed (a quick second tap on Next lands on it, and on
+      // Explore that opened another app over the tour's)
+      if (READ.has(step.id) && e.isTrusted) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (step.id === 'explore' && $('.ex-start')?.contains(el)) open();
+        return;
+      }
       if (step.id === 'part' && part()?.contains(el)) openFile();
       if (step.id === 'code' && explain()?.contains(el)) {
         e.preventDefault();

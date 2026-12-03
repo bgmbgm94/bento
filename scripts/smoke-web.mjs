@@ -257,7 +257,20 @@ for (const { label, type, device, launch = {} } of browsers) {
     await page.locator('.ex-start-i').first().waitFor();
     await next('Welcome to Bento');
     await next('Everything is here');
-    await next('Start with an app');
+    // a quick second tap lands on one of the apps it's showing: that opens the tour's app, not that one
+    await page.locator('.guide-card', { hasText: 'Start with an app' }).waitFor();
+    await page.waitForTimeout(800); // (the lit place slides there)
+    const spot = await page.evaluate(() => {
+      for (const b of document.querySelectorAll('.ex-start-i')) {
+        const r = b.getBoundingClientRect();
+        const x = r.x + r.width / 2,
+          y = r.y + r.height / 2;
+        if (b.contains(document.elementFromPoint(x, y))) return { x, y };
+      }
+      return null;
+    });
+    if (!spot) throw new Error('none of the apps it shows can be seen');
+    await page.mouse.click(spot.x, spot.y);
     await next('The whole app, as one picture');
     await ringed(
       'Press a part',

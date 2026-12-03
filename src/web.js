@@ -168,8 +168,17 @@ export const webBridge = {
           onThink: (t) => !stop.signal.aborted && think?.({ text: t, n: ++n }),
         }),
       )
-      .then(() => !stop.signal.aborted && done?.())
-      .catch((err) => !stop.signal.aborted && error?.(err.message));
+      .then(() => {
+        if (stop.signal.aborted) return;
+        countOnce('click', 'ai-ok', 'try:ai-ok');
+        done?.();
+      })
+      .catch((err) => {
+        if (stop.signal.aborted) return;
+        // (whether the free AI holds up: which kind of failure, never what was asked)
+        countOnce('click', `ai-fail-${err.status || 'x'}`, `try:ai-fail-${err.status || 'other'}`);
+        error?.(err.message);
+      });
     return () => stop.abort();
   },
   async quick(model, prompt) {
