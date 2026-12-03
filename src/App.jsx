@@ -1,5 +1,6 @@
 // Bento's app: the state every screen shares (from the hooks in src/hooks/) and which screen is showing. The work
 // happens in the hooks and the screens; this file wires them together.
+import { noteLearning } from './learner.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { noAI } from './ai.js';
@@ -954,6 +955,13 @@ export default function App() {
             }}
             onIdeas={() => setViewRaw('ideas')}
             onIdea={readIdea}
+            onDesignDone={(id) =>
+              setProgress((p) => ({
+                ...p,
+                designs: { ...(p.designs || {}), [id]: { done: true, at: Date.now() } },
+              }))
+            }
+            onLearn={(skill, kind, what) => setProgress((p) => noteLearning(p, skill, kind, what))}
           />
         )}
         {view === 'words' && (

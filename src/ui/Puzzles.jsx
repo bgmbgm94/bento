@@ -23,6 +23,7 @@ import { ideaById } from '../ideas.js';
 import { run as runCode } from '../runtime/runner.js';
 import Md from './Md.jsx';
 import { RoundsShelf, Think } from './Rounds.jsx';
+import { DesignShelf, DesignStudio } from './Designs.jsx';
 import { THINK } from '../think.js';
 
 const starsOf = (rec) => (rec?.s || []).filter(Boolean).length;
@@ -30,7 +31,8 @@ const starsOf = (rec) => (rec?.s || []).filter(Boolean).length;
 // ─────────────────────────────────────────────── the page
 /**
  * @param {{ progress?: Record<string, any>, onOpen: (puzzle: any) => void, onRound?: (round: any) => void, onRoundAt?: (round: any, k: number) => void, onIdeas?: () => void,
- *   onIdea?: (idea: any) => void, races?: any[], onRace?: (race: any) => void }} props
+ *   onIdea?: (idea: any) => void, races?: any[], onRace?: (race: any) => void, onDesignDone?: (id: string) => void,
+ *   onLearn?: (skill: string, kind: 'shaky' | 'solid', what?: string) => void }} props
  */
 export default function Puzzles({
   progress = {},
@@ -41,6 +43,8 @@ export default function Puzzles({
   onIdea,
   races = [],
   onRace,
+  onDesignDone,
+  onLearn,
 }) {
   const PUZZLES = allPuzzles();
   const STATIONS = allStations();
@@ -48,6 +52,7 @@ export default function Puzzles({
   const total = PUZZLES.length * 3;
   const got = PUZZLES.reduce((s, p) => s + starsOf(done[p.id]), 0);
   const [compass, setCompass] = useState(false);
+  const [design, setDesign] = useState(null);
   const next = PUZZLES.find((p) => starsOf(done[p.id]) < 3) || PUZZLES[0];
   return (
     <div className="ideas puzzles">
@@ -93,6 +98,19 @@ export default function Puzzles({
         </div>
         {compass && <Compass onClose={() => setCompass(false)} onOpen={onOpen} />}
         {onRound && <RoundsShelf progress={progress} onOpen={onRound} onReview={onRoundAt} />}
+        <DesignShelf progress={progress} onOpen={setDesign} onIdea={onIdea} />
+        {design && (
+          <DesignStudio
+            design={design}
+            onClose={() => setDesign(null)}
+            onDone={onDesignDone}
+            onIdea={(idea) => {
+              setDesign(null);
+              onIdea?.(idea);
+            }}
+            onLearn={onLearn}
+          />
+        )}
         <ScaleChart onOpen={onOpen} />
         {races.length > 0 && (
           <div className="races">

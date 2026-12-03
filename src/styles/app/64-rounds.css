@@ -316,7 +316,7 @@
   height: 50px;
   margin-top: 16px;
   border-radius: 14px;
-  background: var(--accent);
+  background: #c9461c; /* a deeper orange: white text on it passes AA (4.8:1); --accent itself is 2.8:1 */
   color: #fff;
   font: 700 16px var(--sans);
   letter-spacing: -0.01em;
@@ -326,7 +326,7 @@
     box-shadow 0.15s;
 }
 .rd2-card.ok .rd2-big {
-  background: var(--mint);
+  background: #0d7f5f; /* a deeper mint, 5:1 with white */
   box-shadow: 0 8px 18px -8px rgba(18, 163, 122, 0.6);
 }
 @media (hover: hover) {

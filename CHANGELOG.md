@@ -3,6 +3,11 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## Unreleased
+
+- **System design, in Practice.** Three designs from the OpenAI loop (**Payments**, **Power grid control** and **ChatGPT**), each a live diagram that starts as the simplest thing that works. Break it on purpose (a lost reply, a dead server, 100× the traffic), see what goes wrong, pick the fix, and watch the design grow. It ends with the design in five lines, the way you'd say it in an interview. Six forces (more people, slow parts, things break, messages repeat, too much data, must agree) link each fix to the clever idea behind it.
+- **Easier to read.** The big button in interview rounds is a deeper orange, so its white text is clearer.
+
 ## 0.3.6
 
 - **Python, again.** A 30-minute warm-up before the interview rounds, for anyone new to Python or rusty: a little café built up through lists, a dictionary of prices, a line of customers, and your first test. Bento checks your test by trying it on a café that gets things wrong, so it only passes if it would catch the bug.
