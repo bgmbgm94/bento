@@ -28,9 +28,11 @@ GitHub, and no password in the repo or the environment.
 ## Each release
 
 1. Bump `version` in `package.json` (for example `0.3.0`), add a `## 0.3.0` section to `CHANGELOG.md` (it becomes
-   the release notes that "What's new" opens), and commit.
+   the release notes that "What's new" opens), commit, and push to `main`.
 2. `npm run release -- --publish`. It:
    - runs the preflight and every test;
+   - refuses unless the full tests on Mac, Windows and Linux (the `ci` workflow, which runs on every push to `main`)
+     passed on this exact commit, waiting for the run if it's still going (`--skip-ci` only for an emergency fix);
    - builds both architectures into `release/v0.3.0/` (never `release/mac-arm64/`, the copy `npm run app` makes),
      signs them and notarizes the apps;
    - signs, notarizes and staples each `.dmg` too (`scripts/notarize-dmg.mjs`), so the download itself passes Gatekeeper;

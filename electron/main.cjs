@@ -122,7 +122,10 @@ if (process.argv.includes('--mcp')) {
       return false;
     }
   };
-  agent.bridge({ sock, version: app.getVersion(), launch, onEnd: () => app.exit(0) });
+  // On Windows, Electron's process.stdin never delivers anything in the main process; reading the handle directly does
+  // (tested on GitHub's Windows runners). Elsewhere process.stdin is fine.
+  const input = process.platform === 'win32' ? fs.createReadStream(null, { fd: 0 }) : process.stdin;
+  agent.bridge({ sock, version: app.getVersion(), launch, input, onEnd: () => app.exit(0) });
   // @ts-ignore: CommonJS allows a return at the top level, and the rest of this file is the app
   return;
 }

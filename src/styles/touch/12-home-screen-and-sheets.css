@@ -1,4 +1,4 @@
-/* "Put Bento on your Home Screen": a short note above the tabs, on a tab's own page only, under any sheet */
+/* "Put Bento on your Home Screen": a short note above the tabs, on a tab's own page only (phone and iPad), under any sheet */
 .hs-tip {
   z-index: 45;
 }
@@ -9,7 +9,8 @@
   gap: 10px;
   border-radius: 16px;
 }
-.app.phone.at-detail ~ .hs-tip,
+/* never over a lesson or a project (on an iPad it covered the ask box), only on a tab's own page */
+.app.at-detail ~ .hs-tip,
 .app.phone.drawer-open ~ .hs-tip,
 html.kb .hs-tip {
   display: none;

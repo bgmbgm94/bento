@@ -148,6 +148,68 @@ step('Preflight');
 if (PUBLISH && quiet('git', ['status', '--porcelain']).out)
   fail('There are uncommitted changes. Commit them first, so the release matches a commit.');
 run('node', ['scripts/check-release.mjs']);
+// The full tests on Mac, Windows and Linux (the ci workflow) must have passed on this exact commit. They run on every
+// push to main; if this commit's run is still going, wait for it. --skip-ci only for an emergency fix.
+if (PUBLISH && !process.argv.includes('--skip-ci')) {
+  const sha = quiet('git', ['rev-parse', 'HEAD']).out;
+  const repo = quiet('gh', [
+    'repo',
+    'view',
+    '--json',
+    'nameWithOwner',
+    '--jq',
+    '.nameWithOwner',
+  ]).out;
+  if (!quiet('git', ['branch', '-r', '--contains', sha]).out.includes('origin/main'))
+    fail(
+      'This commit isn’t on GitHub’s main yet. Push it first, so the full tests (ci) run on it.',
+    );
+  const look = () => {
+    try {
+      return JSON.parse(
+        quiet('gh', [
+          'run',
+          'list',
+          '-R',
+          repo,
+          '--workflow',
+          'ci.yml',
+          '--commit',
+          sha,
+          '--limit',
+          '1',
+          '--json',
+          'databaseId,status,conclusion',
+        ]).out || '[]',
+      )[0];
+    } catch {
+      return null;
+    }
+  };
+  let ci = look();
+  if (!ci) {
+    console.log('… no ci run for this commit yet: starting one');
+    run('gh', ['workflow', 'run', 'ci.yml', '-R', repo, '--ref', 'main']);
+    for (let i = 0; i < 30 && !ci; i++) {
+      spawnSync('sleep', ['5']);
+      ci = look();
+    }
+    if (!ci) fail('ci didn’t start. Run it from GitHub (Actions → ci), then release again.');
+  }
+  const url = `https://github.com/${repo}/actions/runs/${ci.databaseId}`;
+  if (ci.status !== 'completed') {
+    console.log(`… waiting for the full tests on Mac, Windows and Linux (${url})`);
+    spawnSync('gh', ['run', 'watch', String(ci.databaseId), '-R', repo, '--exit-status'], {
+      stdio: 'ignore',
+    });
+    ci = look();
+  }
+  if (ci?.conclusion !== 'success')
+    fail(
+      `The full tests (ci) didn’t pass on this commit: ${url}. Fix that first; a release never ships red.`,
+    );
+  console.log('✓ the full tests (ci) passed on this commit');
+}
 if (
   !/Developer ID Application/.test(
     quiet('security', ['find-identity', '-v', '-p', 'codesigning']).out,

@@ -1,10 +1,17 @@
 name: ci
-# Not on every push (the full suites run on the Mac before each commit): only when asked (Actions → ci → Run workflow,
-# or `gh workflow run ci --ref <branch>`) and for a release tag, where Windows and Linux get their real test.
+# On every push to main, so a problem shows up on the commit that caused it (Actions minutes are free for a public
+# repo), and when asked (Actions → ci → Run workflow, or `gh workflow run ci --ref <branch>`). A release refuses to go
+# out unless this passed on its exact commit (scripts/release.mjs), so it never runs for the first time after one.
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['site/**', 'docs/**', '**/*.md']
+
+# a newer push replaces a run still going on an older one
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 # Every change is tested on all three systems Bento ships for: the logic tests, then the real app is packaged,
 # opened and used (Python, JavaScript, input(), SQL, the terminal, shortcuts, the network guard), and a lesson is asked

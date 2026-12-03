@@ -116,7 +116,7 @@ The OpenAI shelf has four rounds: Infection Spreading, the Work Queue, a Memory 
 
 ## Windows and Linux
 
-Shortcuts go through `src/platform.js`: `mod(e)` is ⌘ on a Mac and Ctrl elsewhere, and `keys('⌘↵')` writes "Ctrl+Enter" on Windows and Linux. Test tools run the app off-screen: `BENTO_HIDDEN=1`, or automatically whenever a test tool drives it (it adds a debugging port); `BENTO_SHOW=1` shows the window. CI (`.github/workflows/ci.yml`) runs the tests on macOS, Windows and Ubuntu, packages the app with `electron-builder --dir`, then opens it and uses it with `scripts/smoke-app.mjs`.
+Shortcuts go through `src/platform.js`: `mod(e)` is ⌘ on a Mac and Ctrl elsewhere, and `keys('⌘↵')` writes "Ctrl+Enter" on Windows and Linux. Test tools run the app off-screen: `BENTO_HIDDEN=1`, or automatically whenever a test tool drives it (it adds a debugging port); `BENTO_SHOW=1` shows the window. CI (`.github/workflows/ci.yml`, on every push to `main`) runs the tests on macOS, Windows and Ubuntu, packages the app with `electron-builder --dir`, then opens it and uses it with `scripts/smoke-app.mjs`; a release won't publish unless it passed on that commit. On Windows, `Bento --mcp` reads its input straight from the handle: Electron's `process.stdin` never delivers anything there.
 
 ## Finding your CLIs, and updates
 

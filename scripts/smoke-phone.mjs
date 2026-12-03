@@ -175,7 +175,14 @@ const skipTips = async () => {
 };
 const nav = IPAD
   ? {
-      tab: async (name) => p.click(`.side nav button:has-text("${name}")`),
+      // held upright, an iPad tucks the sidebar away while a lesson or project is open: open it first, as a person would
+      tab: async (name) => {
+        if (await p.locator('.app.side-closed').count()) {
+          await p.click('button[aria-label^="Show the sidebar"]');
+          await p.waitForSelector('.side nav', { state: 'visible', timeout: 5000 });
+        }
+        await p.click(`.side nav button:has-text("${name}")`);
+      },
       sub: async (name) => p.click(`.gtabs button:has-text("${name}")`),
     }
   : {

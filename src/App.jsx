@@ -422,7 +422,7 @@ export default function App() {
   const streaming = current?.status === 'streaming';
   return (
     <div
-      className={`app ${phone ? `phone ${drawer ? 'drawer-open' : ''} ${isRoot(view) ? 'at-root' : 'at-detail'}` : sideShown ? '' : 'side-closed'}`}
+      className={`app ${isRoot(view) ? 'at-root' : 'at-detail'} ${phone ? `phone ${drawer ? 'drawer-open' : ''}` : sideShown ? '' : 'side-closed'}`}
     >
       {phone && (
         <TopBar
