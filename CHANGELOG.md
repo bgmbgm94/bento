@@ -3,12 +3,13 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
-## Unreleased
+## 0.3.6
 
 - **Python, again.** A 30-minute warm-up before the interview rounds, for anyone new to Python or rusty: a little café built up through lists, a dictionary of prices, a line of customers, and your first test. Bento checks your test by trying it on a café that gets things wrong, so it only passes if it would catch the bug.
-
 - **Two more interview rounds.** A **Memory Allocator** (hand out blocks, catch double frees, then make it work for a billion billion slots, then grow blocks in place) and a **Time-Travel Store** (a key-value store that remembers every change: deletes, values that expire, and messages that arrive late). That's all four coding rounds from the OpenAI loop.
 - **Think it through, on every puzzle.** Two questions that lead you to the idea before you write any code, each explaining why, so a wrong pick still teaches.
+- **Easier on an iPad.** The "Put Bento on your Home Screen" tip no longer sits on top of a lesson's ask box.
+- **Ready for your AI agent on Windows too.** Claude Code, Codex and other agents can now reach Bento there (on a Mac they always could).
 
 ## 0.3.5
 
