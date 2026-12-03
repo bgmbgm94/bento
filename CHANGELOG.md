@@ -3,6 +3,14 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## 0.3.4
+
+- **More room on an iPad.** Held upright, a lesson or a project's Atlas tucks the sidebar away so the page gets the whole width (a button brings it back), and the little town in a lesson fits on the screen instead of running off its edge. On a touch screen, the sidebar's highlight lines up with the row you're on.
+- **A better first picture of a library or a tool.** Before the AI explains a project, its big picture used to be just "You → The brains". A project that's all one kind of code now shows its biggest folders or its main files, and pressing any part lists its files to open.
+- A drawing that plays like a flipbook no longer stops the lesson when it has fewer frames than before; a lesson's story shows the picture as it ends.
+- A very big project says how many of its files Bento read ("347 files read of 56k").
+- **Bento in your browser** ([takeitapart.app/try](https://takeitapart.app/try)) now starts with a short tour of the real app, opens any public GitHub project, and can use a free AI.
+
 ## 0.3.3
 
 - **Sharper answers about a project.** Ask how something in a project works and Bento now reads the right files: questions about "the AI" find the code that talks to it, filler words no longer crowd the search, and built or minified copies of the code no longer push the real source aside.
