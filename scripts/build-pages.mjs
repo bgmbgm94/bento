@@ -810,7 +810,8 @@ async function build() {
   const art = await drawings();
   /** @type {Map<string, string>} path under site/ → contents */
   const out = new Map();
-  const put = (url, html) => out.set(path.join(url.replace(/^\//, ''), 'index.html'), html);
+  // (forward slashes on every system: the sitemap's addresses are made from these)
+  const put = (url, html) => out.set(`${url.replace(/^\//, '')}index.html`, html);
 
   for (const p of puzzles) put(p.url, puzzlePage(p, art.pattern[p.st]));
   for (const i of ideas) put(i.url, ideaPageHtml(i, art.idea[i.id]));
