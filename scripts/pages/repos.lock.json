@@ -37,7 +37,7 @@
     "dirs": []
   },
   "sqlite/sqlite": {
-    "sha": "ea893ee2bb6d6cadd9442968e8f04321ff526411",
+    "sha": "b2762e6c26170d917b00de7ee710fb07be77a3b8",
     "date": "2026-12-04",
     "dirs": []
   },
@@ -70,6 +70,42 @@
   "git/git": {
     "sha": "566b6997dd4710b625c0882cf10a7443bf52d183",
     "date": "2026-11-30",
+    "dirs": []
+  },
+  "preactjs/preact": {
+    "sha": "05d9e9bfbf89fd0e9d2121f7b8eb92982fcc1295",
+    "date": "2026-11-30",
+    "dirs": [
+      "src/diff"
+    ]
+  },
+  "pmndrs/zustand": {
+    "sha": "e76346b36c1e29e4de747996748fda3b22cda6d9",
+    "date": "2026-12-02",
+    "dirs": [
+      "src/middleware"
+    ]
+  },
+  "axios/axios": {
+    "sha": "1ac7a189c416c7ce37a3d876e3c04c20dcc79627",
+    "date": "2026-12-04",
+    "dirs": [
+      "lib/adapters"
+    ]
+  },
+  "bigskysoftware/htmx": {
+    "sha": "51c3e67bcedc5568b2a968b079888f13aedf4eb7",
+    "date": "2026-11-18",
+    "dirs": []
+  },
+  "google/leveldb": {
+    "sha": "29465588d3dfdc80fba5e198037582b8fdb5dd60",
+    "date": "2026-11-12",
+    "dirs": []
+  },
+  "etcd-io/raft": {
+    "sha": "ae830f4a15a0bdb5f59bb7988e50663e92cc028f",
+    "date": "2026-11-19",
     "dirs": []
   }
 }

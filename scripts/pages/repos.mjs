@@ -1091,4 +1091,515 @@ export const REPOS = [
     see: ['merkle', 'diff'],
     ask: ['What is HEAD?', 'What does a merge actually do?', 'Why is a branch cheap to make?'],
   },
+  {
+    repo: 'preactjs/preact',
+    slug: 'preact',
+    name: 'Preact',
+    kind: 'small JavaScript library for building screens',
+    one: 'The same idea as React, in a few kilobytes: you describe the screen, and Preact changes only what is different.',
+    like: 'A decorator with a list of how the room should look. They walk the room once, comparing each thing to the list, and fix what doesn’t match as they go.',
+    parts: [
+      {
+        icon: '📝',
+        name: 'Descriptions',
+        does: 'Every tag you write becomes a small object that says what should be there.',
+        path: 'src/create-element.js',
+      },
+      {
+        icon: '🚪',
+        name: 'Render',
+        does: 'The way in: put this description into that place on the page.',
+        path: 'src/render.js',
+      },
+      {
+        icon: '🔍',
+        name: 'The diff',
+        does: 'Compares the new description with the last one and changes the page where they differ.',
+        path: 'src/diff',
+      },
+      {
+        icon: '🧩',
+        name: 'Components',
+        does: 'Remembers which components asked to be drawn again, and redraws them together.',
+        path: 'src/component.js',
+      },
+      {
+        icon: '🪝',
+        name: 'Hooks',
+        does: 'useState, useEffect and the rest, kept in a separate small package.',
+        path: 'hooks/src/index.js',
+      },
+    ],
+    journey: {
+      title: 'you press a button that calls setCount(1)',
+      steps: [
+        {
+          t: 'The hook finds its own slot in the component’s list of hooks, by the order it was called in.',
+          path: 'hooks/src/index.js',
+        },
+        {
+          t: 'The component is marked as needing a redraw and added to a queue. Several changes in a row make one redraw.',
+          path: 'src/component.js',
+        },
+        {
+          t: 'A moment later the queue is worked through, parents before children.',
+          path: 'src/component.js',
+        },
+        {
+          t: 'Your component function runs again and returns a new description.',
+          path: 'src/diff/index.js',
+        },
+        {
+          t: 'Its children are matched with the old ones, by key and type, so the same thing keeps the same element.',
+          path: 'src/diff/children.js',
+        },
+        {
+          t: 'Only the attributes and text that changed are written to the page.',
+          path: 'src/diff/props.js',
+        },
+      ],
+    },
+    clever: {
+      title: 'One listener per event, however often you re-render',
+      md: 'Your `onClick` is usually a new function on every render. Adding and removing a browser listener each time would be slow. So Preact attaches **one** small function per event name to the element, and keeps your handler in a table on the element itself (`dom._listeners`). A re-render just swaps the entry in the table. The browser’s listener never changes.',
+      path: 'src/diff/props.js',
+    },
+    terms: [
+      { term: 'virtual node', plain: 'A small object that describes one tag or component.' },
+      {
+        term: 'diff',
+        plain: 'Comparing the new description with the old one to find what changed.',
+      },
+      {
+        term: 'key',
+        plain: 'A name you give a list item so it can be recognised when the list changes.',
+      },
+      { term: 'hook', plain: 'A function like useState that gives a component memory.' },
+    ],
+    ask: [
+      'How does Preact know which hook is which?',
+      'What happens when a list is reordered?',
+      'Why is it so much smaller than React?',
+    ],
+    see: ['diff'],
+  },
+  {
+    repo: 'pmndrs/zustand',
+    slug: 'zustand',
+    name: 'Zustand',
+    kind: 'state management for React',
+    one: 'A store is a value, a way to change it, and a list of who wants to know. The whole core is about a hundred lines.',
+    like: 'A noticeboard: one sheet of paper, anyone can replace it, and everyone who signed up gets a tap on the shoulder when it changes.',
+    parts: [
+      {
+        icon: '📌',
+        name: 'The store',
+        does: 'Holds the state, changes it, and calls everyone who subscribed.',
+        path: 'src/vanilla.ts',
+      },
+      {
+        icon: '⚛️',
+        name: 'The React hook',
+        does: 'Lets a component read one piece of the store and redraw when that piece changes.',
+        path: 'src/react.ts',
+      },
+      {
+        icon: '🧱',
+        name: 'Middleware',
+        does: 'Optional wrappers around a store: save it, log it, edit it with Immer.',
+        path: 'src/middleware',
+      },
+      {
+        icon: '💾',
+        name: 'Persist',
+        does: 'The biggest wrapper: saves the state to storage and loads it back.',
+        path: 'src/middleware/persist.ts',
+      },
+    ],
+    journey: {
+      title: 'set({ count: 1 })',
+      steps: [
+        {
+          t: 'If you passed a function, it is called with the current state to get the change.',
+          path: 'src/vanilla.ts',
+        },
+        {
+          t: 'If the result is the very same value as before, nothing happens.',
+          path: 'src/vanilla.ts',
+        },
+        {
+          t: 'Otherwise the change is merged into a copy of the state. The old object is left alone.',
+          path: 'src/vanilla.ts',
+        },
+        {
+          t: 'Every listener is called with the new state and the old one.',
+          path: 'src/vanilla.ts',
+        },
+        {
+          t: 'In React, each component runs its selector on the new state, and redraws only if its piece changed.',
+          path: 'src/react.ts',
+        },
+      ],
+    },
+    clever: {
+      title: 'React already had the hard part',
+      md: 'The React side is one call: `useSyncExternalStore(api.subscribe, () => selector(api.getState()))`. React asks “has the thing you selected changed?” after every update, and redraws the component only when it has. So a component that reads `state.count` ignores every other change in the store, and Zustand needs no provider, no context and no list of dependencies.',
+      path: 'src/react.ts',
+    },
+    terms: [
+      { term: 'store', plain: 'The one object that holds the state and the ways to change it.' },
+      {
+        term: 'selector',
+        plain: 'A function that picks the piece of state a component cares about.',
+      },
+      { term: 'subscribe', plain: 'Ask to be called whenever the state changes.' },
+      { term: 'middleware', plain: 'A function that wraps a store to add a feature.' },
+    ],
+    ask: [
+      'Why does set() make a copy instead of changing the state?',
+      'How does a component avoid redrawing for changes it doesn’t use?',
+      'How does persist load saved state?',
+    ],
+  },
+  {
+    repo: 'axios/axios',
+    slug: 'axios',
+    name: 'Axios',
+    kind: 'HTTP client for JavaScript',
+    one: 'One way to make web requests that works the same in a browser and in Node, with hooks before and after every request.',
+    like: 'A mailroom: your letter passes a row of clerks on the way out, a courier carries it, and the reply passes another row of clerks on the way back.',
+    parts: [
+      {
+        icon: '📦',
+        name: 'The instance',
+        does: 'What you import: a function with your defaults attached.',
+        path: 'lib/axios.js',
+      },
+      {
+        icon: '🚇',
+        name: 'Interceptors',
+        does: 'Your functions that see every request before it leaves and every response before you do.',
+        path: 'lib/core/InterceptorManager.js',
+      },
+      {
+        icon: '🎛️',
+        name: 'The request',
+        does: 'Merges your settings with the defaults and lines everything up into one chain.',
+        path: 'lib/core/Axios.js',
+      },
+      {
+        icon: '📤',
+        name: 'Dispatch',
+        does: 'Turns your data into what goes on the wire, and the reply back into data.',
+        path: 'lib/core/dispatchRequest.js',
+      },
+      {
+        icon: '🚚',
+        name: 'Adapters',
+        does: 'The part that really sends it: one for browsers, one for Node, one for fetch.',
+        path: 'lib/adapters',
+      },
+    ],
+    journey: {
+      title: 'axios.post("/orders", { tea: 1 })',
+      steps: [
+        { t: 'Your settings are merged over the defaults.', path: 'lib/core/Axios.js' },
+        {
+          t: 'A chain is built: request interceptors, then the real send, then response interceptors.',
+          path: 'lib/core/Axios.js',
+        },
+        {
+          t: 'The object is turned into JSON text, and the content type is set for you.',
+          path: 'lib/defaults/index.js',
+        },
+        {
+          t: 'An adapter is chosen: the first one that works where the code is running.',
+          path: 'lib/adapters/adapters.js',
+        },
+        {
+          t: 'The reply’s status is checked. By default anything outside 200 to 299 becomes an error.',
+          path: 'lib/core/settle.js',
+        },
+        {
+          t: 'The reply’s text is parsed back into an object.',
+          path: 'lib/core/dispatchRequest.js',
+        },
+      ],
+    },
+    clever: {
+      title: 'The whole request is one chain of promises',
+      md: 'Axios puts everything in one list: your request interceptors, then the function that sends, then your response interceptors. Then it walks the list with `promise = promise.then(chain[i++], chain[i++])`. Each step gets what the last one returned, and an error anywhere skips ahead to the next error handler. That one loop is why an interceptor can change a request, retry it, or refresh a login without the rest of your code knowing.',
+      path: 'lib/core/Axios.js',
+    },
+    terms: [
+      { term: 'interceptor', plain: 'A function that runs on every request or every response.' },
+      { term: 'adapter', plain: 'The code that actually talks to the network in one environment.' },
+      { term: 'config', plain: 'The settings for one request: address, method, headers, data.' },
+      { term: 'transform', plain: 'A function that changes the data on its way out or in.' },
+    ],
+    ask: [
+      'In what order do request interceptors run?',
+      'How does Axios decide a response is an error?',
+      'How does cancelling a request work?',
+    ],
+  },
+  {
+    repo: 'bigskysoftware/htmx',
+    slug: 'htmx',
+    name: 'htmx',
+    kind: 'JavaScript library that extends HTML',
+    one: 'Any element can ask the server for a piece of HTML and put it into the page. You write attributes, not JavaScript.',
+    like: 'A page that orders its own parts: a button says “fetch this, and put it there”, and a courier does it.',
+    note: 'All of htmx is one file. The parts below are groups of functions inside it.',
+    parts: [
+      {
+        icon: '👀',
+        name: 'Finding attributes',
+        does: 'When the page loads, and whenever new HTML arrives, it looks for elements with hx- attributes.',
+        path: 'src/htmx.js',
+        note: 'processNode',
+      },
+      {
+        icon: '👆',
+        name: 'Triggers',
+        does: 'Decides what sets an element off: a click, a change, a submit, or whatever hx-trigger says.',
+        path: 'src/htmx.js',
+        note: 'getTriggerSpecs',
+      },
+      {
+        icon: '📡',
+        name: 'The request',
+        does: 'Gathers the form values, sends the request, and marks it as coming from htmx.',
+        path: 'src/htmx.js',
+        note: 'issueAjaxRequest',
+      },
+      {
+        icon: '🔁',
+        name: 'The swap',
+        does: 'Puts the HTML that came back into the target, in the way hx-swap asks.',
+        path: 'src/htmx.js',
+        note: 'swap',
+      },
+      {
+        icon: '📣',
+        name: 'Events',
+        does: 'Announces every step, so your own code can listen in or stop it.',
+        path: 'src/htmx.js',
+        note: 'triggerEvent',
+      },
+    ],
+    journey: {
+      title: 'a click on <button hx-get="/more" hx-target="#list">',
+      steps: [
+        { t: 'When the page loaded, htmx found the button and gave it a click listener.' },
+        { t: 'A button has no hx-trigger, so the default is used: click.' },
+        { t: 'On the click, it works out the target: the element with id "list".' },
+        {
+          t: 'It sends GET /more with the header HX-Request: true, so the server knows to send a piece and not a whole page.',
+        },
+        { t: 'The reply is HTML. It is turned into elements and swapped into the target.' },
+        {
+          t: 'The new elements are searched for hx- attributes too, so what arrived works the same way.',
+        },
+      ],
+    },
+    clever: {
+      title: 'A short pause that makes CSS transitions work',
+      md: 'New content is swapped in, and then htmx waits 20 milliseconds before it “settles”: it adds the class `htmx-settling`, then copies the final attributes onto elements that kept their id. Because the old values are on screen for one moment and the new ones arrive after, the browser sees a change and plays your CSS transition. Without the pause, content would only ever pop in.',
+      path: 'src/htmx.js',
+    },
+    terms: [
+      { term: 'hx-get', plain: 'An attribute that says: when triggered, fetch this address.' },
+      { term: 'target', plain: 'The element the new HTML goes into.' },
+      {
+        term: 'swap',
+        plain: 'How it goes in: replacing the inside, the whole element, or added before or after.',
+      },
+      {
+        term: 'hypermedia',
+        plain: 'The server sends HTML that says what you can do next, not raw data.',
+      },
+    ],
+    ask: [
+      'How does htmx find elements that arrive later?',
+      'What can the server say in its response headers?',
+      'How does hx-boost turn normal links into requests?',
+    ],
+  },
+  {
+    repo: 'google/leveldb',
+    slug: 'leveldb',
+    name: 'LevelDB',
+    kind: 'key-value storage library',
+    one: 'A store for keys and values that makes writing fast by never changing a file: it only adds, and tidies up later.',
+    like: 'A desk with an inbox. New papers go on the pile at once. When the pile is tall it is sorted into a folder, and now and then folders are merged into bigger ones.',
+    parts: [
+      {
+        icon: '📓',
+        name: 'The log',
+        does: 'Every write is added to the end of a file first, so nothing is lost in a crash.',
+        path: 'db/log_writer.cc',
+      },
+      {
+        icon: '🧠',
+        name: 'The memtable',
+        does: 'The newest writes, kept sorted in memory.',
+        path: 'db/memtable.cc',
+      },
+      {
+        icon: '🗂️',
+        name: 'Table files',
+        does: 'Sorted files on disk that are written once and never changed.',
+        path: 'table/table_builder.cc',
+      },
+      {
+        icon: '🪜',
+        name: 'Levels',
+        does: 'Keeps track of which files exist, level by level, each level about ten times bigger.',
+        path: 'db/version_set.cc',
+      },
+      {
+        icon: '🧹',
+        name: 'Compaction',
+        does: 'In the background, merges files down a level and drops what was overwritten or deleted.',
+        path: 'db/db_impl.cc',
+      },
+    ],
+    journey: {
+      title: 'db->Put("name", "Ada"), then db->Get("name")',
+      steps: [
+        {
+          t: 'Writes waiting at the same moment are grouped into one batch.',
+          path: 'db/db_impl.cc',
+        },
+        { t: 'The batch is added to the end of the log file.', path: 'db/log_writer.cc' },
+        { t: 'Then it is put into the memtable. The write is done.', path: 'db/memtable.cc' },
+        {
+          t: 'When the memtable is full it is frozen, a fresh one takes over, and the frozen one is written out as a table file.',
+          path: 'db/db_impl.cc',
+        },
+        {
+          t: 'A read looks in the memtable, then the frozen one, then the files, newest first. The first answer wins.',
+          path: 'db/db_impl.cc',
+        },
+        {
+          t: 'Inside a file, an index says which block could hold the key, so only that block is read.',
+          path: 'table/table.cc',
+        },
+      ],
+    },
+    clever: {
+      title: 'A sorted list that needs no rebalancing',
+      md: 'The memtable is a **skip list**: a sorted linked list where some nodes also have links that jump further ahead. How tall a node is gets decided by chance, one in four for each extra level, up to twelve. That is enough to make a search skip most of the list, like a tree would, with none of a tree’s rebalancing. It also means readers never have to wait for a writer.',
+      path: 'db/skiplist.h',
+    },
+    terms: [
+      { term: 'memtable', plain: 'The newest data, sorted, in memory.' },
+      {
+        term: 'SSTable',
+        plain: 'A sorted file of keys and values that is never changed after it is written.',
+      },
+      { term: 'compaction', plain: 'Merging files and throwing away old versions of keys.' },
+      {
+        term: 'write-ahead log',
+        plain: 'A file every write goes to first, to replay after a crash.',
+      },
+    ],
+    ask: [
+      'How is a delete stored if files never change?',
+      'Why are there levels at all?',
+      'How does a Bloom filter save a disk read?',
+    ],
+    see: ['lsm', 'bloom', 'kafka'],
+  },
+  {
+    repo: 'etcd-io/raft',
+    slug: 'raft',
+    name: 'etcd’s Raft',
+    kind: 'Go library for agreement between servers',
+    one: 'Several servers keep the same list of changes in the same order, even when some of them crash. This is the library Kubernetes’ database is built on.',
+    like: 'A committee with one chair. Only the chair proposes, a change counts once most members have written it down, and if the chair goes quiet the members elect another.',
+    note: 'The library is only the rules. Your program sends the messages and writes the disk, and tells the library what happened.',
+    parts: [
+      {
+        icon: '🧠',
+        name: 'The state machine',
+        does: 'The rules: what a follower, a candidate and a leader each do with every message.',
+        path: 'raft.go',
+      },
+      {
+        icon: '📜',
+        name: 'The log',
+        does: 'The ordered list of changes, and how far along it everyone has agreed.',
+        path: 'log.go',
+      },
+      {
+        icon: '🔌',
+        name: 'The node',
+        does: 'What your program talks to: propose a change, tick the clock, collect what to do next.',
+        path: 'node.go',
+      },
+      {
+        icon: '📊',
+        name: 'Progress',
+        does: 'The leader’s note of how far each follower has got.',
+        path: 'tracker/progress.go',
+      },
+      {
+        icon: '💾',
+        name: 'Storage',
+        does: 'The few things the library asks of your disk.',
+        path: 'storage.go',
+      },
+    ],
+    journey: {
+      title: 'the leader stops answering',
+      steps: [
+        {
+          t: 'Each follower counts clock ticks since it last heard from the leader.',
+          path: 'raft.go',
+        },
+        {
+          t: 'Each waits a slightly different, random time, so they rarely all stand at once.',
+          path: 'raft.go',
+        },
+        {
+          t: 'The first to run out becomes a candidate, moves to a new term, votes for itself and asks the others.',
+          path: 'raft.go',
+        },
+        {
+          t: 'A server votes yes only if the candidate’s log is at least as up to date as its own.',
+          path: 'log.go',
+        },
+        { t: 'With votes from more than half, it becomes leader.', path: 'raft.go' },
+        {
+          t: 'It starts sending heartbeats, and the others go back to following.',
+          path: 'raft.go',
+        },
+      ],
+    },
+    clever: {
+      title: 'No network, no disk, no clock',
+      md: 'The core never sends a message, writes a file or reads the time. Your program calls `Tick()` when time passes and `Step()` when a message arrives, and gets back a `Ready`: entries to save, messages to send, changes that are now safe to apply. Because the rules are a plain function of what went in, a test can replay any order of crashes and lost messages exactly, which is how a system this subtle gets trusted.',
+      path: 'node.go',
+    },
+    terms: [
+      {
+        term: 'term',
+        plain: 'A numbered period with at most one leader. A higher term always wins.',
+      },
+      { term: 'log', plain: 'The ordered list of changes every server keeps.' },
+      {
+        term: 'quorum',
+        plain: 'More than half the servers. Any two quorums share at least one server.',
+      },
+      { term: 'committed', plain: 'Stored on a quorum, so it can never be lost.' },
+    ],
+    ask: [
+      'Why must a candidate’s log be up to date to win?',
+      'What happens when two servers both think they are leader?',
+      'How does a follower that fell behind catch up?',
+    ],
+    see: ['raft', 'kafka'],
+  },
 ];

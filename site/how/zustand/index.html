@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How Zustand works: its parts, in plain words · Bento</title>
+    <meta name="description" content="A store is a value, a way to change it, and a list of who wants to know. The whole core is about a hundred lines. The parts of Zustand, one request…" />
+    <meta property="og:title" content="How Zustand works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="A store is a value, a way to change it, and a list of who wants to know. The whole core is about a hundred lines. The parts of Zustand, one request…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/zustand/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/zustand/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How Zustand works",
+      "description": "A store is a value, a way to change it, and a list of who wants to know. The whole core is about a hundred lines.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "Zustand",
+        "codeRepository": "https://github.com/pmndrs/zustand"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-02",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/zustand/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Zustand",
+            "item": "https://takeitapart.app/how/zustand/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>Zustand</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · state management for React</p>
+        <h1 class="pg-h1">How Zustand works</h1>
+        <p class="sub">A store is a value, a way to change it, and a list of who wants to know. The whole core is about a hundred lines.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> A noticeboard: one sheet of paper, anyone can replace it, and everyone who signed up gets a tap on the shoulder when it changes.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of Zustand, in the order things flow">
+          <li>
+            <i aria-hidden="true">📌</i>
+            <b>The store</b>
+            <span>Holds the state, changes it, and calls everyone who subscribed.</span>
+            <a class="pg-file" href="https://github.com/pmndrs/zustand/blob/e76346b36c1e29e4de747996748fda3b22cda6d9/src/vanilla.ts">src/vanilla.ts</a>
+          </li>
+          <li>
+            <i aria-hidden="true">⚛️</i>
+            <b>The React hook</b>
+            <span>Lets a component read one piece of the store and redraw when that piece changes.</span>
+            <a class="pg-file" href="https://github.com/pmndrs/zustand/blob/e76346b36c1e29e4de747996748fda3b22cda6d9/src/react.ts">src/react.ts</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🧱</i>
+            <b>Middleware</b>
+            <span>Optional wrappers around a store: save it, log it, edit it with Immer.</span>
+            <a class="pg-file" href="https://github.com/pmndrs/zustand/tree/e76346b36c1e29e4de747996748fda3b22cda6d9/src/middleware">src/middleware</a>
+          </li>
+          <li>
+            <i aria-hidden="true">💾</i>
+            <b>Persist</b>
+            <span>The biggest wrapper: saves the state to storage and loads it back.</span>
+            <a class="pg-file" href="https://github.com/pmndrs/zustand/blob/e76346b36c1e29e4de747996748fda3b22cda6d9/src/middleware/persist.ts">src/middleware/persist.ts</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: set({ count: 1 })</h2>
+        <ol class="pg-steps">
+          <li><span>If you passed a function, it is called with the current state to get the change.</span><a class="pg-file" href="https://github.com/pmndrs/zustand/blob/e76346b36c1e29e4de747996748fda3b22cda6d9/src/vanilla.ts">src/vanilla.ts</a></li>
+          <li><span>If the result is the very same value as before, nothing happens.</span><a class="pg-file" href="https://github.com/pmndrs/zustand/blob/e76346b36c1e29e4de747996748fda3b22cda6d9/src/vanilla.ts">src/vanilla.ts</a></li>
+          <li><span>Otherwise the change is merged into a copy of the state. The old object is left alone.</span><a class="pg-file" href="https://github.com/pmndrs/zustand/blob/e76346b36c1e29e4de747996748fda3b22cda6d9/src/vanilla.ts">src/vanilla.ts</a></li>
+          <li><span>Every listener is called with the new state and the old one.</span><a class="pg-file" href="https://github.com/pmndrs/zustand/blob/e76346b36c1e29e4de747996748fda3b22cda6d9/src/vanilla.ts">src/vanilla.ts</a></li>
+          <li><span>In React, each component runs its selector on the new state, and redraws only if its piece changed.</span><a class="pg-file" href="https://github.com/pmndrs/zustand/blob/e76346b36c1e29e4de747996748fda3b22cda6d9/src/react.ts">src/react.ts</a></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: React already had the hard part</h2>
+        <p class="pg-clever">The React side is one call: <code>useSyncExternalStore(api.subscribe, () =&gt; selector(api.getState()))</code>. React asks “has the thing you selected changed?” after every update, and redraws the component only when it has. So a component that reads <code>state.count</code> ignores every other change in the store, and Zustand needs no provider, no context and no list of dependencies.</p>
+        <p><a class="pg-file" href="https://github.com/pmndrs/zustand/blob/e76346b36c1e29e4de747996748fda3b22cda6d9/src/react.ts">src/react.ts</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>store</dt><dd>The one object that holds the state and the ways to change it.</dd></div>
+          <div><dt>selector</dt><dd>A function that picks the piece of state a component cares about.</dd></div>
+          <div><dt>subscribe</dt><dd>Ask to be called whenever the state changes.</dd></div>
+          <div><dt>middleware</dt><dd>A function that wraps a store to add a feature.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>Why does set() make a copy instead of changing the state?</li><li>How does a component avoid redrawing for changes it doesn’t use?</li><li>How does persist load saved state?</li></ul>
+        <p>Open Zustand in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take Zustand apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=pmndrs/zustand&from=page">Open pmndrs/zustand in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Nothing to install, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a><a class="pg-card" href="/how/preact/"><b>How Preact works</b><span>The same idea as React, in a few kilobytes: you describe the screen, and Preact changes only what is…</span></a><a class="pg-card" href="/how/axios/"><b>How Axios works</b><span>One way to make web requests that works the same in a browser and in Node, with hooks before and after every…</span></a><a class="pg-card" href="/how/htmx/"><b>How htmx works</b><span>Any element can ask the server for a piece of HTML and put it into the page. You write attributes, not…</span></a><a class="pg-card" href="/how/leveldb/"><b>How LevelDB works</b><span>A store for keys and values that makes writing fast by never changing a file: it only adds, and tidies up…</span></a><a class="pg-card" href="/how/raft/"><b>How etcd’s Raft works</b><span>Several servers keep the same list of changes in the same order, even when some of them crash. This is the…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-12-02 (<a href="https://github.com/pmndrs/zustand/tree/e76346b36c1e29e4de747996748fda3b22cda6d9">commit e76346b</a>). Zustand belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

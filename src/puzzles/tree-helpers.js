@@ -1,6 +1,7 @@
+// Python shared by the tree puzzles (src/puzzles/tree.js): a Node class, a builder from LeetCode's level-order lists,
+// and a big tree for the speed test.
 const py = String.raw;
 
-// Shared tree helpers (LeetCode sends trees as level-order lists like [3, 9, 20, None, None, 15, 7])
 export const TREE = py`
 class Node:                                        #> one spot in the tree
     def __init__(self, val, left=None, right=None):  #> it holds a value and up to two children

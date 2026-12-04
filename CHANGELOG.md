@@ -10,7 +10,7 @@ Write for learners, not for developers.
 - **Mock loop.** All four rounds in a row (coding, system design, deep dive, behavioral), picked from what you've done least. It ends with a report: how each station went, and up to three things to work on next.
 - **A plan from a job posting.** Paste one and Bento lines up the round, design, puzzles, ideas and stories that fit it, or runs a mock loop made for it. It matches words on your device; the posting isn't saved or sent anywhere, and no AI is used.
 - **Back goes back.** On a phone, Back from a puzzle or a round returns to the tab you opened it from.
-- **On the website: how things work.** New pages explain how 12 popular projects work inside (React, Express, Flask, Redis, SQLite, Git and more), 66 algorithms from the slow way to the fast way, and 3 system designs. Each has a button that opens the same thing in the browser version.
+- **On the website: how things work.** New pages explain how 18 popular projects work inside (React, Express, Flask, Redis, SQLite, Git and more), 66 algorithms from the slow way to the fast way, and 3 system designs. Each has a button that opens the same thing in the browser version.
 
 ## 0.3.7
 
