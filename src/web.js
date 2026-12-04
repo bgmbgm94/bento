@@ -11,8 +11,8 @@ import { PLAY_SHIM } from './runtime/playShim.js';
 
 export const WEB = import.meta.env.VITE_BENTO_WEB === '1';
 
-export const NEEDS_AI = 'Connect an AI to ask. It takes a minute, and there’s a free one.';
-export const MAC_ONLY = 'That needs the free Mac app.';
+const NEEDS_AI = 'Connect an AI to ask. It takes a minute, and there’s a free one.';
+const MAC_ONLY = 'That needs the free Mac app.';
 export const DOWNLOAD = 'https://takeitapart.app/';
 
 // anonymous counts for Lin's dashboard, the same counter as the website's (site/main.js): one row per event, no cookies,

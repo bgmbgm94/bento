@@ -19,7 +19,7 @@ export const NO_AI_ANSWER =
 
 // the code a tutor sees: the learner's own edit if there is one, with line numbers for [[3-5|links]]
 /** @param {Lesson} lesson */
-export const numberedCode = (lesson) =>
+const numberedCode = (lesson) =>
   (lesson.work ?? lesson.code ?? '')
     .split('\n')
     .map((line, i) => `${i + 1}| ${line}`)

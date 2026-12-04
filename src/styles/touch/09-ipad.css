@@ -25,27 +25,3 @@ body.touch .chip {
   display: flex;
   gap: 4px;
 }
-/* a paired device's little picture: a phone, a tablet, or a computer */
-.dev-ico {
-  width: 22px;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.dev-ico i {
-  display: block;
-  border: 2px solid var(--ink-3);
-  border-radius: 3px;
-}
-.dev-ico.phone i {
-  width: 9px;
-  height: 15px;
-}
-.dev-ico.tablet i {
-  width: 13px;
-  height: 17px;
-}
-.dev-ico.computer i {
-  width: 17px;
-  height: 12px;
-}

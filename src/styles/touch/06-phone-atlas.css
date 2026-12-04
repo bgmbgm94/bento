@@ -147,10 +147,6 @@
 .app.phone .atlas-ask .fu:focus-within {
   width: 100%;
 }
-.app.phone .aq-card {
-  width: 100%;
-  max-height: 60dvh;
-}
 .app.phone .aq-dock {
   top: calc(56px + env(safe-area-inset-top));
   left: 0;

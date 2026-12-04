@@ -859,4 +859,4 @@ function searchFiles(all, ws, read) {
   return out.sort((a, b) => b.score - a.score).slice(0, 30);
 }
 
-module.exports = { ANALYSIS_VERSION, analyzeFiles, pickFiles, searchFiles, skipName, isTextPath };
+module.exports = { ANALYSIS_VERSION, analyzeFiles, pickFiles, searchFiles, skipName };

@@ -26,18 +26,13 @@ export const slowLabel = (label) => MODELS.some((m) => m.label === label && BY[m
 export const fastModel = (model) => BY[provOf(model)].fast;
 
 // providers: { claude: true, codex: false, … } from the app, or null while it's still looking
-export const hasAI = (providers) => !providers || PROVIDERS.some((p) => providers[p.id]);
 export const noAI = (providers) => !!providers && !PROVIDERS.some((p) => providers[p.id]);
-export const firstAI = (providers) => PROVIDERS.find((p) => providers?.[p.id]) || null;
 // when this AI can't answer (limit reached, signed out, missing): the next one you have, in Bento's order
 export const altOf = (model, providers) => {
   const mine = provOf(model);
   const p = PROVIDERS.find((x) => x.id !== mine && providers?.[x.id]);
   return p ? p.default : null;
 };
-// the model to use when the chosen one's AI isn't on this Mac
-export const usableModel = (model, providers) =>
-  !providers || providers[provOf(model)] ? model : firstAI(providers)?.default || model;
 
 // ---------------------------------------------------------------- plan usage, in plain words
 // A limits reading from the app: { plan, windows: [{ label, used (0-100), n, of, unit, resetsAt, warn, out }], at }

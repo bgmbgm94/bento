@@ -84,4 +84,3 @@ export function useT() {
   );
   return t;
 }
-export const uiLanguage = () => lang;

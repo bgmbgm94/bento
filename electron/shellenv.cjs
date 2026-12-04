@@ -75,4 +75,4 @@ async function resolvePath(current, { env = process.env, timeout = 4000 } = {}) 
   return found ? mergePath(found, current) : current;
 }
 
-module.exports = { resolvePath, mergePath, loginShell };
+module.exports = { resolvePath, mergePath };

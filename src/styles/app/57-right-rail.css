@@ -198,36 +198,9 @@
     border-top: 1px solid var(--line);
   }
 }
-.th-ic.mono {
-  font: 600 16px var(--serif);
-  color: var(--ink-2);
-  background: color-mix(in srgb, #3776ab 16%, var(--bg-2));
-}
-.th-ic.mono.javascript {
-  background: color-mix(in srgb, #f0c419 18%, var(--bg-2));
-}
-.th-ic.mono.typescript {
-  background: color-mix(in srgb, #3178c6 18%, var(--bg-2));
-}
-.th-ic.mono.html {
-  background: color-mix(in srgb, #e34f26 16%, var(--bg-2));
-}
-.th-ic.mono.g {
-  font: 700 15px var(--round);
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-}
-.th-ic.brand {
-  background: var(--panel);
-  box-shadow: 0 0 0 1px var(--line);
-}
 .recent.gone {
   visibility: hidden;
 }
 .sp-sub {
   color: var(--ink-2);
-}
-.sp-links {
-  display: inline-flex;
-  gap: 16px;
 }

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { keys, tap } from '../platform.js';
 
-export const TIPS = {
+const TIPS = {
   lesson: [
     ['.act.run', 'Run the code, or use Step to watch it one line at a time.'],
     [

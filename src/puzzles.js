@@ -2840,7 +2840,7 @@ const join = (...parts) => {
 };
 
 // puzzles from installed content packs (src/packs.js) live alongside the built-in ones
-export const COMMUNITY = {
+const COMMUNITY = {
   id: 'community',
   name: 'From your packs',
   motto: 'Puzzles other people wrote',
@@ -2869,7 +2869,7 @@ export function codeParts(p, which = 'start') {
   return join(body, parse(p.helpers), parse(p.demo));
 }
 // LeetCode mode: just the signatures
-export function blankOf(puzzle) {
+function blankOf(puzzle) {
   const out = [];
   parse(puzzle.start).forEach(([c, e]) => {
     if (/^\s*(from|import)\s/.test(c)) return;

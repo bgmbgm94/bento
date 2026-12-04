@@ -60,7 +60,7 @@ export function Listen({ lesson }) {
 // The whole lesson as Markdown notes (story, code, words), for Notion, Obsidian or a README.
 const strip = (md) => String(md || '').replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1');
 
-export function lessonMd(lesson) {
+function lessonMd(lesson) {
   const out = [`# ${lesson.title}`, ''];
   if (lesson.q) out.push(`> ${lesson.q}`, '');
   const code = lesson.work ?? lesson.code;

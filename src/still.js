@@ -2,7 +2,6 @@
 // battery when you aren't. The page is "still" while Bento isn't the app you're using, or after 45 seconds without a
 // touch of the mouse or keyboard; the first move brings everything back. Progress (dots, spinners) is never paused.
 const IDLE_MS = 45_000;
-const subs = new Set();
 let still = false;
 let lastInput = Date.now();
 
@@ -17,7 +16,6 @@ function set(next) {
       still ? svg.pauseAnimations() : svg.unpauseAnimations();
     } catch {}
   });
-  subs.forEach((fn) => fn(still));
 }
 const check = () =>
   set(document.hidden || !document.hasFocus() || Date.now() - lastInput > IDLE_MS);
@@ -37,11 +35,4 @@ export function startStill() {
   document.addEventListener('visibilitychange', check);
   setInterval(check, 5000);
   check();
-}
-
-// to react to the page resting or waking
-export function onStill(fn) {
-  subs.add(fn);
-  fn(still);
-  return () => subs.delete(fn);
 }

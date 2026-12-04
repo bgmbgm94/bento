@@ -371,50 +371,6 @@ export const SKILLS = [
   ],
 ];
 
-// prerequisite paths drawn as lines
-export const EDGES = [
-  ['program', 'variable'],
-  ['variable', 'types'],
-  ['variable', 'condition'],
-  ['condition', 'loop'],
-  ['loop', 'list'],
-  ['list', 'dict'],
-  ['function', 'recursion'],
-  ['loop', 'function'],
-  ['dict', 'class'],
-  ['program', 'debug'],
-  ['list', 'bigo'],
-  ['bigo', 'search'],
-  ['bigo', 'sort'],
-  ['dict', 'hashmap'],
-  ['list', 'pointers'],
-  ['list', 'stack'],
-  ['stack', 'heap'],
-  ['recursion', 'tree'],
-  ['tree', 'graph'],
-  ['recursion', 'dp'],
-  ['recursion', 'backtrack'],
-  ['sort', 'search'],
-  ['html', 'browserjs'],
-  ['http', 'database'],
-  ['http', 'auth'],
-  ['browserjs', 'async'],
-  ['function', 'browserjs'],
-  ['terminal', 'git'],
-  ['debug', 'testing'],
-  ['git', 'reading'],
-  ['hashmap', 'cache'],
-  ['hashmap', 'sharding'],
-  ['sharding', 'dist'],
-  ['dist', 'streams'],
-  ['hashmap', 'approx'],
-  ['http', 'ratelimit'],
-  ['random', 'sim'],
-  ['sim', 'nn'],
-  ['nn', 'embed'],
-  ['embed', 'attention'],
-];
-
 const norm = (s) =>
   ` ${String(s || '')
     .toLowerCase()
@@ -561,9 +517,5 @@ export function masteryOf({
   }
   return bySkill;
 }
-export const levelOf = (pts) => (pts >= 10 ? 3 : pts >= 4 ? 2 : pts > 0 ? 1 : 0);
-// how fresh it is: 1 = this week, fading over about a month
-export const freshness = (last) =>
-  !last ? 0.55 : Math.max(0.25, Math.min(1, 1 - (Date.now() - last) / (30 * 864e5)));
 export const isFading = (x) =>
   (x.level || 0) >= 2 && x.last > 0 && Date.now() - x.last > 10 * 864e5;

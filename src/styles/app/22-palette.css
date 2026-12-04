@@ -1,26 +1,4 @@
 /* ------------------------------------------------------------ palette */
-.search-k {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 28px;
-  padding: 0 10px;
-  margin: -4px 0 10px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  color: var(--ink-3);
-}
-.search-k:hover {
-  background: rgba(127, 110, 90, 0.1);
-  color: var(--ink-2);
-}
-.search-k kbd {
-  margin-left: auto;
-}
-.search-k span {
-  width: 14px;
-  text-align: center;
-}
 .pal-veil {
   position: fixed;
   inset: 0;

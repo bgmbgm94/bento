@@ -3,28 +3,6 @@
   columns: 2 420px;
   column-gap: 40px;
 }
-.belt-group {
-  break-inside: avoid;
-  margin-bottom: 26px;
-}
-.bg-h {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 4px;
-}
-.bg-h b {
-  font: 750 11px var(--round);
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-.bg-h span {
-  font-size: 12px;
-  color: var(--ink-3);
-}
 .tool {
   display: flex;
   gap: 14px;
@@ -34,59 +12,12 @@
 .tool + .tool {
   border-top: 1px dashed var(--line);
 }
-.tool-main {
-  flex: 1;
-  min-width: 0;
-}
-.tool-top {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.tool-top b {
-  font-size: 15px;
-  font-weight: 700;
-}
 .tool-used {
   font: 650 11px var(--round);
   color: var(--mint-ink);
 }
 .tool-used:hover {
   text-decoration: underline;
-}
-.tool-tag {
-  font: 650 10px var(--round);
-  color: var(--violet-ink);
-  background: var(--violet-soft);
-  padding: 1px 7px;
-  border-radius: 99px;
-}
-.tool-what {
-  font-size: 13px;
-  color: var(--ink-2);
-  line-height: 1.45;
-  margin: 2px 0 6px;
-}
-.tool-why {
-  font-family: var(--serif);
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--ink);
-  animation: fadeUp 0.35s both;
-}
-.tool-why .k {
-  color: var(--accent-ink);
-}
-.tool-alts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-  margin-top: 8px;
-}
-.tool-alts .k {
-  margin-right: 2px;
 }
 .alt {
   display: inline-flex;
@@ -117,23 +48,6 @@
 .alt.on .brand-plain {
   filter: none;
   opacity: 1;
-}
-.alt-when {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--ink-2);
-  max-height: 0;
-  overflow: hidden;
-  transition:
-    max-height 0.2s,
-    margin 0.2s;
-}
-.alt-when.show {
-  max-height: 60px;
-  margin-top: 7px;
-}
-.alt-when b {
-  color: var(--ink);
 }
 .workshop {
   display: flex;

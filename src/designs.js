@@ -556,7 +556,6 @@ export const DESIGNS = [
 /** how wide a part is drawn, from its label (board units); the check uses it to keep parts apart */
 export const nodeWidth = (label) => Math.max(15, String(label).length * 1.25 + 4);
 
-export const designById = (id) => DESIGNS.find((d) => d.id === id) || null;
 export const forceById = (id) => FORCES.find((f) => f.id === id) || null;
 
 /** The diagram after the first k breaks have been fixed: nodes (with labels as relabelled) and edges. */

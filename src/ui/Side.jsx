@@ -635,7 +635,7 @@ function LessonIcon({ lesson, path }) {
   );
 }
 
-export function Logo({ size = 18 }) {
+function Logo({ size = 18 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" className="logo">
       <rect x="1" y="1" width="18" height="18" rx="5.5" fill="var(--ink)" />

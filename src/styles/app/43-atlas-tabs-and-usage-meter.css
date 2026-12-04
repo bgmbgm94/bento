@@ -167,30 +167,9 @@
 .usage-btn:hover {
   background: rgba(127, 110, 90, 0.1);
 }
-.usage-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  width: 30px;
-  height: 16px;
-  flex: none;
-}
-.usage-bars i {
-  flex: 1;
-  border-radius: 1.5px;
-  background: var(--ink-4);
-}
-.usage-bars i.today {
-  background: var(--accent);
-}
 .usage-t b {
   color: var(--ink);
   font-weight: 700;
-}
-.usage-saved {
-  margin-left: auto;
-  color: var(--mint-ink);
-  font-weight: 650;
 }
 .usage-pop {
   position: absolute;
@@ -208,22 +187,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-.up-row,
-.up-recent {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.up-row span,
-.up-recent span {
-  color: var(--ink-2);
-}
-.up-recent em {
-  font-style: normal;
-  color: var(--ink-3);
-  font: 11px var(--mono);
-  white-space: nowrap;
 }
 .reopened {
   display: flex;

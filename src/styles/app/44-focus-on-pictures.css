@@ -1,17 +1,7 @@
 /* keyboard focus on pictures: the shape itself lights up, instead of a box around it */
-.sm-star:focus-visible,
 .sb-node:focus-visible,
 .sign:focus-visible {
   outline: none;
-}
-.sm-star:focus-visible circle:not(.sm-glow) {
-  stroke: var(--accent-ink);
-  stroke-width: 3;
-  stroke-opacity: 1;
-}
-.sm-star:focus-visible .sm-label {
-  fill: var(--ink);
-  font-weight: 750;
 }
 .sb-node:focus-visible rect {
   stroke: var(--accent-ink);
@@ -231,12 +221,6 @@
 .aq-q .link {
   font-size: 11px;
 }
-.ctx-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-}
 .ctx-chip {
   display: inline-flex;
   align-items: center;
@@ -271,10 +255,6 @@
 }
 .ctx-x:hover {
   background: color-mix(in srgb, var(--violet) 18%, transparent);
-}
-.ctx-hint {
-  font-size: 12px;
-  color: var(--ink-3);
 }
 .aq-do {
   margin: 8px 0 2px;

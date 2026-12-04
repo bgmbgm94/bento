@@ -978,4 +978,4 @@ function pageCsp(html) {
   );
 }
 
-module.exports = { createHost, pageCsp, addressesOf, isTailscale, isPrivate, cleanCode, PORT };
+module.exports = { createHost, pageCsp, addressesOf, isPrivate, cleanCode, PORT };

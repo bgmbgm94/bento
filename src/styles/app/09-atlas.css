@@ -107,14 +107,6 @@
   gap: 12px;
   align-items: center;
 }
-.hero-stars,
-.hero-lic {
-  font-weight: 650;
-  letter-spacing: 0.2px;
-  text-transform: none;
-  color: var(--ink-3);
-  font-size: 11.5px;
-}
 .a-hero h1 {
   font-family: var(--serif);
   font-weight: 600;
@@ -143,50 +135,6 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   margin: 0 0 22px;
-}
-.does-i {
-  display: inline-flex;
-  gap: 7px;
-  align-items: baseline;
-  font-size: 13.5px;
-  color: var(--ink-2);
-  animation: fadeUp 0.35s both;
-}
-.does-i i {
-  font-style: normal;
-  color: var(--mint-ink);
-  font-weight: 800;
-}
-.lang-river {
-  display: flex;
-  gap: 3px;
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-  margin: 6px 0 10px;
-  max-width: 760px;
-}
-.lang-river i {
-  display: block;
-  min-width: 4px;
-  border-radius: 2px;
-}
-.hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  align-items: center;
-  font-size: 12.5px;
-  color: var(--ink-3);
-}
-.hero-stats > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.hero-stats b {
-  color: var(--ink);
-  font-weight: 650;
 }
 .users {
   font-size: 13.5px;

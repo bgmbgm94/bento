@@ -51,30 +51,6 @@
   font-family: var(--serif);
   font-size: 16px;
 }
-.we-cards {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.we-cards span {
-  padding: 14px 18px;
-  border-radius: 14px;
-  background: var(--violet-soft);
-  color: var(--violet-ink);
-  font: 700 15px var(--sans);
-  transform: rotate(-4deg);
-}
-.we-cards span:nth-child(2) {
-  transform: rotate(3deg) translateY(-6px);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-.we-cards span:nth-child(3) {
-  transform: rotate(-1deg);
-  background: var(--mint-soft);
-  color: var(--mint-ink);
-}
 .flash-wrap {
   margin: 0 auto 30px;
   width: min(520px, 100%);

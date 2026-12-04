@@ -121,61 +121,6 @@ textarea:focus-visible {
   background: var(--panel);
   box-shadow: 0 0 0 1px var(--line);
 }
-.mine-h {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 13px;
-  color: var(--ink-2);
-  line-height: 1.45;
-}
-.mine-h img {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-}
-.mine-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 12px;
-}
-.mine-row button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: var(--bg);
-  box-shadow: inset 0 0 0 1px var(--line);
-  text-align: left;
-  font-size: 13px;
-  transition: all 0.15s;
-}
-.mine-row button:hover {
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-}
-.mine-row b {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mine-row i {
-  font-style: normal;
-  font: 650 10px var(--round);
-  color: var(--ink-3);
-  background: var(--bg-2);
-  padding: 1px 6px;
-  border-radius: 99px;
-}
-.mine-row em {
-  margin-left: auto;
-  font-style: normal;
-  font: 650 11px var(--round);
-  color: var(--accent-ink);
-  white-space: nowrap;
-}
 .chat {
   display: flex;
   flex-direction: column;
@@ -421,18 +366,6 @@ label.set-row > span:first-child {
   height: 13px;
   margin: 11px 0;
 }
-.home-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: -14px 0 22px;
-  font-size: 13px;
-  color: var(--ink-3);
-}
-.home-stats b {
-  color: var(--ink);
-  font-family: var(--round);
-}
 .sims {
   margin-top: 18px;
 }
@@ -558,21 +491,8 @@ label.set-row > span:first-child {
 .sims {
   margin-top: 26px;
 }
-.doors-h {
-  margin-top: 28px;
-}
 .doors {
   margin-top: 0;
-}
-.door-words span {
-  white-space: nowrap;
-  font-size: 11px;
-  padding: 5px 8px;
-}
-.door-words {
-  flex-wrap: wrap;
-  align-content: center;
-  padding: 0 8px;
 }
 .var-box {
   flex-direction: column;
@@ -766,19 +686,6 @@ label.set-row > span:first-child {
   color: var(--ink-3);
   line-height: 1.4;
 }
-.track-bar {
-  display: block;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--bg-2);
-  margin-top: 6px;
-  overflow: hidden;
-}
-.track-bar em {
-  display: block;
-  height: 100%;
-  background: var(--mint);
-}
 .lesson-acts {
   display: flex;
   gap: 0;
@@ -833,29 +740,6 @@ label.set-row > span:first-child {
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
-}
-.aq-card {
-  pointer-events: auto;
-  width: min(560px, 100%);
-  max-height: 50vh;
-  overflow: auto;
-  padding: 14px 16px;
-  border-radius: 18px;
-  background: var(--popover);
-  box-shadow:
-    var(--shadow-2),
-    0 0 0 1px var(--line);
-  animation: fadeUp 0.2s both;
-}
-.aq-top {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-.aq-top b {
-  font-size: 14px;
 }
 .aq-a {
   font-family: var(--serif);

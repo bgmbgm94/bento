@@ -13,20 +13,6 @@
 .path-prog b {
   color: var(--ink);
 }
-.pp-bar {
-  width: 220px;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--bg-2);
-  overflow: hidden;
-}
-.pp-bar i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--mint), var(--accent));
-  border-radius: 4px;
-  transition: width 0.6s;
-}
 .trail {
   position: relative;
   display: flex;

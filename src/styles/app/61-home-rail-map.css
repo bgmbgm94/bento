@@ -428,11 +428,7 @@
     .heat-glow,
     .beacon circle,
     .upd-dot,
-    .wr-node.now,
-    .dust,
-    .sm-glow,
-    .sm-star .core,
-    .sm-star .ring
+    .wr-node.now
   ) {
   animation-play-state: paused !important;
 }
@@ -446,8 +442,7 @@
     .pr-wires path,
     .sb-flow,
     .heat-glow,
-    .beacon circle,
-    .dust
+    .beacon circle
   ) {
     animation: none !important;
   }

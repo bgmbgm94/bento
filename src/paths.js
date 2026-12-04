@@ -136,7 +136,7 @@ export const AI = [
     sk: ['random'],
   },
 ];
-export const STOPS = [
+const STOPS = [
   {
     id: 'p1',
     t: 'What is a program?',
@@ -284,7 +284,7 @@ export const DATA = [
     sk: ['approx'],
   },
 ];
-export const TEAM = [
+const TEAM = [
   {
     id: 't1',
     t: 'The terminal',
@@ -360,7 +360,7 @@ export const TEAM = [
     words: ['README', 'repository'],
   },
 ];
-export const SCALE = [
+const SCALE = [
   {
     id: 's1',
     t: 'One computer isn’t enough',

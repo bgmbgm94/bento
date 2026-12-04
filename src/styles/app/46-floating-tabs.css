@@ -64,7 +64,6 @@
     .new,
     .send,
     .rl,
-    .today-tile,
     .pc-card,
     .spec,
     .side nav button,
@@ -92,28 +91,21 @@
     .onb-go,
     .jchip,
     .wchip,
-    .peb,
     .gm
   ):active:not(:disabled) {
   transform: scale(0.97);
   transition-duration: 0.06s;
 }
-:where(.pebble, .today-tile, .idea-card, .spec, .feat-i):hover {
+:where(.pebble, .idea-card, .spec, .feat-i):hover {
   transform: translateY(-2px);
 }
-:where(.pebble, .today-tile, .idea-card, .spec, .feat-i) {
+:where(.pebble, .idea-card, .spec, .feat-i) {
   transition:
     transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2),
     box-shadow 0.2s;
 }
 :where(button, [role='button']) {
   -webkit-tap-highlight-color: transparent;
-}
-.usage.compact .usage-bars i {
-  min-height: 2px;
-}
-.usage.compact .usage-bars i:not(.today) {
-  opacity: 0.55;
 }
 .rl {
   padding: 0 4px 0 0;

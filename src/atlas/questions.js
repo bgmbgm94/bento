@@ -60,7 +60,7 @@ export function excerpt(filePath, text, hitAt = 0) {
 // the map of the project a tutor reads: every file with its role, or for a big project its main parts and the
 // files next to the ones being read
 /** @param {Atlas} atlas @param {string[]} reading */
-export function projectMap(atlas, reading) {
+function projectMap(atlas, reading) {
   const files = atlas.facts.files.filter((f) => f.lang);
   if (files.length <= 150) return files.map((f) => fileLine(atlas, f)).join('\n');
   const near = new Set(reading.map(folderOf));

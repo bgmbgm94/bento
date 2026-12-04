@@ -374,7 +374,6 @@ body.guiding .coach-ring {
 }
 /* while it shows the small app: the app's own extras put away, so what the card talks about is all there is */
 body.showing .drawer:not([aria-label='File']):not(.psheet),
-body.showing .abar,
 body.showing .vitals,
 body.showing .bp-head,
 body.showing .dr-top,

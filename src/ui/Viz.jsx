@@ -327,7 +327,7 @@ function TreeViz({ root }) {
 }
 
 // "median ms: plain vs hedged" with 2 bars → name the bars "plain" and "hedged".
-export const namesFrom = (label, count) => {
+const namesFrom = (label, count) => {
   if (!label || count < 2 || count > 6) return null;
   const tail = String(label)
     .split(/[:—–(]/)

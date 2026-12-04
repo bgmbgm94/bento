@@ -8,7 +8,7 @@
 
 let spare = ''; // a pairing code from the link this page opened with, while it had a key already (see the bottom)
 const KEY = 'bentoHost.key'; // this device's key, from pairing (only this device has it; the Mac keeps a hash)
-export const isHosted = () =>
+const isHosted = () =>
   typeof document !== 'undefined' && !!document.querySelector('meta[name="bento-host"]');
 const OFFLINE =
   'Can’t reach your Mac. Bento needs to be open on it, and this device on the same Tailscale or Wi-Fi.';
@@ -16,7 +16,7 @@ const ON_MAC = 'That works on your Mac: open Bento there to do it.';
 // only what's the same on every device goes to the Mac; how this screen is arranged stays on this device
 const SHARED = /^bento\.(lessons|progress|settings|projects|savedAt)$/;
 
-export function createRemote() {
+function createRemote() {
   let key = null;
   try {
     key = localStorage.getItem(KEY);

@@ -169,17 +169,6 @@
   flex: none;
 }
 /* the AI marks in the model picker, the sidebar and Settings */
-.mpick .pm {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--bg-2);
-}
-.mpick .pm .brand-plain,
-.mpick .pm .brand-med {
-  width: auto !important;
-  height: auto !important;
-}
 .model-pick .mp-mark {
   display: inline-flex;
   flex: none;

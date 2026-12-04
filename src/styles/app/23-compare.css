@@ -199,53 +199,11 @@
     var(--shadow-2),
     0 0 0 1px var(--line);
 }
-.door .s3-art,
-.door-art,
-.door-words {
+.door .s3-art {
   height: 92px;
   border-radius: 12px;
   background: var(--bg);
   margin-bottom: 6px;
-}
-.door-art {
-  display: grid;
-  place-items: center;
-  padding: 4px;
-}
-.door-art .idea-art {
-  height: 84px;
-}
-.door-words {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.door-words span {
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: var(--violet-soft);
-  color: var(--violet-ink);
-  font: 700 12px var(--mono);
-  transform: rotate(-3deg);
-}
-.door-words span:nth-child(2) {
-  transform: rotate(2deg) translateY(-5px);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-.door-words span:nth-child(3) {
-  background: var(--mint-soft);
-  color: var(--mint-ink);
-}
-.door-k {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font: 750 10px var(--round);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--accent-ink);
 }
 .door b {
   font-family: var(--serif);
@@ -257,12 +215,6 @@
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--ink-3);
-}
-.door .door-k .brand-plain {
-  display: inline-grid;
-}
-.pebbles {
-  grid-template-columns: repeat(6, 1fr);
 }
 .coach {
   display: flex;
@@ -295,10 +247,6 @@
 }
 .coach-term b {
   font-family: var(--mono);
-}
-.coach-b {
-  color: var(--violet-ink);
-  background: var(--violet-soft);
 }
 .coach {
   border-top: 0;

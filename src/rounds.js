@@ -2899,7 +2899,7 @@ export function roundLesson(round) {
 // the part with your method dropped in, so the other pieces don't have to be finished yet.
 
 /** @returns {{ name: string, from: number, to: number }[]} line indexes, to is exclusive */
-export function methodsOf(code) {
+function methodsOf(code) {
   const lines = String(code || '').split('\n');
   const out = [];
   lines.forEach((l, i) => {

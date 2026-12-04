@@ -1,6 +1,6 @@
 // The SQL playground: a tiny café database that runs in real SQLite (inside Python, inside Bento),
 // challenges from "show everything" to "the biggest spender", and a plain-words picture of how each query runs.
-export const SEED = `
+const SEED = `
 CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT, joined TEXT);
 INSERT INTO customers VALUES
  (1,'Ana','Lisbon','2024-01-12'),(2,'Bo','Oslo','2024-02-03'),(3,'Chen','Paris','2024-02-20'),(4,'Dara','Paris','2024-03-08'),

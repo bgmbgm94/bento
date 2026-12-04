@@ -203,10 +203,6 @@
     opacity: 0;
   }
 }
-.ia-orbit {
-  transform-origin: 60px 35px;
-  animation: spin 9s linear infinite;
-}
 .ia-herd {
   fill: #3fd1a3;
   animation: herd 4.6s ease-in-out infinite;

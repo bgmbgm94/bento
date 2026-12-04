@@ -422,7 +422,7 @@ function splitTop(text) {
   return out;
 }
 
-export function asBoxes(value) {
+function asBoxes(value) {
   if (typeof value !== 'string' || value.length > 400) return null;
   const text = value.trim();
   const list =

@@ -106,7 +106,7 @@ const NO_READING = {
   copilot: 'Connect GitHub (⌘K → Connections & setup) to see your monthly allowance here.',
 };
 // one AI: its plan, how full, when it resets, and what Bento used of it today
-export function PlanRow({ id, limits, today, now = Date.now() }) {
+function PlanRow({ id, limits, today, now = Date.now() }) {
   const info = provider(id);
   const w = mainWindow(limits);
   const lv = level(w);

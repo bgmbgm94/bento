@@ -12,14 +12,14 @@ const langOf = (x, cur) =>
         : cur === 'typescript' || cur === 'html'
           ? cur
           : 'javascript';
-export const LANG_NAME = {
+const LANG_NAME = {
   python: 'Python',
   javascript: 'JavaScript',
   typescript: 'TypeScript',
   html: 'HTML/CSS/JS (a web page)',
 };
 
-export const uid = () => Math.random().toString(36).slice(2, 10);
+const uid = () => Math.random().toString(36).slice(2, 10);
 
 // A chat entry is written twice: once when asked (loading), once when answered. Each has its own id, so an answer
 // that arrives late replaces only its own question, never one asked after it.
@@ -768,62 +768,3 @@ console.log(largest([3, 9, 2]));`,
     { t: 'next', items: ['Give me another bug', 'How do I test my own code?'] },
   ],
 });
-
-// concept map (for the Map view)
-export const CONCEPTS = [
-  ['variables', 'Variables', 70, 70],
-  ['conditionals', 'Conditionals', 200, 50],
-  ['loops', 'Loops', 330, 80],
-  ['functions', 'Functions', 150, 160],
-  ['strings', 'Strings', 470, 50],
-  ['arrays', 'Arrays', 420, 170],
-  ['objects', 'Objects', 560, 150],
-  ['hash-maps', 'Hash maps', 640, 240],
-  ['sets', 'Sets', 760, 170],
-  ['recursion', 'Recursion', 120, 280],
-  ['closures', 'Closures', 260, 250],
-  ['classes', 'Classes', 520, 290],
-  ['big-o', 'Big-O', 380, 330],
-  ['sorting', 'Sorting', 250, 380],
-  ['searching', 'Searching', 120, 420],
-  ['stacks-queues', 'Stacks & queues', 560, 400],
-  ['linked-lists', 'Linked lists', 720, 350],
-  ['trees', 'Trees', 420, 460],
-  ['graphs', 'Graphs', 640, 480],
-  ['async', 'Async', 820, 290],
-  ['apis', 'APIs', 860, 410],
-  ['react-state', 'React state', 840, 520],
-  ['dom', 'The DOM', 760, 590],
-  ['generative-art', 'Generative art', 230, 520],
-];
-export const EDGES = [
-  ['variables', 'conditionals'],
-  ['conditionals', 'loops'],
-  ['variables', 'functions'],
-  ['loops', 'arrays'],
-  ['strings', 'arrays'],
-  ['arrays', 'objects'],
-  ['objects', 'hash-maps'],
-  ['hash-maps', 'sets'],
-  ['functions', 'recursion'],
-  ['functions', 'closures'],
-  ['objects', 'classes'],
-  ['arrays', 'big-o'],
-  ['loops', 'big-o'],
-  ['big-o', 'sorting'],
-  ['sorting', 'searching'],
-  ['recursion', 'searching'],
-  ['classes', 'stacks-queues'],
-  ['classes', 'linked-lists'],
-  ['recursion', 'trees'],
-  ['big-o', 'trees'],
-  ['linked-lists', 'trees'],
-  ['trees', 'graphs'],
-  ['hash-maps', 'graphs'],
-  ['closures', 'async'],
-  ['async', 'apis'],
-  ['objects', 'react-state'],
-  ['closures', 'react-state'],
-  ['react-state', 'dom'],
-  ['loops', 'generative-art'],
-];

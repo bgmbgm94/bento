@@ -75,13 +75,6 @@
   background: rgba(127, 110, 90, 0.16);
   color: var(--ink);
 }
-.ni {
-  font-style: normal;
-  width: 18px;
-  text-align: center;
-  color: var(--ink-3);
-  font-size: 12px;
-}
 .coin {
   display: inline-block;
   width: 9px;
@@ -226,11 +219,6 @@
 .menu.up {
   bottom: 38px;
   left: 0;
-}
-.menu-h {
-  font-size: 11px;
-  color: var(--ink-3);
-  padding: 6px 10px;
 }
 .menu button {
   display: flex;

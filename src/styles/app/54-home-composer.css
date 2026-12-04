@@ -61,20 +61,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-glow i,
-  .dust {
+  .home-glow i {
     animation: none;
   }
 }
-.home.calm .home-inner {
-  position: relative;
-  z-index: 1;
-}
 .home.calm .hello {
   font-size: 17px;
-}
-.hello-streak {
-  font-size: 11.5px;
 }
 .home.calm .home-h {
   font-size: 48px;
