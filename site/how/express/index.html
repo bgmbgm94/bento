@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How Express works: its parts, in plain words · Bento</title>
+    <meta name="description" content="A request comes in and passes through a list of functions, in order, until one of them answers. The parts of Express, one request followed through the…" />
+    <meta property="og:title" content="How Express works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="A request comes in and passes through a list of functions, in order, until one of them answers. The parts of Express, one request followed through the…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/express/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/express/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How Express works",
+      "description": "A request comes in and passes through a list of functions, in order, until one of them answers.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "Express",
+        "codeRepository": "https://github.com/expressjs/express"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-11-02",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/express/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Express",
+            "item": "https://takeitapart.app/how/express/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>Express</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · web framework for Node.js</p>
+        <h1 class="pg-h1">How Express works</h1>
+        <p class="sub">A request comes in and passes through a list of functions, in order, until one of them answers.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> A mail room: each desk looks at the letter, then either answers it or passes it to the next desk.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of Express, in the order things flow">
+          <li>
+            <i aria-hidden="true">🚪</i>
+            <b>The app</b>
+            <span>One function that Node calls for every request. It holds your settings and your routes.</span>
+            <a class="pg-file" href="https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/application.js">lib/application.js</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🧭</i>
+            <b>The router</b>
+            <span>The list of functions, and the matching of each request’s path against them.</span>
+            <a class="pg-file" href="https://github.com/pillarjs/router">pillarjs/router</a><small>its own package since Express 5</small>
+          </li>
+          <li>
+            <i aria-hidden="true">📥</i>
+            <b>The request</b>
+            <span>Node’s request, with helpers added: the query, the IP, which content types are accepted.</span>
+            <a class="pg-file" href="https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/request.js">lib/request.js</a>
+          </li>
+          <li>
+            <i aria-hidden="true">📤</i>
+            <b>The response</b>
+            <span>Node’s response, with helpers added: send, json, status, redirect, render.</span>
+            <a class="pg-file" href="https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/response.js">lib/response.js</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🖼️</i>
+            <b>Views</b>
+            <span>Finds a template file and the engine that can draw it.</span>
+            <a class="pg-file" href="https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/view.js">lib/view.js</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: A browser asks for GET /hello</h2>
+        <ol class="pg-steps">
+          <li><span>Node’s HTTP server calls the app, because the app is itself a function of (req, res).</span><a class="pg-file" href="https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/express.js">lib/express.js</a></li>
+          <li><span>The app gives the request and response their extra helpers, then hands both to the router.</span><a class="pg-file" href="https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/application.js">lib/application.js</a></li>
+          <li><span>The router goes down its list. Each entry checks whether the path and the method match.</span><a class="pg-file" href="https://github.com/pillarjs/router">pillarjs/router</a></li>
+          <li><span>A middleware that matches does its job (say, reading the JSON body) and calls next().</span></li>
+          <li><span>Your handler for /hello matches and calls res.send(&quot;hi&quot;).</span><a class="pg-file" href="https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/response.js">lib/response.js</a></li>
+          <li><span>send works out the content type and length, adds an ETag, and ends the response.</span><a class="pg-file" href="https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/response.js">lib/response.js</a></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: The app is just a function</h2>
+        <p class="pg-clever"><code>express()</code> returns a plain function, <code>app(req, res, next)</code>, with the methods you know copied onto it. Because it is a function with the same shape as any handler, a whole Express app can be mounted inside another one with <code>app.use(&quot;/admin&quot;, adminApp)</code>. Apps, routers and middleware are all the same kind of thing.</p>
+        <p><a class="pg-file" href="https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/express.js">lib/express.js</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>middleware</dt><dd>A function that sees every request on its way through, and can change it, answer it, or pass it on.</dd></div>
+          <div><dt>next()</dt><dd>How a function says “not mine, try the next one”. Calling it with an error skips ahead to the error handlers.</dd></div>
+          <div><dt>route</dt><dd>A path and a method (GET /hello) joined to the function that answers it.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>How does Express know a function is an error handler?</li><li>What does app.use do differently from app.get?</li><li>Where does req.body come from?</li></ul>
+        <p>Open Express in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take Express apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=expressjs/express&from=page">Open expressjs/express in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Nothing to install, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-11-02 (<a href="https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6">commit 43fca52</a>). Express belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

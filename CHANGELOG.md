@@ -3,6 +3,15 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## Unreleased
+
+- **The whole interview loop.** Practice now covers the rounds where you talk. **Behavioral:** nine stories in four boxes (situation, task, action, result). Bento times each one and says what's missing: too long, all "we" and no "I", no number in the result. **Deep dive:** seven questions about something you built, in the order interviewers go deeper. Pick a project Bento has taken apart and the questions name its real files.
+- **Say it out loud.** Every answer can be practised against a clock, with your notes hidden unless you peek. When you stop, you see what they'd ask next, and you say how it went. Nothing is recorded.
+- **Mock loop.** All four rounds in a row (coding, system design, deep dive, behavioral), picked from what you've done least. It ends with a report: how each station went, and up to three things to work on next.
+- **A plan from a job posting.** Paste one and Bento lines up the round, design, puzzles, ideas and stories that fit it, or runs a mock loop made for it. It matches words on your device; the posting isn't saved or sent anywhere, and no AI is used.
+- **Back goes back.** On a phone, Back from a puzzle or a round returns to the tab you opened it from.
+- **On the website: how things work.** New pages explain how 12 popular projects work inside (React, Express, Flask, Redis, SQLite, Git and more), 66 algorithms from the slow way to the fast way, and 3 system designs. Each has a button that opens the same thing in the browser version.
+
 ## 0.3.7
 
 - **A puzzle a day.** Practice opens with today's puzzle: the same one for everyone, a new one each midnight, easy one day and harder the next. Solve it and the day lights up in your week, and your streak grows. Share sends your stars and a link that opens the same puzzle for a friend.

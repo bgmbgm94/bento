@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>HyperLogLog, explained with code you can run · Bento</title>
+    <meta name="description" content="How Reddit counts views without remembering every viewer. Counting millions of unique visitors in about 12 kilobytes, using coin flips. Reddit’s 2017…" />
+    <meta property="og:title" content="HyperLogLog, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Reddit counts views without remembering every viewer. Counting millions of unique visitors in about 12 kilobytes, using coin flips. Reddit’s 2017…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/hyperloglog/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/hyperloglog/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "HyperLogLog: How Reddit counts views without remembering every viewer",
+      "description": "Counting millions of unique visitors in about 12 kilobytes, using coin flips. Reddit’s 2017 post \"View Counting at Reddit\" explains counting unique views per post with HyperLogLog (HLL), stored in Redis. HLL (Flajolet et al., 2007) estimates how many distinct items it has seen by hashing each item…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "probability",
+        "hashing",
+        "estimation"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/hyperloglog/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "HyperLogLog",
+            "item": "https://takeitapart.app/algorithms/hyperloglog/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>HyperLogLog</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Counting &amp; data</p>
+        <h1 class="pg-h1">HyperLogLog</h1>
+        <p class="sub"><b>How Reddit counts views without remembering every viewer.</b> Counting millions of unique visitors in about 12 kilobytes, using coin flips.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g><rect x="20" y="10" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="33" y="10" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="46" y="10" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="59" y="10" width="11" height="11" rx="2" fill="#4cc9a0"></rect></g><g><rect x="20" y="25" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="33" y="25" width="11" height="11" rx="2" fill="#4cc9a0"></rect></g><g><rect x="20" y="40" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="33" y="40" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="46" y="40" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="59" y="40" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="72" y="40" width="11" height="11" rx="2" fill="#4cc9a0"></rect></g><g><rect x="20" y="55" width="11" height="11" rx="2" fill="#4cc9a0"></rect></g><g><rect x="20" y="70" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="33" y="70" width="11" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="46" y="70" width="11" height="11" rx="2" fill="#4cc9a0"></rect></g><g><rect x="20" y="85" width="11" height="11" rx="2" fill="#ff8a5b"></rect><rect x="33" y="85" width="11" height="11" rx="2" fill="#ff8a5b"></rect><rect x="46" y="85" width="11" height="11" rx="2" fill="#ff8a5b"></rect><rect x="59" y="85" width="11" height="11" rx="2" fill="#ff8a5b"></rect><rect x="72" y="85" width="11" height="11" rx="2" fill="#ff8a5b"></rect><rect x="85" y="85" width="11" height="11" rx="2" fill="#ff8a5b"></rect><rect x="98" y="85" width="11" height="11" rx="2" fill="#4cc9a0"></rect></g><text x="150" y="58" font-size="22" fill="#ff8a5b" font-family="ui-serif" text-anchor="middle">≈ n</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Reddit wants to show how many <b>unique</b> people viewed each post. If you refresh a post five times, that's still one view. So the counter has to know whether it has seen you before, and it has to do that for every post at once.</p>
+        <p>Reddit's 2017 post &quot;View Counting at Reddit&quot; describes solving this with <b>HyperLogLog</b> (HLL), stored in Redis. The surprise is that it never stores who the viewers were.</p>
+        <h2>The obvious way</h2>
+        <p>Keep a <b>set</b> of every viewer id per post. Adding an id twice changes nothing, so <code>len(set)</code> is the exact unique count. The catch is memory: the set grows in proportion to the number of unique viewers. A hugely popular post needs a hugely big set, and every post needs its own.</p>
+        <h2>The clever idea</h2>
+        <p>Imagine flipping a coin until you get heads, and bragging about your longest streak of tails. If someone says &quot;I once got 10 tails in a row,&quot; you'd guess they flipped a <i>lot</i> of times. A long streak is rare, so it hints at lots of attempts.</p>
+        <p>HLL does this with numbers. It turns each viewer id into a random-looking number with a <b>hash function</b>, then splits the hashes across a few <b>buckets</b>. Each bucket remembers only one thing: its longest run of leading zeros. Seeing the same viewer twice gives the same hash, so repeats change nothing.</p>
+        <aside class="pg-term"><b>hash function</b><span>A recipe that turns any input into a fixed-size, scrambled-looking number, always giving the same number for the same input.</span><i>Like: A blender: same fruit in, same smoothie out.</i></aside>
+        <aside class="pg-term"><b>leading zeros</b><span>The zeros at the start of a number written in binary, before the first 1 appears.</span><i>Like: Tails in a row before your first heads.</i></aside>
+        <aside class="pg-term"><b>register</b><span>A tiny memory slot. In HLL, each bucket's slot holds just the longest zero-run seen so far.</span><i>Like: A scoreboard that only keeps the high score.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Look at the add method. The hash is split in two: the top 6 bits choose one of 64 buckets, and the remaining bits are checked for leading zeros. The register only ever goes up, via <code>max</code>, so a viewer who returns just recomputes the same value.</p>
+        <p>Then the formula turns 64 small numbers into one estimate. Run it: the bar chart shows exact and estimated counts landing close together. The last chart, from the memory line, compares a set that grew with every viewer to 64 registers that never grew. The set size is approximate, since <code>getsizeof</code> doesn't count the strings inside it.</p>
+        <h2>Trade-offs</h2>
+        <p>You pay with accuracy: the answer is an <b>estimate</b>, not the truth, and you can't ask &quot;did user X view this?&quot; or list the viewers. Our 64 registers are rough. Redis HLLs use about 12 KB with a standard error around 0.81%. Don't use HLL when you need exact numbers, such as billing, or when you need to look up individuals.</p>
+        <h2>Where else you’ll see it</h2>
+        <p>Any &quot;how many distinct X?&quot; question at scale, such as unique visitors or distinct search queries, is a candidate. Redis ships HLL as a built-in feature, which is how Reddit used it.</p>
+        <div class="pg-q">
+          <p><b>A viewer opens the same post 50 times. What happens to the HLL registers after the first visit?</b></p>
+          <ul><li>Nothing changes, since the same hash gives the same values</li><li>The estimate goes up 50 times</li><li>The viewer is removed from the buckets</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Nothing changes, since the same hash gives the same values.</b> The same id always hashes to the same bucket and zero-run, and a register only keeps its maximum, so repeats can't change it.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change B = 6 to 8</li><li>Change B = 6 to 4</li><li>Change n * 3 to n * 10</li><li>Add 100000 to the loop</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with a set of every viewer id.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> hashlib, math, sys</code><span>Bring in hashing, math and size tools</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>B = <i class="n">6</i>                       <i class="c"># 6 bits pick the bucket</i></code><span>Use 6 bits to choose a bucket</span></div><div class="ln"><code>M = <i class="n">2</i> ** B                  <i class="c"># 64 registers</i></code><span>That gives 64 buckets</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> h(item):</code><span>Define a hash helper</span></div><div class="ln"><code>    d = hashlib.sha256(str(item).encode()).digest()</code><span>Scramble the item into fixed bytes</span></div><div class="ln"><code>    <b>return</b> int.from_bytes(d[:<i class="n">8</i>], <i class="s">&quot;big&quot;</i>)      <i class="c"># a 64-bit number</i></code><span>Turn the first 8 bytes into a number</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>class</b> HLL:</code><span>Define the counter class</span></div><div class="ln"><code>    <b>def</b> __init__(self):</code><span>Set up the counter</span></div><div class="ln"><code>        self.regs = [<i class="n">0</i>] * M</code><span>Start all 64 registers at zero</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>    <b>def</b> add(self, item):</code><span>Define how to add a viewer</span></div><div class="ln"><code>        x = h(item)</code><span>Hash the viewer</span></div><div class="ln"><code>        bucket = x &gt;&gt; (<i class="n">64</i> - B)               <i class="c"># top bits choose the bucket</i></code><span>Top bits pick which bucket</span></div><div class="ln"><code>        rest = x &amp; ((<i class="n">1</i> &lt;&lt; (<i class="n">64</i> - B)) - <i class="n">1</i>)     <i class="c"># the remaining bits</i></code><span>Keep the other bits</span></div><div class="ln"><code>        zeros = (<i class="n">64</i> - B) - rest.bit_length() <i class="c"># leading zeros in rest</i></code><span>Count the zeros at their start</span></div><div class="ln"><code>        self.regs[bucket] = max(self.regs[bucket], zeros + <i class="n">1</i>)</code><span>Remember the longest zero-run per bucket</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>    <b>def</b> count(self):</code><span>Define how to get the estimate</span></div><div class="ln"><code>        z = sum(<i class="n">2.0</i> ** -r <b>for</b> r <b>in</b> self.regs)</code><span>Add up a score from every register</span></div><div class="ln"><code>        est = <i class="n">0.709</i> * M * M / z</code><span>Turn that score into an estimate</span></div><div class="ln"><code>        empty = self.regs.count(<i class="n">0</i>)</code><span>Count the buckets never touched</span></div><div class="ln"><code>        <b>if</b> est &lt;= <i class="n">2.5</i> * M <b>and</b> empty:         <i class="c"># small-count correction</i></code><span>If the count is small, use a fix</span></div><div class="ln"><code>            est = M * math.log(M / empty)</code><span>Use the empty buckets instead</span></div><div class="ln"><code>        <b>return</b> round(est)</code><span>Return the rounded estimate</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>for</b> n <b>in</b> (<i class="n">100</i>, <i class="n">1000</i>, <i class="n">10000</i>):</code><span>For each audience size</span></div><div class="ln"><code>    seen, hll = set(), HLL()</code><span>Make an exact set and an HLL</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(n * <i class="n">3</i>):                   <i class="c"># every viewer shows up 3 times</i></code><span>Replay each viewer three times</span></div><div class="ln"><code>        viewer = <i class="s">&quot;user&quot;</i> + str(i % n)</code><span>Build a viewer id</span></div><div class="ln"><code>        seen.add(viewer)</code><span>Add it to the set</span></div><div class="ln"><code>        hll.add(viewer)</code><span>Add it to the HLL</span></div><div class="ln"><code>    show([len(seen), hll.count()], f<i class="s">&quot;{n} viewers: exact vs HLL&quot;</i>)</code><span>Chart exact versus estimated count</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show([sys.getsizeof(seen), sys.getsizeof(hll.regs)], <i class="s">&quot;bytes: set vs 64 registers&quot;</i>)</code><span>Chart memory used by each approach</span></div></div>
+        <ul class="pg-notes"><li><b>the whole trick</b> <small>lines 16–19</small><span>Top bits pick a bucket. The rest are checked for leading zeros. The register keeps only the biggest, so repeat viewers change nothing.</span></li><li><b>averaging buckets</b> <small>lines 22–23</small><span>Rare long runs make one bucket noisy, so the formula blends all 64 registers into one estimate.</span></li><li><b>small counts</b> <small>lines 25–26</small><span>With few viewers, many registers are still empty. Counting empty buckets is more accurate than the main formula.</span></li><li><b>repeats</b> <small>lines 31–34</small><span>Each viewer is added three times. The set ignores duplicates by design, and HLL does too, because equal ids hash equally.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://www.redditinc.com/blog/view-counting-at-reddit/">redditinc.com: HyperLogLog</a></li>
+          
+          <li class="ask">Ask Bento: Why does more registers mean better accuracy?</li>
+          <li class="ask">Ask Bento: How does Redis store HLLs?</li>
+          <li class="ask">Ask Bento: What is a Bloom filter?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=hll&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on counting &amp; data</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/bloom-filter/"><b>Bloom filter</b><span>How Chrome checked millions of bad links without downloading them</span></a><a class="pg-card" href="/algorithms/pagerank/"><b>PageRank</b><span>PageRank: how Google decided which page matters</span></a><a class="pg-card" href="/algorithms/collaborative-filtering/"><b>Collaborative filtering</b><span>People like you also liked: the idea behind Netflix-style picks</span></a><a class="pg-card" href="/algorithms/audio-fingerprinting/"><b>Audio fingerprinting</b><span>How Shazam names a song from ten noisy seconds</span></a><a class="pg-card" href="/algorithms/shuffle-algorithm/"><b>Shuffle algorithms</b><span>Why Spotify made shuffle less random</span></a><a class="pg-card" href="/algorithms/file-deduplication/"><b>Chunking and deduplication</b><span>How Dropbox uploads a 1 GB file in a second</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

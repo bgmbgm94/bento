@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The append-only log, explained with code you can run · Bento</title>
+    <meta name="description" content="LinkedIn’s big idea: the humble log. Write events to the end of a list and never change them. Every reader keeps their own bookmark. Apache Kafka was…" />
+    <meta property="og:title" content="The append-only log, explained with code you can run · Bento" />
+    <meta property="og:description" content="LinkedIn’s big idea: the humble log. Write events to the end of a list and never change them. Every reader keeps their own bookmark. Apache Kafka was…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/append-only-log/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/append-only-log/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "The append-only log: LinkedIn’s big idea: the humble log",
+      "description": "Write events to the end of a list and never change them. Every reader keeps their own bookmark. Apache Kafka was built at LinkedIn (Jay Kreps, Neha Narkhede, Jun Rao) and open-sourced in 2011. Its core is an append-only log, split into partitions: producers add records to the end, records are kept…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "logs",
+        "queues",
+        "events"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/append-only-log/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "The append-only log",
+            "item": "https://takeitapart.app/algorithms/append-only-log/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>The append-only log</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Huge scale</p>
+        <h1 class="pg-h1">The append-only log</h1>
+        <p class="sub"><b>LinkedIn’s big idea: the humble log.</b> Write events to the end of a list and never change them. Every reader keeps their own bookmark.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="14" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="29.5" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="45" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="60.5" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="76" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="91.5" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="107" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="122.5" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="138" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="153.5" y="44" width="13" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="169" y="44" width="13" height="20" rx="3" fill="#ff8a5b"></rect><g><path d="M42 30 V40" stroke="#5aa9ff" stroke-width="2"></path><circle cx="42" cy="26" r="4" fill="#5aa9ff"></circle><text x="50" y="29" font-size="8.5" fill="var(--ink-3)">email</text></g><g><path d="M104 30 V40" stroke="#a78bfa" stroke-width="2"></path><circle cx="104" cy="26" r="4" fill="#a78bfa"></circle><text x="112" y="29" font-size="8.5" fill="var(--ink-3)">stats</text></g><g><path d="M26 86 V68" stroke="#4cc9a0" stroke-width="2"></path><circle cx="26" cy="88" r="4" fill="#4cc9a0"></circle><text x="34" y="92" font-size="8.5" fill="var(--ink-3)">new</text></g><text x="178" y="58" font-size="12" fill="#ff8a5b">+</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Picture a big site like LinkedIn. Every click, page view and signup is an <b>event</b>. Lots of systems want those events: one sends emails, one builds analytics, one watches for abuse, and more keep showing up.</p>
+        <p>Wiring every producer to every consumer by hand turns into a tangle. This was the pain behind <b>Apache Kafka</b>, built at LinkedIn by Jay Kreps, Neha Narkhede and Jun Rao, and open-sourced in 2011.</p>
+        <h2>The obvious way</h2>
+        <p>Use a classic <b>queue</b>: a producer drops messages in, and once a service takes a message, it's deleted. That's fine for one reader. With two, they <i>compete</i> for messages, so email never sees what analytics took. A new fraud service arrives late and finds only leftovers, because the past is gone.</p>
+        <h2>The clever idea</h2>
+        <p>Think of a notebook where you only ever write at the bottom and never tear out pages. Each reader keeps their own bookmark. Nobody's reading affects anyone else, and a newcomer can open to page one.</p>
+        <p>That notebook is an append-only <b>log</b>. Kafka splits it into partitions, and keeps records for a retention period. Each consumer group tracks its own <b>offset</b>, so many readers go at their own pace and can replay from any point.</p>
+        <aside class="pg-term"><b>append-only log</b><span>A list where new records are only added at the end, and existing records are never changed or removed by readers.</span><i>Like: A ship's journal: you only write the next line.</i></aside>
+        <aside class="pg-term"><b>offset</b><span>A reader's position in the log: the number of the next record it will read.</span><i>Like: A bookmark that only that reader moves.</i></aside>
+        <aside class="pg-term"><b>retention period</b><span>How long the log keeps records before they may be dropped, no matter who has read them.</span><i>Like: A library keeping newspapers for a set time.</i></aside>
+        <h2>How the code does it</h2>
+        <p>In the queue loop, every pass removes one message and gives it to just one random service. The two bars add up to 30, so each service saw only a <b>slice</b> of the events. By the end, <code>queue</code> is empty.</p>
+        <p>In the log loop, each service advances its own offset over the same <code>log</code>, so both bars hit 30. Then the fraud replay starts at 0 and sees everything, while the last line shows the log still holds all 30.</p>
+        <h2>Trade-offs</h2>
+        <p>A log keeps data, so it costs storage until retention drops old records. Readers must track their own offsets. Strict order holds only within one partition, not across the whole topic. If you just need one worker to handle each job exactly once, like a to-do list, a plain queue is simpler.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Jay Kreps' 2013 essay, &quot;The Log: What every software engineer should know about real-time data's unifying abstraction&quot;, argued the log is the backbone connecting data systems. Read the real thing at github.com/apache/kafka.</p>
+        <div class="pg-q">
+          <p><b>In the log design, a service finishes reading all 30 events. What does the email service's offset do to the analytics service's offset?</b></p>
+          <ul><li>Nothing, each has its own</li><li>It resets analytics to 0</li><li>It splits the events between them</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Nothing, each has its own.</b> Offsets belong to each reader. Reading never deletes or alters the log, so readers are independent.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change range(30) to range(10)</li><li>Add a third service named &quot;audit&quot;</li><li>Change fraud to count &quot;click&quot; events</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with a queue that deletes each message once one reader takes it.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Bring in the random tools</span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the dice so results repeat</span></div><div class="ln"><code>kinds = [<i class="s">&quot;page_view&quot;</i>, <i class="s">&quot;signup&quot;</i>, <i class="s">&quot;click&quot;</i>]</code><span>List the kinds of events</span></div><div class="ln"><code>events = [random.choice(kinds) <b>for</b> _ <b>in</b> range(<i class="n">30</i>)]</code><span>Producer writes 30 random events</span></div><div class="ln"><code>services = [<i class="s">&quot;email&quot;</i>, <i class="s">&quot;analytics&quot;</i>]</code><span>Name the two services</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># (a) queue: a message vanishes once read</i></code><span>Design A: the classic queue</span></div><div class="ln"><code>queue = list(events)</code><span>Copy events into the queue</span></div><div class="ln"><code>seen_q = {<i class="s">&quot;email&quot;</i>: <i class="n">0</i>, <i class="s">&quot;analytics&quot;</i>: <i class="n">0</i>}</code><span>Start both service counters at zero</span></div><div class="ln"><code><b>while</b> queue:</code><span>Repeat until the queue is empty</span></div><div class="ln"><code>    who = random.choice(services)</code><span>A random service grabs the next one</span></div><div class="ln"><code>    queue.pop(<i class="n">0</i>)</code><span>Remove the front message forever</span></div><div class="ln"><code>    seen_q[who] += <i class="n">1</i></code><span>Credit that service with one event</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># (b) log: nothing is deleted, each reader has an offset</i></code><span>Design B: the log</span></div><div class="ln"><code>log = list(events)</code><span>Copy events into the log</span></div><div class="ln"><code>offset = {<i class="s">&quot;email&quot;</i>: <i class="n">0</i>, <i class="s">&quot;analytics&quot;</i>: <i class="n">0</i>}</code><span>Each service's bookmark starts at zero</span></div><div class="ln"><code><b>for</b> name <b>in</b> offset:</code><span>Go through each service</span></div><div class="ln"><code>    <b>while</b> offset[name] &lt; len(log):</code><span>Keep reading until the log's end</span></div><div class="ln"><code>        offset[name] += <i class="n">1</i></code><span>Move that bookmark forward one</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show(list(seen_q.values()), <i class="s">&quot;Queue: email vs analytics&quot;</i>)</code><span>Bar chart: what the queue delivered</span></div><div class="ln"><code>show(list(offset.values()), <i class="s">&quot;Log: email vs analytics&quot;</i>)</code><span>Bar chart: what the log delivered</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># new &quot;fraud&quot; service replays from offset 0</i></code><span>Newcomer: the fraud service</span></div><div class="ln"><code>fraud, signups = <i class="n">0</i>, <i class="n">0</i></code><span>Fraud starts at offset zero</span></div><div class="ln"><code><b>while</b> fraud &lt; len(log):</code><span>Read until the end of the log</span></div><div class="ln"><code>    <b>if</b> log[fraud] == <i class="s">&quot;signup&quot;</i>:</code><span>If the event is a signup</span></div><div class="ln"><code>        signups += <i class="n">1</i></code><span>count it</span></div><div class="ln"><code>    fraud += <i class="n">1</i></code><span>Move fraud's bookmark forward</span></div><div class="ln"><code>print(<i class="s">&quot;fraud replayed&quot;</i>, fraud, <i class="s">&quot;events;&quot;</i>, signups, <i class="s">&quot;were signups&quot;</i>)</code><span>Report what fraud replayed</span></div><div class="ln"><code>print(<i class="s">&quot;queue left:&quot;</i>, len(queue), <i class="s">&quot;| log still holds:&quot;</i>, len(log))</code><span>Compare queue leftovers with log size</span></div></div>
+        <ul class="pg-notes"><li><b>deletion</b> <small>line 12</small><span>pop(0) destroys the message. Whoever wins it, everyone else loses it forever.</span></li><li><b>own bookmark</b> <small>lines 19–20</small><span>Each service moves only its own offset. Reading never changes the log, so readers can't steal from each other.</span></li><li><b>replay</b> <small>lines 26–30</small><span>A brand-new reader starts at 0 and walks the entire history. That's impossible once a queue has deleted it.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/apache/kafka">github.com: The append-only log</a></li>
+          <li><a href="https://github.com/apache/kafka/blob/HEAD/storage/src/main/java/org/apache/kafka/storage/internals/log/LogSegment.java">The real code: apache/kafka</a></li>
+          <li class="ask">Ask Bento: What are partitions in Kafka?</li>
+          <li class="ask">Ask Bento: How does retention drop old records?</li>
+          <li class="ask">Ask Bento: How do consumer groups share work?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=kafka&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on huge scale</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/snowflake-ids/"><b>Snowflake IDs</b><span>Snowflake: Twitter’s IDs that tell time</span></a><a class="pg-card" href="/algorithms/mapreduce/"><b>MapReduce</b><span>MapReduce: how Google counted the whole web</span></a><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

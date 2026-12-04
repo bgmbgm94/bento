@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Flood fill, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Repaint a square and every connected square of its colour. This is the paint-bucket tool. Starting at row r, column c, repaint that square and every…" />
+    <meta property="og:title" content="Flood fill, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Repaint a square and every connected square of its colour. This is the paint-bucket tool. Starting at row r, column c, repaint that square and every…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/flood-fill/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/flood-fill/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Flood fill",
+      "description": "Repaint a square and every connected square of its colour. This is the paint-bucket tool. Starting at row r, column c, repaint that square and every square connected to it (up, down, left, right) that has the same colour. Return the picture.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Graphs & grids",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/flood-fill/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Flood fill",
+            "item": "https://takeitapart.app/algorithms/flood-fill/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Flood fill</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Graphs &amp; grids</p>
+        <h1 class="pg-h1">Flood fill</h1>
+        <p class="sub">Repaint a square and every connected square of its colour.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>This is the paint-bucket tool. Starting at row <code>r</code>, column <code>c</code>, repaint that square and every square connected to it (up, down, left, right) that has the same colour. Return the picture.</p>
+            <div class="pg-eg"><code>flood([[1, 1, 1], [1, 1, 0], [1, 0, 1]], 1, 1, 2)</code><i aria-hidden="true">→</i><code>[[2, 2, 2], [2, 2, 0], [2, 0, 1]]</code></div>
+            <div class="pg-eg"><code>flood([[0, 0, 0], [0, 0, 0]], 0, 0, 0)</code><i aria-hidden="true">→</i><code>[[0, 0, 0], [0, 0, 0]]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Graphs &amp; grids: Spread out in rings">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="10" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="25" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="40" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="55" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="70" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="85" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="100" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="10" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="25" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="40" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="55" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.00;0.10;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="70" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="85" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="100" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="10" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="25" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="40" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="55" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="70" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="85" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="100" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect></svg>
+            <figcaption><b>Graphs &amp; grids.</b> Spread out in rings. Drop a stone in a pond: the ripple reaches everything one step away, then two steps…</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> flood(grid, r, c, color):</code><span>take the picture, a start square and a new colour</span></div><div class="ln"><code>    old = grid[r][c]</code><span>the colour we're replacing</span></div><div class="ln"><code>    <b>if</b> old == color:</code><span>already that colour?</span></div><div class="ln"><code>        <b>return</b> grid</code><span>nothing to do</span></div><div class="ln"><code>    <b>def</b> paint(r, c):</code><span>paint one square, then its neighbours</span></div><div class="ln"><code>        <b>if</b> <i class="n">0</i> &lt;= r &lt; len(grid) <b>and</b> <i class="n">0</i> &lt;= c &lt; len(grid[<i class="n">0</i>]) <b>and</b> grid[r][c] == old:</code><span>inside the picture and the old colour?</span></div><div class="ln"><code>            grid[r][c] = color</code><span>repaint it</span></div><div class="ln"><code>            paint(r + <i class="n">1</i>, c)</code><span>spread down…</span></div><div class="ln"><code>            paint(r - <i class="n">1</i>, c)</code><span>…up…</span></div><div class="ln"><code>            paint(r, c + <i class="n">1</i>)</code><span>…right…</span></div><div class="ln"><code>            paint(r, c - <i class="n">1</i>)</code><span>…and left</span></div><div class="ln"><code>    paint(r, c)</code><span>start spreading</span></div><div class="ln"><code>    <b>return</b> grid</code><span>the repainted picture</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Paint programs, Photoshop’s magic wand and Minesweeper’s auto-reveal all flood-fill. A 12-megapixel photo would need 12 million nested calls, so real tools use a queue, or paint whole rows at a time.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>A recursive fill on a 1000 × 1000 picture of one colour. What goes wrong?</b></p>
+          <ul><li>Nothing</li><li>Python’s recursion limit (about 1,000 deep) is hit</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Python’s recursion limit (about 1,000 deep) is hit.</b> Each call waits for the next, and a snake-shaped area can be a million calls deep. Python stops at about 1,000.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>What can replace the recursion?</b></p>
+          <ul><li>Your own to-do list of squares</li><li>Painting row by row only</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Your own to-do list of squares.</b> A queue of squares to visit: take one out, paint its matching neighbours, add them. That’s breadth-first search, and it only grows with the picture, not with Python’s limit.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Recursion remembers every square it’s in the middle of. Python only lets that pile get about 1,000 deep.</li><li>Use your own to-do list of squares instead: a queue. Take one out, paint its neighbours, add them to the queue.</li><li>Paint the start, put it in a <code>deque</code>. While the queue isn’t empty: <code>popleft()</code>, and for each matching neighbour, paint it and <code>append</code> it.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>from</b> collections <b>import</b> deque</code><span>a queue that's quick at both ends</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> flood(grid, r, c, color):</code><span>take the picture, a start square and a new colour</span></div><div class="ln"><code>    old = grid[r][c]</code><span>the colour we're replacing</span></div><div class="ln"><code>    <b>if</b> old == color:</code><span>already that colour?</span></div><div class="ln"><code>        <b>return</b> grid</code><span>nothing to do</span></div><div class="ln"><code>    grid[r][c] = color</code><span>paint the start square</span></div><div class="ln"><code>    queue = deque([(r, c)])</code><span>squares whose neighbours we still need to check</span></div><div class="ln"><code>    <b>while</b> queue:</code><span>while the ripple is still spreading</span></div><div class="ln"><code>        r, c = queue.popleft()</code><span>the oldest square in the queue</span></div><div class="ln"><code>        <b>for</b> dr, dc <b>in</b> ((<i class="n">1</i>, <i class="n">0</i>), (-<i class="n">1</i>, <i class="n">0</i>), (<i class="n">0</i>, <i class="n">1</i>), (<i class="n">0</i>, -<i class="n">1</i>)):</code><span>its four neighbours</span></div><div class="ln"><code>            nr, nc = r + dr, c + dc</code><span>the neighbour's position</span></div><div class="ln"><code>            <b>if</b> <i class="n">0</i> &lt;= nr &lt; len(grid) <b>and</b> <i class="n">0</i> &lt;= nc &lt; len(grid[<i class="n">0</i>]) <b>and</b> grid[nr][nc] == old:</code><span>inside, and the old colour?</span></div><div class="ln"><code>                grid[nr][nc] = color</code><span>paint it</span></div><div class="ln"><code>                queue.append((nr, nc))</code><span>and check its neighbours later</span></div><div class="ln"><code>    <b>return</b> grid</code><span>the repainted picture</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=flood&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with graphs &amp; grids</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/number-of-islands/"><b>Number of Islands</b><span>How many separate islands are on the map?</span></a><a class="pg-card" href="/algorithms/rotting-oranges/"><b>Rotting Oranges</b><span>Rot spreads each minute. How long until it’s everywhere?</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

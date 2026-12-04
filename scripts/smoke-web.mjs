@@ -354,6 +354,71 @@ for (const { label, type, device, launch = {} } of browsers) {
     },
   );
 
+  await step(
+    'the whole loop: a story is timed and checked, and a job posting becomes a mock loop',
+    async () => {
+      await page.goto(`${base}/try/?design=payments`);
+      await page.locator('.ds-top').waitFor({ timeout: 15000 });
+      await page.keyboard.press('Escape');
+      await press('.lp-card:has-text("Behavioral")');
+      const boxes = page.locator('.lp-box textarea');
+      await boxes.nth(0).fill('Last spring our team was shipping a new checkout.');
+      await boxes.nth(1).fill('I owned the retry logic.');
+      await boxes
+        .nth(2)
+        .fill(
+          'I wrote a short doc with both options and I built a test that replayed it. '.repeat(12),
+        );
+      await boxes.nth(3).fill('Duplicate charges went from 14 a week to 0.');
+      await page.locator('.lp-side.ok').waitFor();
+      const takes = await page.locator('.lp-meter b').textContent();
+      if (!/^[12]:\d\d$/.test(takes)) throw new Error(`the story takes ${takes} to say`);
+      await press('.lpx .ds-top .ib');
+      await press('.lp-card:has-text("From a job posting")');
+      await page
+        .locator('.lp-paste textarea')
+        .fill(
+          'We are hiring a backend engineer to build reliable distributed payment systems in Python, with partners across the company.',
+        );
+      await page.locator('.lp-row:has-text("Fault-Tolerant Work Queue")').waitFor();
+      await press('.lp-side .rd2-big');
+      await page.locator('.lp-track.big .now:has-text("Coding")').waitFor();
+      await press('.lpx .ds-top .ib');
+      await page.locator('.lp-card.main:has-text("in progress")').waitFor();
+    },
+  );
+
+  await step(
+    'the explainer pages open, and their buttons open the same thing in /try',
+    async () => {
+      for (const [url, h1] of [
+        ['/how/', 'How popular projects work'],
+        ['/how/react/', 'How React works'],
+        ['/algorithms/', 'Algorithms, explained from the slow way up'],
+        ['/algorithms/bloom-filter/', 'Bloom filter'],
+        ['/system-design/payments/', 'Design a payments system'],
+      ]) {
+        await page.goto(base + url);
+        const seen = await page.locator('h1').textContent();
+        if (seen !== h1) throw new Error(`${url} is headed “${seen}”`);
+        if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
+          throw new Error(`${url} scrolls sideways`);
+      }
+      await page.goto(`${base}/algorithms/binary-search/`);
+      await page.locator('.pg-more summary').last().waitFor();
+      await press('.pg-last .btn:not(.ghost)');
+      await page.locator('.pz-card').waitFor({ timeout: 20000 });
+      if (/puzzle=/.test(page.url())) throw new Error('the link’s ?puzzle stayed in the address');
+      if (await page.locator('.guide-card').count()) throw new Error('the tour is in the way');
+      await page.goto(`${base}/try/?idea=bloom&from=page`);
+      await page
+        .getByText('How Chrome checked millions of bad links')
+        .locator('visible=true')
+        .first()
+        .waitFor({ timeout: 20000 });
+    },
+  );
+
   await step('a shared link opens its project, not the demo', async () => {
     await page.evaluate(() => localStorage.removeItem('bento.web.seen'));
     await page.goto(`${base}/try/?repo=me/tiny`);

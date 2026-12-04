@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How nanoGPT works: its parts, in plain words · Bento</title>
+    <meta name="description" content="Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text. The parts of nanoGPT, one request followed…" />
+    <meta property="og:title" content="How nanoGPT works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text. The parts of nanoGPT, one request followed…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/nanogpt/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/nanogpt/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How nanoGPT works",
+      "description": "Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "nanoGPT",
+        "codeRepository": "https://github.com/karpathy/nanoGPT"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2025-11-12",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/nanogpt/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "nanoGPT",
+            "item": "https://takeitapart.app/how/nanogpt/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>nanoGPT</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · small GPT you can train yourself</p>
+        <h1 class="pg-h1">How nanoGPT works</h1>
+        <p class="sub">Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> Autocomplete, trained from nothing: show it a lot of writing and it learns what tends to come next.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of nanoGPT, in the order things flow">
+          <li>
+            <i aria-hidden="true">🔢</i>
+            <b>Prepare</b>
+            <span>Turns a text file into a long list of numbers (tokens) and saves it.</span>
+            <a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/data/shakespeare_char/prepare.py">data/shakespeare_char/prepare.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🧠</i>
+            <b>The model</b>
+            <span>The whole GPT in about 300 lines: attention, the layers, and the function that writes text.</span>
+            <a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/model.py">model.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🏋️</i>
+            <b>Training</b>
+            <span>Shows the model random pieces of the text, measures how wrong its guesses are, and nudges it.</span>
+            <a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/train.py">train.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">✍️</i>
+            <b>Sampling</b>
+            <span>Loads a trained model and lets it write.</span>
+            <a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/sample.py">sample.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">⚙️</i>
+            <b>Configs</b>
+            <span>Small files that set the size of the model and how long to train.</span>
+            <a class="pg-file" href="https://github.com/karpathy/nanoGPT/tree/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/config">config</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: Training on Shakespeare, then asking it to write</h2>
+        <ol class="pg-steps">
+          <li><span>prepare.py gives every character a number and writes the text out as numbers.</span><a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/data/shakespeare_char/prepare.py">data/shakespeare_char/prepare.py</a></li>
+          <li><span>train.py picks random stretches of those numbers. The target for each is the same stretch moved along by one.</span><a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/train.py">train.py</a></li>
+          <li><span>The model guesses the next number at every position, and the loss says how wrong it was.</span><a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/model.py">model.py</a></li>
+          <li><span>The error flows backwards, and every weight moves a little in the direction that would have been less wrong.</span><a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/train.py">train.py</a></li>
+          <li><span>After many rounds, a checkpoint is saved.</span></li>
+          <li><span>sample.py feeds in a start, takes the model’s guess for the next character, adds it on, and repeats.</span><a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/sample.py">sample.py</a></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: It is never allowed to look ahead</h2>
+        <p class="pg-clever">In training the model sees a whole stretch of text at once and learns a guess for every position in a single pass. That would be cheating, since the answer to “what comes next” is sitting right there. The causal mask stops it: each position can only attend to the ones before it. One mask turns one stretch of text into hundreds of honest practice questions.</p>
+        <p><a class="pg-file" href="https://github.com/karpathy/nanoGPT/blob/3adf61e154c3fe3fca428ad6bc3818b27a3b8291/model.py">model.py</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>token</dt><dd>A piece of text as a number. Here, one character; in bigger models, a chunk of a word.</dd></div>
+          <div><dt>attention</dt><dd>How each position looks back at earlier ones and decides which matter for its guess.</dd></div>
+          <div><dt>loss</dt><dd>One number for how wrong the guesses were. Training is making it go down.</dd></div>
+          <div><dt>temperature</dt><dd>How adventurous the writing is. Low picks the likeliest next token; high takes more chances.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>What does attention actually compute?</li><li>Why does the loss go down?</li><li>What changes between this and a big GPT?</li></ul>
+        <p>Open nanoGPT in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take nanoGPT apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=karpathy/nanoGPT&from=page">Open karpathy/nanoGPT in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Nothing to install, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2025-11-12 (<a href="https://github.com/karpathy/nanoGPT/tree/3adf61e154c3fe3fca428ad6bc3818b27a3b8291">commit 3adf61e</a>). nanoGPT belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

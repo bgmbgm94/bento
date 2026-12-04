@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Invert a Binary Tree, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Mirror a tree: every left becomes right. Mirror the tree: every node’s left and right children swap places, all the way down. Return the top of the…" />
+    <meta property="og:title" content="Invert a Binary Tree, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Mirror a tree: every left becomes right. Mirror the tree: every node’s left and right children swap places, all the way down. Return the top of the…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/invert-binary-tree/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/invert-binary-tree/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Invert a Binary Tree",
+      "description": "Mirror a tree: every left becomes right. Mirror the tree: every node’s left and right children swap places, all the way down. Return the top of the flipped tree.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Trees & recursion",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/invert-binary-tree/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Invert a Binary Tree",
+            "item": "https://takeitapart.app/algorithms/invert-binary-tree/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Invert a Binary Tree</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Trees &amp; recursion</p>
+        <h1 class="pg-h1">Invert a Binary Tree</h1>
+        <p class="sub">Mirror a tree: every left becomes right.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Mirror the tree: every node’s left and right children swap places, all the way down. Return the top of the flipped tree.</p>
+            <div class="pg-eg"><code>check([4, 2, 7, 1, 3, 6, 9])</code><i aria-hidden="true">→</i><code>[4, 7, 2, 9, 6, 3, 1]</code></div>
+            <div class="pg-eg"><code>check([2, 1, 3])</code><i aria-hidden="true">→</i><code>[2, 3, 1]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Trees &amp; recursion: Solve the small one first">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><path d="M60 10 L36 30 M60 10 L84 30 M36 30 L24 50 M36 30 L48 50 M84 30 L96 50" stroke="var(--ink-4)" stroke-width="1.6"></path><circle cx="60" cy="10" r="5.5" fill="var(--violet)"></circle><circle cx="36" cy="30" r="5.5" fill="var(--ink-4)"></circle><circle cx="84" cy="30" r="5.5" fill="var(--ink-4)"></circle><circle cx="24" cy="50" r="5.5" fill="var(--ink-4)"></circle><circle cx="48" cy="50" r="5.5" fill="var(--ink-4)"></circle><circle cx="96" cy="50" r="5.5" fill="var(--ink-4)"></circle><circle r="3.4" fill="var(--accent)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M60,10 L36,30 L24,50 L36,30 L48,50 L36,30 L60,10 L84,30 L96,50 L84,30 L60,10"></animateMotion></circle></svg>
+            <figcaption><b>Trees &amp; recursion.</b> Solve the small one first. Russian dolls: open one, and inside is a smaller doll of the same kind.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Trees hold huge things: a browser page can have tens of thousands of nodes, and a file system millions. Walking them once (O(n)) is the most any of these jobs should cost.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>What is “flip this tree” made of?</b></p>
+          <ul><li>Flip the left part, flip the right part, swap them</li><li>Swap the two children at the top</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Flip the left part, flip the right part, swap them.</b> Swapping only the top leaves everything below unflipped. Flip each child (the same job, smaller), then swap.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>What does flipping an empty tree give?</b></p>
+          <ul><li>An error</li><li>An empty tree</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>An empty tree.</b> The base case: nothing to flip. Get that right and the recursion handles every shape of tree.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Flipping a tree means flipping its left part, flipping its right part, and swapping them.</li><li>That’s recursion: <code>invert</code> the children first, then swap.</li><li><code>root.left, root.right = invert(root.right), invert(root.left)</code>, then <code>return root</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. </p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> invert(root):</code><span>take the top of a tree</span></div><div class="ln"><code>    <b>if</b> root <b>is</b> <b>None</b>:</code><span>nothing here?</span></div><div class="ln"><code>        <b>return</b> <b>None</b></code><span>nothing to flip</span></div><div class="ln"><code>    root.left, root.right = invert(root.right), invert(root.left)</code><span>flip both sides, then swap them</span></div><div class="ln"><code>    <b>return</b> root</code><span>hand back the top</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=invert&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with trees &amp; recursion</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/maximum-depth-of-binary-tree/"><b>Maximum Depth of a Binary Tree</b><span>Count the levels of a tree.</span></a><a class="pg-card" href="/algorithms/lowest-common-ancestor/"><b>Lowest Common Ancestor of a Binary Search Tree</b><span>In a search tree, find where two values’ paths split.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

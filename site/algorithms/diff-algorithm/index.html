@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The diff algorithm, explained with code you can run · Bento</title>
+    <meta name="description" content="How GitHub knows exactly which lines you changed. Finding the smallest set of edits between two files is a classic puzzle with a beautiful answer. Diffs…" />
+    <meta property="og:title" content="The diff algorithm, explained with code you can run · Bento" />
+    <meta property="og:description" content="How GitHub knows exactly which lines you changed. Finding the smallest set of edits between two files is a classic puzzle with a beautiful answer. Diffs…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/diff-algorithm/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/diff-algorithm/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "The diff algorithm: How GitHub knows exactly which lines you changed",
+      "description": "Finding the smallest set of edits between two files is a classic puzzle with a beautiful answer. Diffs find a shortest edit script between two texts, equivalent to finding a longest common subsequence (LCS) of lines. Eugene Myers’ 1986 paper \"An O(ND) Difference Algorithm\" is the default algorithm…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "dynamic programming",
+        "strings",
+        "diffs"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/diff-algorithm/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "The diff algorithm",
+            "item": "https://takeitapart.app/algorithms/diff-algorithm/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>The diff algorithm</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Working together</p>
+        <h1 class="pg-h1">The diff algorithm</h1>
+        <p class="sub"><b>How GitHub knows exactly which lines you changed.</b> Finding the smallest set of edits between two files is a classic puzzle with a beautiful answer.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g><rect x="30" y="8" width="140" height="11" rx="2" fill="var(--bg-2)"></rect><text x="36" y="17" font-size="9" fill="var(--ink-3)" font-family="ui-monospace"> </text><rect x="48" y="11.5" width="40" height="4" rx="2" fill="var(--line-2)"></rect></g><g><rect x="30" y="21.5" width="140" height="11" rx="2" fill="#d9f5ea"></rect><text x="36" y="30.5" font-size="9" fill="#4cc9a0" font-family="ui-monospace">+</text><rect x="48" y="25" width="69" height="4" rx="2" fill="var(--line-2)"></rect></g><g><rect x="30" y="35" width="140" height="11" rx="2" fill="var(--bg-2)"></rect><text x="36" y="44" font-size="9" fill="var(--ink-3)" font-family="ui-monospace"> </text><rect x="48" y="38.5" width="98" height="4" rx="2" fill="var(--line-2)"></rect></g><g><rect x="30" y="48.5" width="140" height="11" rx="2" fill="#fde0df"></rect><text x="36" y="57.5" font-size="9" fill="#e5484d" font-family="ui-monospace">-</text><rect x="48" y="52" width="57" height="4" rx="2" fill="var(--line-2)"></rect></g><g><rect x="30" y="62" width="140" height="11" rx="2" fill="var(--bg-2)"></rect><text x="36" y="71" font-size="9" fill="var(--ink-3)" font-family="ui-monospace"> </text><rect x="48" y="65.5" width="86" height="4" rx="2" fill="var(--line-2)"></rect></g><g><rect x="30" y="75.5" width="140" height="11" rx="2" fill="#fff1cc"></rect><text x="36" y="84.5" font-size="9" fill="var(--ink-3)" font-family="ui-monospace">~</text><rect x="48" y="79" width="45" height="4" rx="2" fill="var(--line-2)"></rect></g><g><rect x="30" y="89" width="140" height="11" rx="2" fill="var(--bg-2)"></rect><text x="36" y="98" font-size="9" fill="var(--ink-3)" font-family="ui-monospace"> </text><rect x="48" y="92.5" width="74" height="4" rx="2" fill="var(--line-2)"></rect></g></svg></figure>
+        <h2>The problem</h2>
+        <p>You open a pull request. GitHub shows a wall of grey, a few <b>green</b> lines for additions and a few <b>red</b> ones for deletions. You added one line near the top of a file, but the page doesn't claim you rewrote the whole thing. It points at just the lines that changed.</p>
+        <p>A computer has no idea what you meant. It gets two blobs of text, before and after, and must work out the smallest set of edits that turns one into the other. That list of edits is what we call a <b>diff</b>.</p>
+        <h2>The obvious way</h2>
+        <p>Compare line 1 to line 1, line 2 to line 2, and so on, flagging every mismatch. It works until someone inserts one line near the top. Now every old line sits one position lower than it used to, so <i>every</i> position mismatches, and the diff reports a total rewrite even though almost nothing changed.</p>
+        <h2>The clever idea</h2>
+        <p>Think of two people reading the same poem from different printings. Instead of matching page numbers, they hunt for the lines both versions share, in the same order, and tick them off. Whatever isn't ticked in the old copy was deleted, and whatever isn't ticked in the new copy was added.</p>
+        <p>The biggest set of lines you can tick off is called the <b>longest common subsequence</b>. Finding it is the same problem as finding the fewest edits, and Eugene Myers' 1986 paper &quot;An O(ND) Difference Algorithm&quot; is the approach behind Git's default diff.</p>
+        <aside class="pg-term"><b>longest common subsequence</b><span>The longest list of items that appear in both texts, in the same order, though not necessarily side by side.</span><i>Like: Two playlists: the songs they share, in the order both play them.</i></aside>
+        <aside class="pg-term"><b>shortest edit script</b><span>The smallest list of line additions and deletions that turns the old text into the new text.</span><i>Like: The shortest set of directions from one street address to another.</i></aside>
+        <aside class="pg-term"><b>dynamic programming</b><span>Solving a big problem by filling a table of answers to smaller versions and reusing them.</span><i>Like: Writing partial sums on a whiteboard so you never recompute them.</i></aside>
+        <h2>How the code does it</h2>
+        <p>The naive version, the first function, only ever asks &quot;are these two lines equal at this index?&quot;. After the inserted &quot;a poem:&quot; line, every comparison is off by one, so it flags six changed lines.</p>
+        <p>The clever version first fills a table. Cell <code>t[i][j]</code> holds how many lines the old text from <code>i</code> onward shares with the new text from <code>j</code> onward. The walk then follows the table from the top corner: matching lines are kept, and at a mismatch it takes whichever step keeps the shared count highest. The result is four changed lines: one added, two removed, one added back as the edit.</p>
+        <h2>Trade-offs</h2>
+        <p>This table has one cell per pair of lines, so its work and memory grow with the <i>product</i> of the two lengths. That's fine for a poem and wasteful for huge files. Myers' O(ND) algorithm is built around D, the number of differences, so it is fast when files are similar. Git also offers <code>patience</code> and <code>histogram</code> diffs, which can read better in some cases.</p>
+        <h2>Where else you'll see it</h2>
+        <p>The same idea powers <code>git diff</code> in your terminal, merge tools that compare versions, and any &quot;track changes&quot; view that highlights what moved between two drafts.</p>
+        <div class="pg-q">
+          <p><b>All lines are distinct. You insert one new line at the very top of a 4-line file and change nothing else. What does the naive position-by-position diff report?</b></p>
+          <ul><li>Just 1 added line</li><li>Every position mismatches, so it flags nearly everything</li><li>No changes at all</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Every position mismatches, so it flags nearly everything.</b> Each old line now sits one index lower, so no position matches. An LCS-based diff would see all 4 old lines as shared and report just 1 addition.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Delete &quot;a poem:&quot; from new and rerun</li><li>Change &quot;sugar is sweet&quot; to match a new line</li><li>Make old and new identical</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with comparing line 1 to line 1, line 2 to line 2.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code>old = [<i class="s">&quot;roses are red&quot;</i>, <i class="s">&quot;violets are blue&quot;</i>, <i class="s">&quot;sugar is sweet&quot;</i>, <i class="s">&quot;and so are you&quot;</i>]</code><span>Save the old poem as a list of lines</span></div><div class="ln"><code>new = [<i class="s">&quot;a poem:&quot;</i>, <i class="s">&quot;roses are red&quot;</i>, <i class="s">&quot;violets are purple&quot;</i>, <i class="s">&quot;and so are you&quot;</i>]</code><span>Save the new poem, with edits</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> naive(a, b):</code><span>Naive diff: compare lines by position</span></div><div class="ln"><code>    out = []</code><span>Start with an empty result</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(max(len(a), len(b))):</code><span>Walk through every position in either poem</span></div><div class="ln"><code>        x = a[i] <b>if</b> i &lt; len(a) <b>else</b> <b>None</b></code><span>Grab the old line here, if any</span></div><div class="ln"><code>        y = b[i] <b>if</b> i &lt; len(b) <b>else</b> <b>None</b></code><span>Grab the new line here, if any</span></div><div class="ln"><code>        <b>if</b> x == y:</code><span>If the two lines match</span></div><div class="ln"><code>            out.append(<i class="s">&quot;  &quot;</i> + x)</code><span>Keep it, unmarked</span></div><div class="ln"><code>        <b>else</b>:</code><span>Otherwise</span></div><div class="ln"><code>            <b>if</b> x: out.append(<i class="s">&quot;- &quot;</i> + x)</code><span>Mark the old line as removed</span></div><div class="ln"><code>            <b>if</b> y: out.append(<i class="s">&quot;+ &quot;</i> + y)</code><span>Mark the new line as added</span></div><div class="ln"><code>    <b>return</b> out</code><span>Hand back the result</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> lcs_table(a, b):</code><span>Build a table of shared-line counts</span></div><div class="ln"><code>    t = [[<i class="n">0</i>] * (len(b) + <i class="n">1</i>) <b>for</b> _ <b>in</b> range(len(a) + <i class="n">1</i>)]</code><span>Make a grid of zeros, one extra row and column</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(len(a) - <i class="n">1</i>, -<i class="n">1</i>, -<i class="n">1</i>):</code><span>Go through old lines, last to first</span></div><div class="ln"><code>        <b>for</b> j <b>in</b> range(len(b) - <i class="n">1</i>, -<i class="n">1</i>, -<i class="n">1</i>):</code><span>Go through new lines, last to first</span></div><div class="ln"><code>            <b>if</b> a[i] == b[j]:</code><span>If these two lines match</span></div><div class="ln"><code>                t[i][j] = <i class="n">1</i> + t[i + <i class="n">1</i>][j + <i class="n">1</i>]</code><span>Extend the best match from the rest by one</span></div><div class="ln"><code>            <b>else</b>:</code><span>Otherwise</span></div><div class="ln"><code>                t[i][j] = max(t[i + <i class="n">1</i>][j], t[i][j + <i class="n">1</i>])</code><span>Take the better of skipping either line</span></div><div class="ln"><code>    <b>return</b> t</code><span>Return the finished table</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> smart(a, b):</code><span>Smart diff: walk the table</span></div><div class="ln"><code>    t = lcs_table(a, b)</code><span>Build the table first</span></div><div class="ln"><code>    i, j, out = <i class="n">0</i>, <i class="n">0</i>, []</code><span>Start at both tops, with an empty result</span></div><div class="ln"><code>    <b>while</b> i &lt; len(a) <b>or</b> j &lt; len(b):</code><span>Repeat until both poems are used up</span></div><div class="ln"><code>        <b>if</b> i &lt; len(a) <b>and</b> j &lt; len(b) <b>and</b> a[i] == b[j]:</code><span>If both current lines match</span></div><div class="ln"><code>            out.append(<i class="s">&quot;  &quot;</i> + a[i])</code><span>Keep the line, unmarked</span></div><div class="ln"><code>            i += <i class="n">1</i></code><span>Step forward in the old poem</span></div><div class="ln"><code>            j += <i class="n">1</i></code><span>Step forward in the new poem</span></div><div class="ln"><code>        <b>elif</b> i &lt; len(a) <b>and</b> (j == len(b) <b>or</b> t[i + <i class="n">1</i>][j] &gt;= t[i][j + <i class="n">1</i>]):</code><span>Else if dropping the old line costs nothing</span></div><div class="ln"><code>            out.append(<i class="s">&quot;- &quot;</i> + a[i])</code><span>Mark the old line as removed</span></div><div class="ln"><code>            i += <i class="n">1</i></code><span>Step forward in the old poem</span></div><div class="ln"><code>        <b>else</b>:</code><span>Otherwise</span></div><div class="ln"><code>            out.append(<i class="s">&quot;+ &quot;</i> + b[j])</code><span>Mark the new line as added</span></div><div class="ln"><code>            j += <i class="n">1</i></code><span>Step forward in the new poem</span></div><div class="ln"><code>    <b>return</b> out</code><span>Hand back the diff</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show(lcs_table(old, new), <i class="s">&quot;LCS table: old lines down, new across&quot;</i>)</code><span>Draw the table as a grid</span></div><div class="ln"><code>results = {<i class="s">&quot;naive&quot;</i>: naive(old, new), <i class="s">&quot;smart&quot;</i>: smart(old, new)}</code><span>Run both diffs and keep the results</span></div><div class="ln"><code><b>for</b> name, diff <b>in</b> results.items():</code><span>For each method</span></div><div class="ln"><code>    print(name, <i class="s">&quot;diff:\n&quot;</i> + <i class="s">&quot;\n&quot;</i>.join(diff))</code><span>Print its diff, one line per row</span></div><div class="ln"><code>show({n: sum(l[<i class="n">0</i>] != <i class="s">&quot; &quot;</i> <b>for</b> l <b>in</b> d) <b>for</b> n, d <b>in</b> results.items()}, <i class="s">&quot;changed lines&quot;</i>)</code><span>Chart how many lines each marks changed</span></div></div>
+        <ul class="pg-notes"><li><b>the position trap</b> <small>lines 9–13</small><span>Lines are only equal if they share the same index. Insert one line on top and everything below shifts, so nothing lines up.</span></li><li><b>the recurrence</b> <small>lines 20–23</small><span>Matching lines extend the best answer for the remaining text by one. Otherwise, keep the better result of skipping one line from either side.</span></li><li><b>walking the table</b> <small>lines 34–39</small><span>At a mismatch, the table tells which skip loses nothing. Deleting wins ties, so removals appear before additions, as in a typical diff.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="http://www.xmailserver.org/diff2.pdf">xmailserver.org: The diff algorithm</a></li>
+          
+          <li class="ask">Ask Bento: What is Myers' O(ND) trick?</li>
+          <li class="ask">Ask Bento: How does patience diff differ?</li>
+          <li class="ask">Ask Bento: How do merge conflicts use diffs?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=diff&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on working together</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/merkle-tree/"><b>Merkle trees and content addressing</b><span>Git’s secret: every file is named by its fingerprint</span></a><a class="pg-card" href="/algorithms/last-writer-wins/"><b>Last-writer-wins sync</b><span>Figma multiplayer: last writer wins, per property</span></a><a class="pg-card" href="/algorithms/operational-transformation/"><b>Operational transformation</b><span>How Google Docs lets two people type in the same sentence</span></a><a class="pg-card" href="/algorithms/vector-clocks/"><b>Vector clocks</b><span>How Amazon’s cart never loses the thing you added</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Group Anagrams, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Group words made of the same letters, like eat, tea and ate. Put words that use exactly the same letters into the same group (eat, tea and ate are one…" />
+    <meta property="og:title" content="Group Anagrams, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Group words made of the same letters, like eat, tea and ate. Put words that use exactly the same letters into the same group (eat, tea and ate are one…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/group-anagrams/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/group-anagrams/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Group Anagrams",
+      "description": "Group words made of the same letters, like eat, tea and ate. Put words that use exactly the same letters into the same group (eat, tea and ate are one group). Return the groups, in any order.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Hash maps",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/group-anagrams/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Group Anagrams",
+            "item": "https://takeitapart.app/algorithms/group-anagrams/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Group Anagrams</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Hash maps</p>
+        <h1 class="pg-h1">Group Anagrams</h1>
+        <p class="sub">Group words made of the same letters, like eat, tea and ate.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Put words that use exactly the same letters into the same group (<i>eat</i>, <i>tea</i> and <i>ate</i> are one group). Return the groups, in any order.</p>
+            <div class="pg-eg"><code>check([&quot;eat&quot;, &quot;tea&quot;, &quot;tan&quot;, &quot;ate&quot;, &quot;nat&quot;, &quot;bat&quot;])</code><i aria-hidden="true">→</i><code>[[&quot;ate&quot;, &quot;eat&quot;, &quot;tea&quot;], [&quot;bat&quot;], [&quot;nat&quot;, &quot;tan&quot;]]</code></div>
+            <div class="pg-eg"><code>check([&quot;&quot;])</code><i aria-hidden="true">→</i><code>[[&quot;&quot;]]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Hash maps: Remember what you’ve seen">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="8" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="26" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="44" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="62" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="80" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="98" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="62" y="34" width="14" height="20" rx="3" fill="var(--accent)" opacity=".18"></rect><circle cx="69" r="4" fill="var(--accent)"><animate attributeName="cy" values="8;44;44;8" keyTimes="0;.35;.8;1" dur="2.4s" repeatCount="indefinite"></animate></circle><text x="69" y="22" text-anchor="middle" font-size="8" fill="var(--ink-4)" font-family="var(--mono)">#</text></svg>
+            <figcaption><b>Hash maps.</b> Remember what you’ve seen. A coat check: hand over your ticket and get your coat back instantly, however many coats there are.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> same_letters(a, b):</code><span>do two words use the same letters?</span></div><div class="ln"><code>    <b>return</b> sorted(a) == sorted(b)</code><span>sort both sets of letters and compare</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> group_anagrams(words):</code><span>take a list of words</span></div><div class="ln"><code>    groups = []</code><span>no groups yet</span></div><div class="ln"><code>    <b>for</b> w <b>in</b> words:</code><span>for each word</span></div><div class="ln"><code>        <b>for</b> g <b>in</b> groups:</code><span>look through every group so far</span></div><div class="ln"><code>            <b>if</b> same_letters(g[<i class="n">0</i>], w):</code><span>does it belong here?</span></div><div class="ln"><code>                g.append(w)</code><span>join this group</span></div><div class="ln"><code>                <b>break</b></code><span>stop looking</span></div><div class="ln"><code>        <b>else</b>:</code><span>no group matched</span></div><div class="ln"><code>            groups.append([w])</code><span>start a new group</span></div><div class="ln"><code>    <b>return</b> groups</code><span>hand back the groups</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">This is MapReduce in miniature: compute a key for every item (map), then gather items with the same key (reduce). Google ran this exact shape over the whole web.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🔥 boss</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>What do <i>eat</i>, <i>tea</i> and <i>ate</i> have in common that you could compute from each word alone?</b></p>
+          <ul><li>The same first letter</li><li>The same letters in alphabetical order: “aet”</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>The same letters in alphabetical order: “aet”.</b> Sorting the letters gives every anagram the same label. A label you compute from each item on its own is a <b>key</b>.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>Once every word has a key, how do you collect the groups?</b></p>
+          <ul><li>Compare each word with every group</li><li>A dictionary from key to a list of words</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>A dictionary from key to a list of words.</b> Group-by-key is one pass with a dictionary: each word goes straight to its list. Comparing with every group is the every-pair trap again.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Every word in a group has something in common you can compute: its letters in alphabetical order.</li><li>Use that sorted-letters text as a <b>key</b> in a dictionary, and each value is a list of words.</li><li><code>key = &quot;&quot;.join(sorted(w))</code>, then <code>groups.setdefault(key, []).append(w)</code>. Return <code>list(groups.values())</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> group_anagrams(words):</code><span>take a list of words</span></div><div class="ln"><code>    groups = {}</code><span>sorted letters → the words with those letters</span></div><div class="ln"><code>    <b>for</b> w <b>in</b> words:</code><span>look at each word once</span></div><div class="ln"><code>        key = <i class="s">&quot;&quot;</i>.join(sorted(w))</code><span>its letters in order: &quot;tea&quot; → &quot;aet&quot;</span></div><div class="ln"><code>        groups.setdefault(key, []).append(w)</code><span>put it in that group (making it if needed)</span></div><div class="ln"><code>    <b>return</b> list(groups.values())</code><span>just the groups</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          
+          <li><a href="/algorithms/mapreduce/">MapReduce: MapReduce: how Google counted the whole web</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=anagrams&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with hash maps</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/contains-duplicate/"><b>Contains Duplicate</b><span>Does any number appear twice?</span></a><a class="pg-card" href="/algorithms/two-sum/"><b>Two Sum</b><span>Find the two numbers that add up to a target.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

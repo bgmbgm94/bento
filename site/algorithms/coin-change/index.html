@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Coin Change, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Make an amount with the fewest coins. You have unlimited coins of the sizes in coins. Return the fewest coins that add up to exactly amount, or -1 if it…" />
+    <meta property="og:title" content="Coin Change, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Make an amount with the fewest coins. You have unlimited coins of the sizes in coins. Return the fewest coins that add up to exactly amount, or -1 if it…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/coin-change/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/coin-change/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Coin Change",
+      "description": "Make an amount with the fewest coins. You have unlimited coins of the sizes in coins. Return the fewest coins that add up to exactly amount, or -1 if it can’t be done.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Dynamic programming",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/coin-change/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Coin Change",
+            "item": "https://takeitapart.app/algorithms/coin-change/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Coin Change</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Dynamic programming</p>
+        <h1 class="pg-h1">Coin Change</h1>
+        <p class="sub">Make an amount with the fewest coins.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>You have unlimited coins of the sizes in <code>coins</code>. Return the fewest coins that add up to exactly <code>amount</code>, or <code>-1</code> if it can’t be done.</p>
+            <div class="pg-eg"><code>fewest_coins([1, 2, 5], 11)</code><i aria-hidden="true">→</i><code>3</code></div>
+            <div class="pg-eg"><code>fewest_coins([2], 3)</code><i aria-hidden="true">→</i><code>-1</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Dynamic programming: Write the answer down">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><g><rect x="8" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="8" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.00;0.06;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="23.5" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="23.5" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.10;0.16;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="39" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="39" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.20;0.26;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="54.5" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="54.5" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.30;0.36;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="70" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="70" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.40;0.46;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="85.5" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="85.5" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.50;0.56;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="101" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="101" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.60;0.66;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><path d="M14 50 q8 8 16 0 M30 50 q8 8 16 0" stroke="var(--violet)" stroke-width="1.4" fill="none"></path></svg>
+            <figcaption><b>Dynamic programming.</b> Write the answer down. A sticky note for every sum you’ve worked out, so you never work it out twice.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> fewest_coins(coins, amount):</code><span>take the coin sizes and an amount</span></div><div class="ln"><code>    <b>if</b> amount == <i class="n">0</i>:</code><span>nothing left to pay</span></div><div class="ln"><code>        <b>return</b> <i class="n">0</i></code><span>zero coins needed</span></div><div class="ln"><code>    best = -<i class="n">1</i></code><span>no way found yet</span></div><div class="ln"><code>    <b>for</b> c <b>in</b> coins:</code><span>try each coin as the first one</span></div><div class="ln"><code>        <b>if</b> c &lt;= amount:</code><span>does it fit?</span></div><div class="ln"><code>            rest = fewest_coins(coins, amount - c)</code><span>the best way to pay what's left</span></div><div class="ln"><code>            <b>if</b> rest != -<i class="n">1</i> <b>and</b> (best == -<i class="n">1</i> <b>or</b> rest + <i class="n">1</i> &lt; best):</code><span>a new best?</span></div><div class="ln"><code>                best = rest + <i class="n">1</i></code><span>this coin plus the rest</span></div><div class="ln"><code>    <b>return</b> best</code><span>fewest coins (or -1)</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Cash registers and vending machines solve this every day, and so do cloud systems packing jobs onto machines. When the table gets too big, they switch to “good enough” answers.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🔥 boss</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>Coins are 1, 3 and 4, amount 6. Always taking the biggest coin first gives 4 + 1 + 1. Is that best?</b></p>
+          <ul><li>Yes</li><li>No: 3 + 3 is two coins</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>No: 3 + 3 is two coins.</b> <i>Greedy</i> (biggest first) can be wrong. You need to consider the options, without repeating work.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>If you knew the fewest coins for every smaller amount, how would you get it for 6?</b></p>
+          <ul><li>Try each coin c: 1 + fewest(6 − c), take the best</li><li>Divide 6 by the biggest coin</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Try each coin c: 1 + fewest(6 − c), take the best.</b> Each amount builds on smaller ones. Fill a table from 0 up and every answer is a few lookups. That’s dynamic programming, bottom up.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>The obvious way works out “fewest coins for 6” over and over, once for every path that reaches 6.</li><li>Fill in a table for every amount from 0 up. Each amount only needs answers for smaller amounts.</li><li><code>best[a] = min(best[a], best[a - c] + 1)</code> for each coin <code>c</code> that fits, for <code>a</code> from 1 to <code>amount</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> fewest_coins(coins, amount):</code><span>take the coin sizes and an amount</span></div><div class="ln"><code>    best = [<i class="n">0</i>] + [float(<i class="s">&quot;inf&quot;</i>)] * amount</code><span>best[a] = fewest coins for amount a (0 needs none)</span></div><div class="ln"><code>    <b>for</b> a <b>in</b> range(<i class="n">1</i>, amount + <i class="n">1</i>):</code><span>fill in amounts 1, 2, 3… in order</span></div><div class="ln"><code>        <b>for</b> c <b>in</b> coins:</code><span>try each coin as the last one</span></div><div class="ln"><code>            <b>if</b> c &lt;= a:</code><span>does it fit?</span></div><div class="ln"><code>                best[a] = min(best[a], best[a - c] + <i class="n">1</i>)</code><span>one coin plus the best for what's left</span></div><div class="ln"><code>    <b>return</b> best[amount] <b>if</b> best[amount] != float(<i class="s">&quot;inf&quot;</i>) <b>else</b> -<i class="n">1</i></code><span>the answer, or -1</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=coins&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with dynamic programming</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/climbing-stairs/"><b>Climbing Stairs</b><span>1 or 2 steps at a time: how many ways up?</span></a><a class="pg-card" href="/algorithms/house-robber/"><b>House Robber</b><span>Biggest total, never taking two neighbours.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "facebook/react": {
+    "sha": "1b7f0e2940856d3bf7aaf4be97b5f236691feec3",
+    "date": "2026-12-04",
+    "dirs": [
+      "packages/react",
+      "packages/react-dom-bindings",
+      "packages/react-reconciler",
+      "packages/scheduler"
+    ]
+  },
+  "expressjs/express": {
+    "sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "date": "2026-11-02",
+    "dirs": []
+  },
+  "pallets/flask": {
+    "sha": "49943b5a94413a530761350f04e896f76e8d620e",
+    "date": "2026-10-30",
+    "dirs": []
+  },
+  "redis/redis": {
+    "sha": "ff28c55fcc15a84016b2e5571713406d09b8fc01",
+    "date": "2026-12-03",
+    "dirs": []
+  },
+  "karpathy/nanoGPT": {
+    "sha": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+    "date": "2025-11-12",
+    "dirs": [
+      "config"
+    ]
+  },
+  "karpathy/micrograd": {
+    "sha": "7bc720e951fe422b8f8814aa5aa1b64121d26b4c",
+    "date": "2026-08-03",
+    "dirs": []
+  },
+  "sqlite/sqlite": {
+    "sha": "ea893ee2bb6d6cadd9442968e8f04321ff526411",
+    "date": "2026-12-04",
+    "dirs": []
+  },
+  "fastapi/fastapi": {
+    "sha": "8e36534d99c08c75ee1cbaa76c2e902235bfe402",
+    "date": "2026-12-03",
+    "dirs": []
+  },
+  "vuejs/core": {
+    "sha": "ad81e5497830228a152df858a5b0516a2e7fc42b",
+    "date": "2026-12-04",
+    "dirs": [
+      "packages/compiler-core",
+      "packages/compiler-sfc",
+      "packages/reactivity",
+      "packages/runtime-core",
+      "packages/runtime-dom"
+    ]
+  },
+  "psf/requests": {
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "date": "2026-12-03",
+    "dirs": []
+  },
+  "reduxjs/redux": {
+    "sha": "ce8d8362218b43219437badba5ec23e3cfaa918e",
+    "date": "2026-11-24",
+    "dirs": []
+  },
+  "git/git": {
+    "sha": "566b6997dd4710b625c0882cf10a7443bf52d183",
+    "date": "2026-11-30",
+    "dirs": []
+  }
+}

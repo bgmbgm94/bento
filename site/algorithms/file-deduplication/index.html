@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Chunking and deduplication, explained with code you can run · Bento</title>
+    <meta name="description" content="How Dropbox uploads a 1 GB file in a second. Change one sentence in a huge file and only that little piece travels. Fingerprints make it possible.…" />
+    <meta property="og:title" content="Chunking and deduplication, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Dropbox uploads a 1 GB file in a second. Change one sentence in a huge file and only that little piece travels. Fingerprints make it possible.…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/file-deduplication/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/file-deduplication/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Chunking and deduplication: How Dropbox uploads a 1 GB file in a second",
+      "description": "Change one sentence in a huge file and only that little piece travels. Fingerprints make it possible. Dropbox’s 2014 engineering post \"Streaming File Synchronization\" (Nipunn Koorapati) explains its file format: every file is split into 4 MB blocks, each block is hashed with SHA-256, and a file’s…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "hashing",
+        "deduplication",
+        "chunks"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/file-deduplication/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Chunking and deduplication",
+            "item": "https://takeitapart.app/algorithms/file-deduplication/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Chunking and deduplication</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Counting &amp; data</p>
+        <h1 class="pg-h1">Chunking and deduplication</h1>
+        <p class="sub"><b>How Dropbox uploads a 1 GB file in a second.</b> Change one sentence in a huge file and only that little piece travels. Fingerprints make it possible.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="16" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="30.4" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="44.8" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="59.2" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="73.6" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="88" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="102.4" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="116.8" y="30" width="12" height="12" rx="2.5" fill="#ff8a5b"></rect><rect x="131.2" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="145.6" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="160" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="174.4" y="30" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="16" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="30.4" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="44.8" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="59.2" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="73.6" y="46" width="12" height="12" rx="2.5" fill="#ff8a5b"></rect><rect x="88" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="102.4" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="116.8" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="131.2" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="145.6" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="160" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><rect x="174.4" y="46" width="12" height="12" rx="2.5" fill="var(--bg-3)"></rect><path d="M100 66 V84" stroke="#ff8a5b" stroke-width="2" stroke-dasharray="3 3"></path><path d="M94 80 L100 88 L106 80" fill="none" stroke="#ff8a5b" stroke-width="2"></path><rect x="70" y="90" width="60" height="12" rx="6" fill="var(--panel)" stroke="var(--line-2)"></rect><text x="100" y="99" font-size="8" text-anchor="middle" fill="var(--ink-3)">2 blocks sent</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Picture a huge file in your Dropbox folder: a video, a design file, a big archive. You fix one tiny thing in the middle and press save. Dropbox now has to get that change onto its servers and your other devices.</p>
+        <p>People do this all day, with files that are enormous and edits that are small. If every tiny edit costs a full upload, sync feels slow and wastes a lot of network.</p>
+        <h2>The obvious way</h2>
+        <p>The simplest plan: whenever the file changes, upload the whole file again. It's easy to write and it works. But a 1-byte edit to a huge file sends the entire file, and uploading a file someone already stored sends it all over again. Almost all of those bytes are ones the server already has.</p>
+        <h2>The clever idea</h2>
+        <p>Think of a book copied page by page. Instead of mailing the whole book after fixing one typo, you tell the library which pages you have, and it says &quot;we have all of those except page 48.&quot; You mail only page 48.</p>
+        <p>Dropbox's file format (described in its 2014 post &quot;Streaming File Synchronization&quot;) works this way. Every file is split into <b>4 MB blocks</b>, and each block gets a <b>SHA-256</b> fingerprint. A file is then identified by its list of fingerprints, a <b>blocklist</b>. The server skips any block it already has.</p>
+        <aside class="pg-term"><b>block</b><span>A fixed-size slice of a file, treated as one piece that can be stored or sent on its own.</span><i>Like: One page of a book.</i></aside>
+        <aside class="pg-term"><b>hash (SHA-256)</b><span>A function that turns any chunk of data into a short fingerprint that is practically unique to that data.</span><i>Like: A fingerprint for a chunk of bytes.</i></aside>
+        <aside class="pg-term"><b>blocklist</b><span>The ordered list of block hashes that identifies a file's contents.</span><i>Like: A table of contents listing every page by fingerprint.</i></aside>
+        <h2>How the code does it</h2>
+        <p>This line cuts the 400 KB file into 100 blocks of 4 KB, a scaled-down version of Dropbox's 4 MB blocks. The next line fingerprints each one. The <code>server</code> dict on line 11 is keyed by those fingerprints, so asking &quot;do you have this block?&quot; is a single lookup.</p>
+        <p>The first sync sends all 100 blocks. Then the edit touches one block, so the sync loop sends exactly 1. The whole-file way would send all 400 KB again, while the smart way sends 4 KB. Syncing the original again sends 0, because the server has every block. That's the &quot;already stored&quot; case: nothing needs to travel.</p>
+        <h2>Trade-offs</h2>
+        <p>You pay to hash every block and keep a lookup of what the server has, which is wasted effort for tiny files that fit in one block. In this toy, fixed-size slicing also means that inserting bytes near the start shifts every later block's contents and changes their hashes, so a plain edit-in-place is the happy case.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Hash-the-content-and-skip-what-you-have shows up in backup tools, in Git (which names things by content hashes), and in container image layers. Wherever big data changes a little, this idea saves the work.</p>
+        <div class="pg-q">
+          <p><b>A 100-block file gets 10 bytes changed, all inside one block. How many blocks does the smart sync send?</b></p>
+          <ul><li>100</li><li>1</li><li>10</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>1.</b> Only the block containing the edit has a new hash. The other 99 hashes are already on the server, so they're skipped.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change BLOCK to 1024</li><li>Edit bytes in two distant places</li><li>Change the random seed to 8</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with uploading the whole file every time it changes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> hashlib, random</code><span>Load tools for hashing and randomness</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>BLOCK = <i class="n">4096</i></code><span>Blocks are 4 KB each</span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the random seed so runs match</span></div><div class="ln"><code>original = random.randbytes(<i class="n">400</i> * <i class="n">1024</i>)</code><span>Make a 400 KB fake file</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> blocklist(data):</code><span>Define a function that makes a blocklist</span></div><div class="ln"><code>    chunks = [data[i:i + BLOCK] <b>for</b> i <b>in</b> range(<i class="n">0</i>, len(data), BLOCK)]</code><span>Slice the file into 4 KB chunks</span></div><div class="ln"><code>    <b>return</b> [(hashlib.sha256(c).hexdigest(), c) <b>for</b> c <b>in</b> chunks]</code><span>Pair each chunk with its SHA-256 fingerprint</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>server = {}</code><span>The server starts empty</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> sync(data):</code><span>Define the smart sync</span></div><div class="ln"><code>    sent = []</code><span>Start a list of what we send</span></div><div class="ln"><code>    <b>for</b> h, chunk <b>in</b> blocklist(data):</code><span>Go through each block and its hash</span></div><div class="ln"><code>        <b>if</b> h <b>in</b> server:</code><span>If the server already has the hash</span></div><div class="ln"><code>            sent.append(<i class="n">0</i>)</code><span>Skip it, mark 0</span></div><div class="ln"><code>        <b>else</b>:</code><span>Otherwise</span></div><div class="ln"><code>            server[h] = chunk</code><span>Store the block on the server</span></div><div class="ln"><code>            sent.append(<i class="n">1</i>)</code><span>Mark it as sent, 1</span></div><div class="ln"><code>    <b>return</b> sent</code><span>Hand back the sent list</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>first = sync(original)</code><span>Upload the original for the first time</span></div><div class="ln"><code>edited = bytearray(original)</code><span>Make an editable copy of the file</span></div><div class="ln"><code>edited[<i class="n">200000</i>:<i class="n">200010</i>] = b<i class="s">&quot;CHANGED!!!&quot;</i></code><span>Overwrite 10 bytes in the middle</span></div><div class="ln"><code>edited = bytes(edited)</code><span>Freeze it back into bytes</span></div><div class="ln"><code>second = sync(edited)</code><span>Sync the edited file</span></div><div class="ln"><code>copy = sync(original)</code><span>Sync the original again, like a duplicate</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>whole_kb = len(edited) // <i class="n">1024</i></code><span>The whole-file way sends every KB</span></div><div class="ln"><code>clever_kb = sum(second) * BLOCK // <i class="n">1024</i></code><span>The smart way sends only new blocks</span></div><div class="ln"><code>show([whole_kb, clever_kb], <i class="s">&quot;KB sent: whole file vs new blocks&quot;</i>)</code><span>Draw both as bars</span></div><div class="ln"><code>show([first, second, copy], <i class="s">&quot;rows: first upload, edit, same file again&quot;</i>)</code><span>Draw one row of squares per sync</span></div><div class="ln"><code>print(sum(first), sum(second), sum(copy))</code><span>Print how many blocks each sent</span></div></div>
+        <ul class="pg-notes"><li><b>the fingerprint</b> <small>line 9</small><span>Identical bytes always give the same hash, so the hash can stand in for the block when asking the server.</span></li><li><b>the whole trick</b> <small>lines 16–20</small><span>One dict lookup decides if a block travels. Known hash means skip; unknown means store and send.</span></li><li><b>tiny edit</b> <small>line 25</small><span>Ten bytes change, all inside one 4 KB block, so only that block's hash is new.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://dropbox.tech/infrastructure/streaming-file-synchronization">dropbox.tech: Chunking and deduplication</a></li>
+          
+          <li class="ask">Ask Bento: What happens if bytes are inserted?</li>
+          <li class="ask">Ask Bento: How does Git use content hashes?</li>
+          <li class="ask">Ask Bento: What is a hash collision?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=dropbox&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on counting &amp; data</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/bloom-filter/"><b>Bloom filter</b><span>How Chrome checked millions of bad links without downloading them</span></a><a class="pg-card" href="/algorithms/pagerank/"><b>PageRank</b><span>PageRank: how Google decided which page matters</span></a><a class="pg-card" href="/algorithms/hyperloglog/"><b>HyperLogLog</b><span>How Reddit counts views without remembering every viewer</span></a><a class="pg-card" href="/algorithms/collaborative-filtering/"><b>Collaborative filtering</b><span>People like you also liked: the idea behind Netflix-style picks</span></a><a class="pg-card" href="/algorithms/audio-fingerprinting/"><b>Audio fingerprinting</b><span>How Shazam names a song from ten noisy seconds</span></a><a class="pg-card" href="/algorithms/shuffle-algorithm/"><b>Shuffle algorithms</b><span>Why Spotify made shuffle less random</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

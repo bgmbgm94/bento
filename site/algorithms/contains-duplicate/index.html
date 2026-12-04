@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Contains Duplicate, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Does any number appear twice? Return True if any number appears more than once in nums, otherwise False. Start from code that works, see why it is slow,…" />
+    <meta property="og:title" content="Contains Duplicate, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Does any number appear twice? Return True if any number appears more than once in nums, otherwise False. Start from code that works, see why it is slow,…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/contains-duplicate/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/contains-duplicate/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Contains Duplicate",
+      "description": "Does any number appear twice? Return True if any number appears more than once in nums, otherwise False.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Hash maps",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/contains-duplicate/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Contains Duplicate",
+            "item": "https://takeitapart.app/algorithms/contains-duplicate/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Contains Duplicate</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Hash maps</p>
+        <h1 class="pg-h1">Contains Duplicate</h1>
+        <p class="sub">Does any number appear twice?</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Return <code>True</code> if any number appears more than once in <code>nums</code>, otherwise <code>False</code>.</p>
+            <div class="pg-eg"><code>has_duplicate([4, 1, 9, 1])</code><i aria-hidden="true">→</i><code>True</code></div>
+            <div class="pg-eg"><code>has_duplicate([1, 2, 3, 4])</code><i aria-hidden="true">→</i><code>False</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Hash maps: Remember what you’ve seen">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="8" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="26" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="44" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="62" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="80" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="98" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="62" y="34" width="14" height="20" rx="3" fill="var(--accent)" opacity=".18"></rect><circle cx="69" r="4" fill="var(--accent)"><animate attributeName="cy" values="8;44;44;8" keyTimes="0;.35;.8;1" dur="2.4s" repeatCount="indefinite"></animate></circle><text x="69" y="22" text-anchor="middle" font-size="8" fill="var(--ink-4)" font-family="var(--mono)">#</text></svg>
+            <figcaption><b>Hash maps.</b> Remember what you’ve seen. A coat check: hand over your ticket and get your coat back instantly, however many coats there are.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> has_duplicate(nums):</code><span>take a list of numbers</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(len(nums)):</code><span>pick each position i</span></div><div class="ln"><code>        <b>for</b> j <b>in</b> range(i + <i class="n">1</i>, len(nums)):</code><span>compare it with every later position j</span></div><div class="ln"><code>            <b>if</b> nums[i] == nums[j]:</code><span>the same number twice?</span></div><div class="ln"><code>                <b>return</b> <b>True</b></code><span>found a duplicate</span></div><div class="ln"><code>    <b>return</b> <b>False</b></code><span>checked every pair: no duplicates</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Chrome checks every address you visit against millions of known dangerous sites. A set that big won’t fit on your phone, so Chrome uses a <b>Bloom filter</b>: a tiny set that’s allowed to be very slightly wrong.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>You’re walking through the list. What would let you spot a repeat the moment it appears?</b></p>
+          <ul><li>Remembering every number you’ve seen</li><li>Comparing with the next number</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Remembering every number you’ve seen.</b> A repeat can be far away, so neighbours aren’t enough. Remember what you’ve seen, then each new number asks one question: “seen it?”.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>Which answers “have I seen x?” fastest?</b></p>
+          <ul><li><code>x in a_list</code></li><li><code>x in a_set</code></li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b><code>x in a_set</code>.</b> A list checks item by item; a set jumps straight to the answer (it’s a hash table). Same line of code, wildly different speed: one of the most useful things to know in Python.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>As you walk through the list, you need to remember every number you’ve already seen.</li><li>Careful: <code>x in a_list</code> secretly checks every item, one by one. <code>x in a_set</code> jumps straight to the answer.</li><li>Make <code>seen = set()</code>. For each <code>x</code>: if <code>x in seen</code>, return True; otherwise <code>seen.add(x)</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> has_duplicate(nums):</code><span>take a list of numbers</span></div><div class="ln"><code>    seen = set()</code><span>numbers we've already met</span></div><div class="ln"><code>    <b>for</b> x <b>in</b> nums:</code><span>look at each number once</span></div><div class="ln"><code>        <b>if</b> x <b>in</b> seen:</code><span>met it before? (one step, thanks to hashing)</span></div><div class="ln"><code>            <b>return</b> <b>True</b></code><span>found a duplicate</span></div><div class="ln"><code>        seen.add(x)</code><span>remember it</span></div><div class="ln"><code>    <b>return</b> <b>False</b></code><span>never met anything twice</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          <li><a href="https://github.com/redis/redis/blob/HEAD/src/dict.c">Redis’s hash table</a></li>
+          <li><a href="/algorithms/bloom-filter/">Bloom filter: How Chrome checked millions of bad links without downloading them</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=dupes&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with hash maps</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/two-sum/"><b>Two Sum</b><span>Find the two numbers that add up to a target.</span></a><a class="pg-card" href="/algorithms/group-anagrams/"><b>Group Anagrams</b><span>Group words made of the same letters, like eat, tea and ate.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

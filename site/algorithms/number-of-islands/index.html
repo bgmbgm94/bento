@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Number of Islands, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="How many separate islands are on the map? The map has land (1) and water (0). Land squares touching up, down, left or right belong to the same island.…" />
+    <meta property="og:title" content="Number of Islands, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="How many separate islands are on the map? The map has land (1) and water (0). Land squares touching up, down, left or right belong to the same island.…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/number-of-islands/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/number-of-islands/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Number of Islands",
+      "description": "How many separate islands are on the map? The map has land (1) and water (0). Land squares touching up, down, left or right belong to the same island. Return how many islands there are. (LeetCode writes the squares as text, \"1\" and \"0\".)",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Graphs & grids",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/number-of-islands/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Number of Islands",
+            "item": "https://takeitapart.app/algorithms/number-of-islands/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Number of Islands</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Graphs &amp; grids</p>
+        <h1 class="pg-h1">Number of Islands</h1>
+        <p class="sub">How many separate islands are on the map?</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>The map has land (<code>1</code>) and water (<code>0</code>). Land squares touching up, down, left or right belong to the same island. Return how many islands there are. (LeetCode writes the squares as text, <code>&quot;1&quot;</code> and <code>&quot;0&quot;</code>.)</p>
+            <div class="pg-eg"><code>islands([[1, 1, 0, 0], [1, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])</code><i aria-hidden="true">→</i><code>3</code></div>
+            <div class="pg-eg"><code>islands([[1, 1, 1], [0, 1, 0], [1, 1, 1]])</code><i aria-hidden="true">→</i><code>1</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Graphs &amp; grids: Spread out in rings">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="10" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="25" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="40" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="55" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="70" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="85" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="100" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="10" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="25" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="40" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="55" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.00;0.10;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="70" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="85" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="100" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="10" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="25" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="40" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="55" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="70" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="85" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="100" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect></svg>
+            <figcaption><b>Graphs &amp; grids.</b> Spread out in rings. Drop a stone in a pond: the ripple reaches everything one step away, then two steps…</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Same question on a social network: “how many separate friend groups are there?” is counting islands on a graph of billions of people. Google’s PageRank works on a graph like that: the whole web.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>You find a land square. When is it a <b>new</b> island?</b></p>
+          <ul><li>Always</li><li>Only if it isn’t part of an island you already counted</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Only if it isn’t part of an island you already counted.</b> Counting every square would count each island many times. The trick is to never meet a counted island again.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>How do you make sure you never count it again?</b></p>
+          <ul><li>Keep a list of counted squares and search it</li><li>Sink the whole island (turn it to water) when you find it</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Sink the whole island (turn it to water) when you find it.</b> Spread out from the square and turn all of its land to water. Each square is sunk once, so the whole map takes one pass.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>When you find land, it’s a new island only if you haven’t already counted it as part of another one.</li><li>So when you find new land, sink the whole island (turn it to 0) by spreading out from it. Then it can’t be counted again.</li><li>On new land: <code>count += 1</code>, set it to 0, and run a queue that sinks every connected land square.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. </p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>from</b> collections <b>import</b> deque</code><span>a queue that's quick at both ends</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> islands(grid):</code><span>take a map of 1s (land) and 0s (water)</span></div><div class="ln"><code>    count = <i class="n">0</i></code><span>islands found so far</span></div><div class="ln"><code>    <b>for</b> r <b>in</b> range(len(grid)):</code><span>each row</span></div><div class="ln"><code>        <b>for</b> c <b>in</b> range(len(grid[<i class="n">0</i>])):</code><span>each square in the row</span></div><div class="ln"><code>            <b>if</b> grid[r][c] == <i class="n">1</i>:</code><span>new land we haven't sunk yet</span></div><div class="ln"><code>                count += <i class="n">1</i></code><span>a new island!</span></div><div class="ln"><code>                grid[r][c] = <i class="n">0</i></code><span>sink this square</span></div><div class="ln"><code>                queue = deque([(r, c)])</code><span>then spread out from it</span></div><div class="ln"><code>                <b>while</b> queue:</code><span>while the ripple spreads</span></div><div class="ln"><code>                    y, x = queue.popleft()</code><span>the next square</span></div><div class="ln"><code>                    <b>for</b> ny, nx <b>in</b> ((y + <i class="n">1</i>, x), (y - <i class="n">1</i>, x), (y, x + <i class="n">1</i>), (y, x - <i class="n">1</i>)):</code><span>its four neighbours</span></div><div class="ln"><code>                        <b>if</b> <i class="n">0</i> &lt;= ny &lt; len(grid) <b>and</b> <i class="n">0</i> &lt;= nx &lt; len(grid[<i class="n">0</i>]) <b>and</b> grid[ny][nx] == <i class="n">1</i>:</code><span>land?</span></div><div class="ln"><code>                            grid[ny][nx] = <i class="n">0</i></code><span>sink it (so it's never counted again)</span></div><div class="ln"><code>                            queue.append((ny, nx))</code><span>and spread from it later</span></div><div class="ln"><code>    <b>return</b> count</code><span>how many</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          
+          <li><a href="/algorithms/pagerank/">PageRank: PageRank: how Google decided which page matters</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=islands&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with graphs &amp; grids</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/flood-fill/"><b>Flood fill</b><span>Repaint a square and every connected square of its colour.</span></a><a class="pg-card" href="/algorithms/rotting-oranges/"><b>Rotting Oranges</b><span>Rot spreads each minute. How long until it’s everywhere?</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

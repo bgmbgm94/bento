@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Snowflake IDs, explained with code you can run · Bento</title>
+    <meta name="description" content="Snowflake: Twitter’s IDs that tell time. Thousands of machines making unique IDs at once, without ever asking each other. Twitter announced Snowflake in…" />
+    <meta property="og:title" content="Snowflake IDs, explained with code you can run · Bento" />
+    <meta property="og:description" content="Snowflake: Twitter’s IDs that tell time. Thousands of machines making unique IDs at once, without ever asking each other. Twitter announced Snowflake in…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/snowflake-ids/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/snowflake-ids/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Snowflake IDs: Snowflake: Twitter’s IDs that tell time",
+      "description": "Thousands of machines making unique IDs at once, without ever asking each other. Twitter announced Snowflake in 2010 to generate unique 64-bit IDs across many machines without coordination. Layout: 1 unused sign bit, 41 bits of milliseconds since a custom epoch, 10 bits of machine/worker id, 12…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "bits",
+        "distributed IDs",
+        "timestamps"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/snowflake-ids/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Snowflake IDs",
+            "item": "https://takeitapart.app/algorithms/snowflake-ids/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Snowflake IDs</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Huge scale</p>
+        <h1 class="pg-h1">Snowflake IDs</h1>
+        <p class="sub"><b>Snowflake: Twitter’s IDs that tell time.</b> Thousands of machines making unique IDs at once, without ever asking each other.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="16" y="40" width="2.6" height="20" rx="3" fill="var(--bg-3)"></rect><rect x="20.6" y="40" width="106.60000000000001" height="20" rx="3" fill="#5aa9ff"></rect><rect x="129.20000000000002" y="40" width="26" height="20" rx="3" fill="#ff8a5b"></rect><rect x="157.20000000000002" y="40" width="31.200000000000003" height="20" rx="3" fill="#4cc9a0"></rect><text x="70" y="78" font-size="9" fill="var(--ink-3)" font-family="ui-rounded" text-anchor="middle">time</text><text x="136" y="78" font-size="9" fill="var(--ink-3)" font-family="ui-rounded" text-anchor="middle">machine</text><text x="168" y="78" font-size="9" fill="var(--ink-3)" font-family="ui-rounded" text-anchor="middle">seq</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Every tweet needs its own ID, and no two tweets can ever share one. By 2010 Twitter was storing tweets on <b>many machines at once</b>, and all of them were creating new records at the same moment.</p>
+        <p>So Twitter announced <b>Snowflake</b>: a way to make unique 64-bit IDs across many machines <i>without</i> the machines talking to each other. As a bonus, the IDs sort roughly by time.</p>
+        <h2>The obvious way</h2>
+        <p>Keep one shared counter. Need an ID? Ask the counter for the next number. This works on one machine. With many machines, they all queue at that single counter, and a <b>lock</b> makes them take turns. If the counter is slow or down, nobody can make IDs. The code below runs this version too, so you can see it.</p>
+        <h2>The clever idea</h2>
+        <p>Think of a coat-check ticket that reads <i>&quot;Tuesday, 14:03:07, desk 2, ticket 5&quot;</i>. Two desks can never clash, because the desk number is baked into the ticket. And nobody had to phone a central office.</p>
+        <p>Snowflake packs one 64-bit number the same way: 1 unused sign bit, then 41 bits of <b>milliseconds since a custom epoch</b>, then 10 bits of machine (worker) id, then 12 bits of a per-millisecond sequence number. Time goes first, so newer IDs are bigger.</p>
+        <aside class="pg-term"><b>coordination</b><span>Machines messaging each other to agree on something before they act.</span><i>Like: Calling the head office before every single sale.</i></aside>
+        <aside class="pg-term"><b>epoch</b><span>The starting moment you count time from, so the numbers stay small.</span><i>Like: Starting a stopwatch at the beginning of a race.</i></aside>
+        <aside class="pg-term"><b>sequence number</b><span>A small counter that separates IDs made by one worker in the same millisecond.</span><i>Like: Ticket 1, ticket 2 handed out in the same minute.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Look at this line. The time is shifted left 22 places (10 worker bits plus 12 sequence bits), the worker id is shifted left 12, and the sequence sits at the bottom. Two workers differ in the worker slot, and one worker differs in the sequence slot. decode simply reverses the shifts.</p>
+        <aside class="pg-term"><b>bit shift</b><span>Sliding a number's binary digits left or right, which moves them into a different slot.</span><i>Like: Sliding beads along an abacus rod to a new position.</i></aside>
+        <p>The counter version in locked_next counts every &quot;trip to central&quot;: 12 IDs cost 12 trips. Snowflake's workers cost 0, because the sequence trick only needs each worker's own memory and a clock. The table also shows time never goes backwards, which is what &quot;sorts roughly by time&quot; means.</p>
+        <aside class="pg-term"><b>lock</b><span>A rule that lets only one machine or thread use a shared thing at a time.</span><i>Like: A single-stall bathroom key everyone must borrow.</i></aside>
+        <h2>Trade-offs</h2>
+        <p>Snowflake IDs are only <i>roughly</i> time-ordered. Two workers in the same millisecond are ordered by worker id, not by who really went first. You also need each worker to have a different id, and workers need a sensible clock. Each worker can make only 4096 IDs per millisecond, because the sequence has 12 bits. Don't use it when you need strictly gap-free, strictly ordered numbers, such as invoice numbers.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Discord and Instagram use similar timestamp-first ID schemes. The original code is archived at <b>github.com/twitter-archive/snowflake</b>, so you can compare it with the toy version above.</p>
+        <div class="pg-q">
+          <p><b>Workers 2 and 3 each make an ID in the very same millisecond. What keeps the IDs different?</b></p>
+          <ul><li>The sequence number</li><li>The worker id bits</li><li>The unused sign bit</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>The worker id bits.</b> The worker id sits in its own 10-bit slot, so workers 2 and 3 differ there even with the same time and sequence. The sequence only separates IDs from the same worker.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change step // 6 to step // 12</li><li>Change the worker ids to 5, 6, 7</li><li>Change range(12) to range(30)</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with one shared counter.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code>EPOCH = <i class="n">1_700_000_000_000</i>  <i class="c"># our own demo start time (ms)</i></code><span>Pick a start time for our clock</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>class</b> Snowflake:</code><span>A generator belongs to one worker</span></div><div class="ln"><code>    <b>def</b> __init__(self, worker):</code><span>Set up when a worker is created</span></div><div class="ln"><code>        self.worker = worker</code><span>Remember which worker we are</span></div><div class="ln"><code>        self.last_ms = -<i class="n">1</i></code><span>Remember the last millisecond we used</span></div><div class="ln"><code>        self.seq = <i class="n">0</i></code><span>Start the per-millisecond count at zero</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>    <b>def</b> next_id(self, now_ms):</code><span>Make a new ID, given the current time</span></div><div class="ln"><code>        <b>if</b> now_ms == self.last_ms:</code><span>Same millisecond as last time?</span></div><div class="ln"><code>            self.seq += <i class="n">1</i></code><span>Bump the sequence number</span></div><div class="ln"><code>        <b>else</b>:</code><span>Otherwise</span></div><div class="ln"><code>            self.last_ms, self.seq = now_ms, <i class="n">0</i></code><span>Remember the new millisecond, reset sequence</span></div><div class="ln"><code>        <b>return</b> ((now_ms - EPOCH) &lt;&lt; <i class="n">22</i>) | (self.worker &lt;&lt; <i class="n">12</i>) | self.seq</code><span>Glue time, worker, sequence into one number</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> decode(i):</code><span>Take an ID apart again</span></div><div class="ln"><code>    <b>return</b> [i, i &gt;&gt; <i class="n">22</i>, (i &gt;&gt; <i class="n">12</i>) &amp; <i class="n">1023</i>, i &amp; <i class="n">4095</i>]</code><span>Return id, time, worker, and sequence</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># Obvious way: ONE shared counter. Every machine must ask it, and a lock</i></code><span>Obvious way: everyone asks one central counter</span></div><div class="ln"><code><i class="c"># makes them take turns so nobody gets the same number twice.</i></code><span>A lock makes machines wait their turn</span></div><div class="ln"><code>counter, trips = <i class="n">0</i>, <i class="n">0</i></code><span>Start the counter and a trip tally</span></div><div class="ln"><code><b>def</b> locked_next():</code><span>Ask the central counter for a number</span></div><div class="ln"><code>    <b>global</b> counter, trips</code><span>Reach for the shared variables</span></div><div class="ln"><code>    trips += <i class="n">1</i>      <i class="c"># a network trip to the single central counter</i></code><span>Count one more trip to the center</span></div><div class="ln"><code>    counter += <i class="n">1</i>    <i class="c"># imagine a lock held around this line</i></code><span>Add one to the counter</span></div><div class="ln"><code>    <b>return</b> counter</code><span>Hand back the number</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>workers = [Snowflake(w) <b>for</b> w <b>in</b> (<i class="n">1</i>, <i class="n">2</i>, <i class="n">3</i>)]</code><span>Create three workers numbered 1, 2, 3</span></div><div class="ln"><code>ids = []</code><span>Start with an empty list of IDs</span></div><div class="ln"><code><b>for</b> step <b>in</b> range(<i class="n">12</i>):</code><span>Twelve rounds, one ID each</span></div><div class="ln"><code>    now = EPOCH + <i class="n">1000</i> + step // <i class="n">6</i> * <i class="n">5</i>   <i class="c"># fake clock: 5 ms per round</i></code><span>Compute the pretend clock for this round</span></div><div class="ln"><code>    ids.append(workers[step % <i class="n">3</i>].next_id(now))</code><span>Next worker in turn makes an ID</span></div><div class="ln"><code>    locked_next()</code><span>The obvious way also takes a number</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show([[<i class="s">&quot;id&quot;</i>, <i class="s">&quot;ms&quot;</i>, <i class="s">&quot;worker&quot;</i>, <i class="s">&quot;seq&quot;</i>]] + [decode(i) <b>for</b> i <b>in</b> ids[:<i class="n">6</i>]], <i class="s">&quot;Decoded IDs&quot;</i>)</code><span>Show the first six IDs decoded</span></div><div class="ln"><code>show([sum(decode(i)[<i class="n">2</i>] == w <b>for</b> i <b>in</b> ids) <b>for</b> w <b>in</b> (<i class="n">1</i>, <i class="n">2</i>, <i class="n">3</i>)], <i class="s">&quot;IDs per worker&quot;</i>)</code><span>Show how many IDs each worker made</span></div><div class="ln"><code>show({<i class="s">&quot;counter: trips to central&quot;</i>: trips, <i class="s">&quot;snowflake: trips to central&quot;</i>: <i class="n">0</i>,</code><span>Compare both ways in one table</span></div><div class="ln"><code>      <i class="s">&quot;all unique&quot;</i>: len(set(ids)) == <i class="n">12</i>,</code><span>Check all IDs are unique</span></div><div class="ln"><code>      <i class="s">&quot;time never goes backwards&quot;</i>: [i &gt;&gt; <i class="n">22</i> <b>for</b> i <b>in</b> ids] == sorted(i &gt;&gt; <i class="n">22</i> <b>for</b> i <b>in</b> ids)}, <i class="s">&quot;Obvious vs clever&quot;</i>)</code><span>Check time never goes backwards</span></div></div>
+        <ul class="pg-notes"><li><b>sequence trick</b> <small>lines 10–13</small><span>Same millisecond means the sequence counts up. A new millisecond resets it, so one worker can't repeat itself.</span></li><li><b>packing bits</b> <small>line 14</small><span>Shifting left slides each piece into its own slot of the 64-bit number. The OR glues the pieces together.</span></li><li><b>unpacking</b> <small>line 17</small><span>Shift right to drop the low bits. Mask with &amp; to keep only a slot's bits.</span></li><li><b>the bottleneck</b> <small>lines 19–26</small><span>Every ID costs a trip to one place. If that place is slow or down, everyone waits.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/twitter-archive/snowflake">github.com: Snowflake IDs</a></li>
+          <li><a href="https://github.com/twitter-archive/snowflake/blob/HEAD/src/main/scala/com/twitter/service/snowflake/IdWorker.scala">The real code: twitter-archive/snowflake</a></li>
+          <li class="ask">Ask Bento: What if the clock jumps backwards?</li>
+          <li class="ask">Ask Bento: How do UUIDs avoid collisions?</li>
+          <li class="ask">Ask Bento: How does sharding use these IDs?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=snowflake&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on huge scale</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/mapreduce/"><b>MapReduce</b><span>MapReduce: how Google counted the whole web</span></a><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a><a class="pg-card" href="/algorithms/fan-out-on-write/"><b>Fan-out on write</b><span>How Twitter builds your timeline before you open the app</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

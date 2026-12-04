@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TrueTime and clock uncertainty, explained with code you can run · Bento</title>
+    <meta name="description" content="How Google keeps time honest across the planet. No clock is exact. Google’s trick: know how wrong it might be, and wait that long. Google’s 2012 OSDI…" />
+    <meta property="og:title" content="TrueTime and clock uncertainty, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Google keeps time honest across the planet. No clock is exact. Google’s trick: know how wrong it might be, and wait that long. Google’s 2012 OSDI…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/truetime/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/truetime/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "TrueTime and clock uncertainty: How Google keeps time honest across the planet",
+      "description": "No clock is exact. Google’s trick: know how wrong it might be, and wait that long. Google’s 2012 OSDI paper \"Spanner: Google’s Globally-Distributed Database\" introduces the TrueTime API, backed by GPS receivers and atomic clocks in datacenters. TT.now() returns an interval [earliest, latest] that…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "clocks",
+        "ordering",
+        "uncertainty"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/truetime/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "TrueTime and clock uncertainty",
+            "item": "https://takeitapart.app/algorithms/truetime/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>TrueTime and clock uncertainty</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Huge scale</p>
+        <h1 class="pg-h1">TrueTime and clock uncertainty</h1>
+        <p class="sub"><b>How Google keeps time honest across the planet.</b> No clock is exact. Google’s trick: know how wrong it might be, and wait that long.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g><circle cx="50" cy="44" r="20" fill="var(--panel)" stroke="var(--line-2)" stroke-width="2"></circle><path d="M50 44 L59.196455541696324 34.81168103135275" stroke="#5aa9ff" stroke-width="2.5" stroke-linecap="round"></path><circle cx="50" cy="44" r="2.5" fill="var(--ink-2)"></circle></g><g><circle cx="100" cy="44" r="20" fill="var(--panel)" stroke="var(--line-2)" stroke-width="2"></circle><path d="M100 44 L112.13860619934609 39.34658839804636" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"></path><circle cx="100" cy="44" r="2.5" fill="var(--ink-2)"></circle></g><g><circle cx="150" cy="44" r="20" fill="var(--panel)" stroke="var(--line-2)" stroke-width="2"></circle><path d="M150 44 L160.9058498559097 36.924518467245214" stroke="#4cc9a0" stroke-width="2.5" stroke-linecap="round"></path><circle cx="150" cy="44" r="2.5" fill="var(--ink-2)"></circle></g><rect x="40" y="80" width="120" height="10" rx="5" fill="var(--bg-3)"></rect><rect x="84" y="80" width="34" height="10" rx="5" fill="#ff8a5b" opacity=".75"></rect><text x="100" y="104" font-size="8.5" text-anchor="middle" fill="var(--ink-3)">wait out the uncertainty</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Google's Spanner is a database spread across datacenters around the world. You buy something in one city, and a moment later someone else reads your balance from a server on another continent. The database must show them your purchase, because it <b>really happened first</b>.</p>
+        <p>To order transactions you stamp each with a time. But every server has its own clock, and no two clocks agree exactly. If server A's clock runs a little fast and B's a little slow, a later transaction can get an <i>earlier</i> stamp, and history gets scrambled.</p>
+        <h2>The obvious way</h2>
+        <p>Just read the local clock and use it as the timestamp. It's simple and fast. It breaks because clocks <b>drift</b>: if T1 finishes on a fast server and T2 starts a few milliseconds later on a slow one, T2's stamp can come out smaller than T1's. The database now believes T2 happened first.</p>
+        <aside class="pg-term"><b>clock drift</b><span>Two clocks slowly disagree because each one runs at a slightly different speed or was set slightly differently.</span><i>Like: Two wristwatches that never quite show the same minute.</i></aside>
+        <h2>The clever idea</h2>
+        <p>Spanner stops pretending a clock knows the exact time. Its <b>TrueTime</b> API, built on GPS receivers and atomic clocks in datacenters, answers <code>TT.now()</code> with an <i>interval</i> <code>[earliest, latest]</code> that is guaranteed to contain the real time. The width of that interval is the uncertainty, called <b>epsilon</b>, typically a few milliseconds.</p>
+        <aside class="pg-term"><b>TrueTime</b><span>Google's clock API that returns a time range guaranteed to contain the real time, not a single guess.</span><i>Like: Saying 'it's between 3:04 and 3:06', and being right.</i></aside>
+        <aside class="pg-term"><b>epsilon</b><span>The uncertainty in a clock reading: how far off the real time could possibly be.</span><i>Like: The plus-or-minus on a bathroom scale.</i></aside>
+        <p>Then comes <b>commit wait</b>. Picture a race judge who won't announce a winner until the stopwatch error can't change the result. After choosing a commit timestamp, Spanner waits until <code>TT.after(timestamp)</code> is true, meaning that time has surely passed everywhere, and only then makes the commit visible. Any later transaction gets a bigger stamp.</p>
+        <aside class="pg-term"><b>commit wait</b><span>A deliberate pause after picking a timestamp, until that time has surely passed, before the commit becomes visible.</span><i>Like: A judge waiting out the timing error before announcing the winner.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Each server gets a hidden error in its offset, and local_clock returns the real time plus that error. The obvious way, these four lines, stamps both transactions with those skewed readings and counts every time T2's stamp comes out smaller. With errors up to ±7 ms and gaps of only 1–10 ms, that happens a lot.</p>
+        <p>The TrueTime way, this block, stamps T1 with <code>latest</code> (clock + epsilon), then commit_wait ticks forward until <code>earliest</code> (clock − epsilon) passes the stamp. T2 starts after that, so its own <code>latest</code> can't be lower. The first bar is the local-clock mistakes and the second is TrueTime's, which stays at zero. In this toy the wait comes out at about twice epsilon, around 14 ms.</p>
+        <h2>Trade-offs</h2>
+        <p>Correctness isn't free: every commit <b>waits</b>, and the wait grows with epsilon, so tighter clocks (GPS, atomic) directly mean faster writes. It also needs special hardware in datacenters. If you run a single server, or can live with slightly stale or loosely ordered data, plain local timestamps are far cheaper and perfectly fine.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Any system that must order events across machines faces this: logs, distributed databases and message queues. Many avoid physical clocks entirely and use logical counters instead. Spanner's twist is to admit the uncertainty, measure it, and wait it out.</p>
+        <div class="pg-q">
+          <p><b>In the code, you change EPS from 7 to 14. What happens to the average commit wait and the wrong orders with TrueTime?</b></p>
+          <ul><li>Wait stays the same, wrong orders rise</li><li>Wait roughly doubles, wrong orders stay 0</li><li>Wait drops to zero, wrong orders stay 0</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Wait roughly doubles, wrong orders stay 0.</b> The wait is about twice epsilon, so it roughly doubles. Waiting out the full uncertainty is exactly what keeps the order correct.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change EPS to 2 and rerun</li><li>Shrink the wait step 0.1 to 0.01</li><li>Change range(3) to range(10) servers</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with trusting each server’s own clock.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Bring in the random number tools</span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the seed so results repeat</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>EPS = <i class="n">7</i>  <i class="c"># clock uncertainty, in ms</i></code><span>Clocks may be off by up to 7 ms</span></div><div class="ln"><code>offsets = [random.uniform(-EPS, EPS) <b>for</b> _ <b>in</b> range(<i class="n">3</i>)]</code><span>Give each of 3 servers a random clock error</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> local_clock(server, real):</code><span>A server reads real time plus its error</span></div><div class="ln"><code>    <b>return</b> real + offsets[server]</code><span>Return that skewed reading</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> commit_wait(server, ts, real):</code><span>Define waiting out the uncertainty</span></div><div class="ln"><code>    <b>while</b> local_clock(server, real) - EPS &lt;= ts:</code><span>Loop until earliest possible time passes the stamp</span></div><div class="ln"><code>        real += <i class="n">0.1</i></code><span>Let a tenth of a millisecond tick by</span></div><div class="ln"><code>    <b>return</b> real</code><span>Report when the wait ended</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>naive_wrong, tt_wrong, waits = <i class="n">0</i>, <i class="n">0</i>, []</code><span>Start counters for mistakes and waits</span></div><div class="ln"><code><b>for</b> _ <b>in</b> range(<i class="n">200</i>):</code><span>Repeat for 200 pairs of transactions</span></div><div class="ln"><code>    a, b = random.sample(range(<i class="n">3</i>), <i class="n">2</i>)</code><span>Pick two different servers</span></div><div class="ln"><code>    start = random.uniform(<i class="n">0</i>, <i class="n">1000</i>)</code><span>Pick a random moment for the first commit</span></div><div class="ln"><code>    gap = random.uniform(<i class="n">1</i>, <i class="n">10</i>)</code><span>Pick a 1–10 ms gap before the second</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>    t1 = local_clock(a, start)</code><span>Server A stamps T1 with its own clock</span></div><div class="ln"><code>    t2 = local_clock(b, start + gap)</code><span>Server B stamps T2 with its own clock</span></div><div class="ln"><code>    <b>if</b> t2 &lt; t1:</code><span>If T2 got an earlier stamp</span></div><div class="ln"><code>        naive_wrong += <i class="n">1</i></code><span>Count it as a wrong order</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>    ts1 = local_clock(a, start) + EPS</code><span>Stamp T1 with the latest possible time</span></div><div class="ln"><code>    done = commit_wait(a, ts1, start)</code><span>Wait until that stamp is surely past</span></div><div class="ln"><code>    ts2 = local_clock(b, done + gap) + EPS</code><span>Stamp T2 the same way, after the gap</span></div><div class="ln"><code>    waits.append(done - start)</code><span>Record how long T1 waited</span></div><div class="ln"><code>    <b>if</b> ts2 &lt;= ts1:</code><span>If T2's stamp isn't later than T1's</span></div><div class="ln"><code>        tt_wrong += <i class="n">1</i></code><span>Count it as a wrong order</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show([naive_wrong, tt_wrong], <i class="s">&quot;wrong orders of 200: local clocks vs TrueTime&quot;</i>)</code><span>Draw both mistake counts as bars</span></div><div class="ln"><code>print(<i class="s">&quot;average commit wait:&quot;</i>, round(sum(waits) / len(waits), <i class="n">1</i>), <i class="s">&quot;ms&quot;</i>)</code><span>Print the average wait in milliseconds</span></div></div>
+        <ul class="pg-notes"><li><b>drift</b> <small>line 5</small><span>Each server's clock is wrong by its own fixed amount, never more than 7 ms either way. That's our stand-in for drift.</span></li><li><b>TT.after</b> <small>lines 11–12</small><span>Earliest possible real time is clock minus epsilon. Once that exceeds the stamp, the stamp is surely in the past.</span></li><li><b>the trap</b> <small>lines 21–24</small><span>T2 truly happens after T1, yet a slow clock on B can still stamp it earlier.</span></li><li><b>commit wait</b> <small>lines 26–27</small><span>Stamp with the latest possible time, then wait it out. Only afterwards can T1 be seen by anyone.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://research.google/pubs/spanner-googles-globally-distributed-database-2/">research.google: TrueTime and clock uncertainty</a></li>
+          
+          <li class="ask">Ask Bento: What is a logical clock?</li>
+          <li class="ask">Ask Bento: How does Spanner use GPS clocks?</li>
+          <li class="ask">Ask Bento: Why not just sync clocks perfectly?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=truetime&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on huge scale</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/snowflake-ids/"><b>Snowflake IDs</b><span>Snowflake: Twitter’s IDs that tell time</span></a><a class="pg-card" href="/algorithms/mapreduce/"><b>MapReduce</b><span>MapReduce: how Google counted the whole web</span></a><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

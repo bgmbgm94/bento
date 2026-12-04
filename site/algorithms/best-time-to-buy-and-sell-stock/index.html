@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Best Time to Buy and Sell Stock, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Buy one day, sell a later day: the most profit. You get the price of a stock for each day. Buy on one day and sell on a later day. Return the most profit…" />
+    <meta property="og:title" content="Best Time to Buy and Sell Stock, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Buy one day, sell a later day: the most profit. You get the price of a stock for each day. Buy on one day and sell on a later day. Return the most profit…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/best-time-to-buy-and-sell-stock/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/best-time-to-buy-and-sell-stock/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Best Time to Buy and Sell Stock",
+      "description": "Buy one day, sell a later day: the most profit. You get the price of a stock for each day. Buy on one day and sell on a later day. Return the most profit you could make, or 0 if no trade makes money.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Sliding window",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/best-time-to-buy-and-sell-stock/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Best Time to Buy and Sell Stock",
+            "item": "https://takeitapart.app/algorithms/best-time-to-buy-and-sell-stock/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Best Time to Buy and Sell Stock</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Sliding window</p>
+        <h1 class="pg-h1">Best Time to Buy and Sell Stock</h1>
+        <p class="sub">Buy one day, sell a later day: the most profit.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>You get the price of a stock for each day. Buy on one day and sell on a <b>later</b> day. Return the most profit you could make, or <code>0</code> if no trade makes money.</p>
+            <div class="pg-eg"><code>max_profit([7, 1, 5, 3, 6, 4])</code><i aria-hidden="true">→</i><code>5</code></div>
+            <div class="pg-eg"><code>max_profit([7, 6, 4, 3, 1])</code><i aria-hidden="true">→</i><code>0</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Sliding window: Update, don’t recount">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="6" y="42" width="9" height="14" rx="2" fill="var(--ink-4)"></rect><rect x="18" y="34" width="9" height="22" rx="2" fill="var(--ink-4)"></rect><rect x="30" y="26" width="9" height="30" rx="2" fill="var(--ink-4)"></rect><rect x="42" y="38" width="9" height="18" rx="2" fill="var(--ink-4)"></rect><rect x="54" y="30" width="9" height="26" rx="2" fill="var(--ink-4)"></rect><rect x="66" y="44" width="9" height="12" rx="2" fill="var(--ink-4)"></rect><rect x="78" y="22" width="9" height="34" rx="2" fill="var(--ink-4)"></rect><rect x="90" y="36" width="9" height="20" rx="2" fill="var(--ink-4)"></rect><rect x="102" y="40" width="9" height="16" rx="2" fill="var(--ink-4)"></rect><rect y="12" width="34" height="46" rx="5" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="2"><animate attributeName="x" values="4;76;4" dur="4s" repeatCount="indefinite"></animate></rect></svg>
+            <figcaption><b>Sliding window.</b> Update, don’t recount. A train window: one tree leaves on the left as another arrives on the right.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> max_profit(prices):</code><span>take the price for each day</span></div><div class="ln"><code>    best = <i class="n">0</i></code><span>no profit yet</span></div><div class="ln"><code>    <b>for</b> buy <b>in</b> range(len(prices)):</code><span>pick a day to buy</span></div><div class="ln"><code>        <b>for</b> sell <b>in</b> range(buy + <i class="n">1</i>, len(prices)):</code><span>and a later day to sell</span></div><div class="ln"><code>            best = max(best, prices[sell] - prices[buy])</code><span>keep the best profit</span></div><div class="ln"><code>    <b>return</b> best</code><span>the most you could make</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Trading systems watch millions of prices a second. They can’t look back over all of history on every tick, so they keep running numbers (like “cheapest so far”) and update them as each price arrives.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>You sell today. Which day should you have bought?</b></p>
+          <ul><li>Yesterday</li><li>The cheapest day before today</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>The cheapest day before today.</b> Today’s best profit only depends on the lowest price so far. So you don’t need every pair of days.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>What do you carry along as you read the prices?</b></p>
+          <ul><li>Every price so far</li><li>The cheapest so far and the best profit so far</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>The cheapest so far and the best profit so far.</b> Two numbers, one pass. The champion-so-far idea from <i>Find the biggest</i>, used twice.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>If you sell today, which day should you have bought on?</li><li>The cheapest day <i>before</i> today. So keep track of the cheapest price you’ve seen so far.</li><li>One loop: <code>cheapest = min(cheapest, p)</code>, then <code>best = max(best, p - cheapest)</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> max_profit(prices):</code><span>take the price for each day</span></div><div class="ln"><code>    cheapest = float(<i class="s">&quot;inf&quot;</i>)</code><span>the cheapest price so far (none yet)</span></div><div class="ln"><code>    best = <i class="n">0</i></code><span>no profit yet</span></div><div class="ln"><code>    <b>for</b> p <b>in</b> prices:</code><span>walk through the days once</span></div><div class="ln"><code>        cheapest = min(cheapest, p)</code><span>was today the cheapest day so far?</span></div><div class="ln"><code>        best = max(best, p - cheapest)</code><span>selling today: is that a record profit?</span></div><div class="ln"><code>    <b>return</b> best</code><span>the most you could make</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=stock&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with sliding window</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/sliding-window/"><b>The sliding window</b><span>Find the biggest total of k numbers in a row.</span></a><a class="pg-card" href="/algorithms/longest-substring-without-repeating-characters/"><b>Longest Substring Without Repeating Characters</b><span>The longest piece of text with no letter repeated.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>First Bad Version, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="A bug crept in at some version. Find the first broken one. Your app has versions 0, 1, 2…. At some point a bug crept in, and every version after it is…" />
+    <meta property="og:title" content="First Bad Version, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="A bug crept in at some version. Find the first broken one. Your app has versions 0, 1, 2…. At some point a bug crept in, and every version after it is…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/first-bad-version/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/first-bad-version/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "First Bad Version",
+      "description": "A bug crept in at some version. Find the first broken one. Your app has versions 0, 1, 2…. At some point a bug crept in, and every version after it is broken too. versions[i] is True if version i is broken. Return the first broken version. (LeetCode gives you a function to call instead of a list.)",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Binary search",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/first-bad-version/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "First Bad Version",
+            "item": "https://takeitapart.app/algorithms/first-bad-version/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>First Bad Version</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Binary search</p>
+        <h1 class="pg-h1">First Bad Version</h1>
+        <p class="sub">A bug crept in at some version. Find the first broken one.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Your app has versions <code>0, 1, 2…</code>. At some point a bug crept in, and every version after it is broken too. <code>versions[i]</code> is <code>True</code> if version <code>i</code> is broken. Return the first broken version. (LeetCode gives you a function to call instead of a list.)</p>
+            <div class="pg-eg"><code>first_bad([False, False, True, True])</code><i aria-hidden="true">→</i><code>2</code></div>
+            <div class="pg-eg"><code>first_bad([True])</code><i aria-hidden="true">→</i><code>0</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Binary search: Throw away half">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="8" y="50" width="8" height="6" rx="2" fill="var(--ink-4)"></rect><rect x="19" y="46" width="8" height="10" rx="2" fill="var(--ink-4)"></rect><rect x="30" y="42" width="8" height="14" rx="2" fill="var(--ink-4)"></rect><rect x="41" y="38" width="8" height="18" rx="2" fill="var(--ink-4)"></rect><rect x="52" y="34" width="8" height="22" rx="2" fill="var(--ink-4)"></rect><rect x="63" y="30" width="8" height="26" rx="2" fill="var(--ink-4)"></rect><rect x="74" y="26" width="8" height="30" rx="2" fill="var(--ink-4)"></rect><rect x="85" y="22" width="8" height="34" rx="2" fill="var(--ink-4)"></rect><rect x="96" y="18" width="8" height="38" rx="2" fill="var(--ink-4)"></rect><rect x="107" y="14" width="8" height="42" rx="2" fill="var(--ink-4)"></rect><rect y="8" height="50" rx="4" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="1.6"><animate attributeName="x" values="6;61;61;83;6" keyTimes="0;.25;.5;.75;1" dur="4s" repeatCount="indefinite"></animate><animate attributeName="width" values="110;55;55;22;110" keyTimes="0;.25;.5;.75;1" dur="4s" repeatCount="indefinite"></animate></rect></svg>
+            <figcaption><b>Binary search.</b> Throw away half. Guess my number from 1 to 100. “Higher!” “Lower!” Seven guesses are always enough.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> first_bad(versions):</code><span>take broken (True) / fine (False) for each version</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(len(versions)):</code><span>check each version, oldest first</span></div><div class="ln"><code>        <b>if</b> versions[i]:</code><span>broken?</span></div><div class="ln"><code>            <b>return</b> i</code><span>the first broken one</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">This is exactly <code>git bisect</code>: among 10,000 commits it finds the one that broke your app in about 14 tests. Linux kernel developers use it to hunt bugs across years of history.</p>
+        <p class="pg-chips"><span>Aim for <b>O(log n)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>Version 50 is broken. Where is the first bad one?</b></p>
+          <ul><li>After 50</li><li>At 50 or before it</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>At 50 or before it.</b> Once broken, always broken after. So a broken middle means the first bad one is there or earlier. A working middle means later.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>Each check takes ten minutes (build and test). Why does that make halving matter so much?</b></p>
+          <ul><li>It doesn’t</li><li>It turns hundreds of checks into about ten</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>It turns hundreds of checks into about ten.</b> When a check is expensive, the number of checks is everything. This is exactly <code>git bisect</code>: find the commit that broke things in a handful of builds.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Checking a version can be slow in real life (you have to build and test it). How few checks can you get away with?</li><li>Test the middle version. If it’s broken, the first bad one is there or earlier. If it’s fine, it’s later.</li><li>Keep <code>lo, hi</code>. While <code>lo &lt; hi</code>: if <code>versions[mid]</code> is broken, <code>hi = mid</code>, else <code>lo = mid + 1</code>. Return <code>lo</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> first_bad(versions):</code><span>take broken (True) / fine (False) for each version</span></div><div class="ln"><code>    lo, hi = <i class="n">0</i>, len(versions) - <i class="n">1</i></code><span>the first bad one is somewhere in here</span></div><div class="ln"><code>    <b>while</b> lo &lt; hi:</code><span>until only one version is left</span></div><div class="ln"><code>        mid = (lo + hi) // <i class="n">2</i></code><span>test the middle version</span></div><div class="ln"><code>        <b>if</b> versions[mid]:</code><span>broken?</span></div><div class="ln"><code>            hi = mid</code><span>the first bad one is here or earlier</span></div><div class="ln"><code>        <b>else</b>:</code><span>fine</span></div><div class="ln"><code>            lo = mid + <i class="n">1</i></code><span>the first bad one is later</span></div><div class="ln"><code>    <b>return</b> lo</code><span>the only version left</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          <li><a href="https://github.com/git/git/blob/HEAD/bisect.c">Git’s bisect</a></li>
+          
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=firstbad&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with binary search</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/binary-search/"><b>Binary search</b><span>Find a number in a sorted list by halving.</span></a><a class="pg-card" href="/algorithms/find-minimum-in-rotated-sorted-array/"><b>Find Minimum in Rotated Sorted Array</b><span>A sorted list was rotated. Find the smallest, fast.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

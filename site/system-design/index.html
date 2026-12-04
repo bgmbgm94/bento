@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>System design interview questions, broken and fixed step by step · Bento</title>
+    <meta name="description" content="Learn system design by breaking designs on purpose: payments, power grid control, chatgpt. Each starts simple and is fixed one failure at a time." />
+    <meta property="og:title" content="System design interview questions, broken and fixed step by step · Bento" />
+    <meta property="og:description" content="Learn system design by breaking designs on purpose: payments, power grid control, chatgpt. Each starts simple and is fixed one failure at a time." />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/system-design/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/system-design/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "name": "System design, by breaking things",
+      "description": "Learn system design by breaking designs on purpose: payments, power grid control, chatgpt. Each starts simple and is fixed one failure at a time.",
+      "inLanguage": "en",
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/system-design/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "System design",
+            "item": "https://takeitapart.app/system-design/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><span>System design</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">System design</p>
+        <h1 class="pg-h1">System design, by breaking things</h1>
+        <p class="sub">Start with the simplest version that works. Then something breaks, and you fix it. That is the whole interview.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Designs you break on purpose</h2>
+        
+        <div class="pg-cards"><a class="pg-card" href="/system-design/payments/"><b>Design: Payments</b><span>Take people’s money. Exactly once, even when everything goes wrong.</span></a><a class="pg-card" href="/system-design/powergrid/"><b>Design: Power grid control</b><span>Watch a million sensors and keep the lights on, even when the control room can’t see.</span></a><a class="pg-card" href="/system-design/chatgpt/"><b>Design: ChatGPT</b><span>Answer millions of people at once, on very expensive computers.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The moves, each with code you can run</h2>
+        <p>Every fix in a design is one of a small set of ideas.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/token-bucket/"><b>Token bucket rate limiting</b><span>Stripe’s token bucket: saying “slow down” politely</span></a><a class="pg-card" href="/algorithms/append-only-log/"><b>The append-only log</b><span>LinkedIn’s big idea: the humble log</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/raft-consensus/"><b>Raft leader election</b><span>How Kubernetes’ database picks a leader</span></a><a class="pg-card" href="/algorithms/exponential-backoff-jitter/"><b>Exponential backoff with jitter</b><span>Why AWS adds randomness to “try again”</span></a><a class="pg-card" href="/algorithms/chaos-engineering/"><b>Chaos engineering</b><span>Why Netflix breaks its own servers on purpose</span></a><a class="pg-card" href="/algorithms/idempotency-keys/"><b>Idempotency keys</b><span>Idempotency keys: how Stripe avoids charging you twice</span></a><a class="pg-card" href="/algorithms/truetime/"><b>TrueTime and clock uncertainty</b><span>How Google keeps time honest across the planet</span></a><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a><a class="pg-card" href="/algorithms/hyperloglog/"><b>HyperLogLog</b><span>How Reddit counts views without remembering every viewer</span></a></div>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Or bring your own.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?from=page">Open Bento in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Paste any public GitHub link and see how it’s built. Free, nothing to install.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

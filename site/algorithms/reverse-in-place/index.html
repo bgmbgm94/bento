@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Reverse a list in place, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Reverse a list of letters without making a second list. Reverse the list chars in place: change the list you were given rather than building a new one,…" />
+    <meta property="og:title" content="Reverse a list in place, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Reverse a list of letters without making a second list. Reverse the list chars in place: change the list you were given rather than building a new one,…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/reverse-in-place/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/reverse-in-place/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Reverse a list in place",
+      "description": "Reverse a list of letters without making a second list. Reverse the list chars in place: change the list you were given rather than building a new one, then return it.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Two pointers",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/reverse-in-place/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Reverse a list in place",
+            "item": "https://takeitapart.app/algorithms/reverse-in-place/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Reverse a list in place</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Two pointers</p>
+        <h1 class="pg-h1">Reverse a list in place</h1>
+        <p class="sub">Reverse a list of letters without making a second list.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Reverse the list <code>chars</code> <b>in place</b>: change the list you were given rather than building a new one, then return it.</p>
+            <div class="pg-eg"><code>reverse([&quot;h&quot;, &quot;e&quot;, &quot;l&quot;, &quot;l&quot;, &quot;o&quot;])</code><i aria-hidden="true">→</i><code>[&quot;o&quot;, &quot;l&quot;, &quot;l&quot;, &quot;e&quot;, &quot;h&quot;]</code></div>
+            <div class="pg-eg"><code>reverse([&quot;H&quot;, &quot;a&quot;, &quot;n&quot;, &quot;n&quot;, &quot;a&quot;, &quot;h&quot;])</code><i aria-hidden="true">→</i><code>[&quot;h&quot;, &quot;a&quot;, &quot;n&quot;, &quot;n&quot;, &quot;a&quot;, &quot;H&quot;]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Two pointers: Two fingers walking">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="10" y="42" width="9" height="14" rx="2" fill="var(--ink-4)"></rect><rect x="22" y="34" width="9" height="22" rx="2" fill="var(--ink-4)"></rect><rect x="34" y="26" width="9" height="30" rx="2" fill="var(--ink-4)"></rect><rect x="46" y="38" width="9" height="18" rx="2" fill="var(--ink-4)"></rect><rect x="58" y="30" width="9" height="26" rx="2" fill="var(--ink-4)"></rect><rect x="70" y="44" width="9" height="12" rx="2" fill="var(--ink-4)"></rect><rect x="82" y="22" width="9" height="34" rx="2" fill="var(--ink-4)"></rect><rect x="94" y="36" width="9" height="20" rx="2" fill="var(--ink-4)"></rect><path d="M0 0 L5 8 L-5 8 Z" fill="var(--accent)"><animateTransform attributeName="transform" type="translate" values="14 58;50 58;14 58" dur="3s" repeatCount="indefinite"></animateTransform></path><path d="M0 0 L5 8 L-5 8 Z" fill="var(--violet)"><animateTransform attributeName="transform" type="translate" values="98 58;62 58;98 58" dur="3s" repeatCount="indefinite"></animateTransform></path></svg>
+            <figcaption><b>Two pointers.</b> Two fingers walking. Two friends reading a word from opposite ends, meeting in the middle.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> reverse(chars):</code><span>take a list of letters</span></div><div class="ln"><code>    out = []</code><span>start a new, empty list</span></div><div class="ln"><code>    <b>for</b> c <b>in</b> chars:</code><span>for each letter, left to right</span></div><div class="ln"><code>        out.insert(<i class="n">0</i>, c)</code><span>squeeze it in at the very front (everything shuffles along!)</span></div><div class="ln"><code>    chars[:] = out</code><span>copy the result back into the original list</span></div><div class="ln"><code>    <b>return</b> chars</code><span>hand it back</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">In place also means no second copy. When a file is 10 GB, you often can’t afford another 10 GB, so databases and video editors rearrange data where it already sits.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b><code>new.insert(0, c)</code> looks like one step. Is it?</b></p>
+          <ul><li>Yes</li><li>No: every letter already there shuffles along to make room</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>No: every letter already there shuffles along to make room.</b> Inserting at the front of a list is a hidden loop. Do it n times and it’s n × n. Knowing which list operations are secretly slow is half of Big-O in Python.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>Without a second list, which two letters should swap first?</b></p>
+          <ul><li>The first and the last</li><li>The first and the second</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>The first and the last.</b> Swap the ends, then move both fingers inwards and repeat until they meet: n/2 swaps, no extra space. That’s <i>two pointers</i>.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li><code>insert(0, c)</code> looks like one step, but Python has to shuffle every letter along to make room. That’s a hidden loop.</li><li>Put one finger on the first letter and one on the last. Swap them, then move both fingers inwards.</li><li><code>i, j = 0, len(chars) - 1</code>. While <code>i &lt; j</code>: swap <code>chars[i]</code> and <code>chars[j]</code>, then <code>i += 1</code> and <code>j -= 1</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> reverse(chars):</code><span>take a list of letters</span></div><div class="ln"><code>    i, j = <i class="n">0</i>, len(chars) - <i class="n">1</i></code><span>one finger at each end</span></div><div class="ln"><code>    <b>while</b> i &lt; j:</code><span>until the fingers meet</span></div><div class="ln"><code>        chars[i], chars[j] = chars[j], chars[i]</code><span>swap the two letters</span></div><div class="ln"><code>        i += <i class="n">1</i></code><span>left finger steps right</span></div><div class="ln"><code>        j -= <i class="n">1</i></code><span>right finger steps left</span></div><div class="ln"><code>    <b>return</b> chars</code><span>the same list, reversed</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=reverse&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with two pointers</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/two-sum-sorted/"><b>Two Sum II: the input is sorted</b><span>The list is sorted: find the pair that adds up to the target.</span></a><a class="pg-card" href="/algorithms/container-with-most-water/"><b>Container With Most Water</b><span>Pick two walls that hold the most water between them.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

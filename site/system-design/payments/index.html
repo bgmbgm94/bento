@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>System design: Payments, broken 4 ways and fixed · Bento</title>
+    <meta name="description" content="Design a payment system: a shop charges a card, the bank approves it, the money moves. Start with the simplest version, then fix it as it breaks: the…" />
+    <meta property="og:title" content="System design: Payments, broken 4 ways and fixed · Bento" />
+    <meta property="og:description" content="Design a payment system: a shop charges a card, the bank approves it, the money moves. Start with the simplest version, then fix it as it breaks: the…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/system-design/payments/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/system-design/payments/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "System design: Payments",
+      "description": "Design a payment system: a shop charges a card, the bank approves it, the money moves. Take people’s money. Exactly once, even when everything goes wrong.",
+      "learningResourceType": "Tutorial",
+      "teaches": "System design",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/system-design/payments/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "System design",
+            "item": "https://takeitapart.app/system-design/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Payments",
+            "item": "https://takeitapart.app/system-design/payments/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/system-design/">System design</a><i aria-hidden="true">/</i><span>Payments</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">System design · like Stripe</p>
+        <h1 class="pg-h1">Design a payments system</h1>
+        <p class="sub">Take people’s money. Exactly once, even when everything goes wrong.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The interview question</h2>
+        <p class="pg-big">Design a payment system: a shop charges a card, the bank approves it, the money moves.</p>
+        <p>Here is the simplest version that works. An interviewer doesn’t want the finished drawing. They want to watch you keep it standing while it breaks, one problem at a time.</p>
+        <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Payments, the simplest version: Shop app, Payments, Balances, Card network"><line x1="8" y1="28" x2="41" y2="28"/><line x1="41" y1="28" x2="88" y2="28"/><line x1="41" y1="28" x2="64" y2="46"/><g transform="translate(8 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📱</text><text y="4.1" text-anchor="middle" class="lab">Shop app</text></g><g transform="translate(41 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Payments</text></g><g transform="translate(64 46)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📒</text><text y="4.1" text-anchor="middle" class="lab">Balances</text></g><g transform="translate(88 28)"><rect x="-9.5" y="-6" width="19" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🏦</text><text y="4.1" text-anchor="middle" class="lab">Card network</text></g></svg>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 1 of 4 · 🔁 Messages repeat</p>
+        <h2>The reply gets lost</h2>
+        <p>The bank charged the card, but the reply never reached the shop. The shop tries again.</p>
+        <p class="pg-bad">Payments charged exactly once: <b>2 charges for 1 coffee</b></p>
+        <p class="pg-ask"><b>How do you make trying again safe?</b></p>
+        <ul class="pg-opts"><li>Each payment carries a key; a repeat key returns the first result</li><li>Never try again</li><li>A faster server</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Each payment carries a key; a repeat key returns the first result.</b> The second try finds the key it has already seen and answers with the first result. Nobody pays twice.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Payments after fix 1: Shop app, Payments, Balances, Card network, Seen keys"><line x1="8" y1="28" x2="41" y2="28"/><line x1="41" y1="28" x2="88" y2="28"/><line x1="41" y1="28" x2="64" y2="46"/><line x1="41" y1="28" x2="41" y2="8"/><g transform="translate(8 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📱</text><text y="4.1" text-anchor="middle" class="lab">Shop app</text></g><g transform="translate(41 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Payments</text></g><g transform="translate(64 46)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📒</text><text y="4.1" text-anchor="middle" class="lab">Balances</text></g><g transform="translate(88 28)"><rect x="-9.5" y="-6" width="19" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🏦</text><text y="4.1" text-anchor="middle" class="lab">Card network</text></g><g transform="translate(41 8)" class="new"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🔑</text><text y="4.1" text-anchor="middle" class="lab">Seen keys</text></g></svg>
+          <p class="pg-good">Payments charged exactly once: <b>1 charge, however many tries</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>Never try again.</b> Then a lost reply is a lost sale, and the customer doesn’t know if they paid.</li><li><b>A faster server.</b> Speed doesn’t stop a reply getting lost on the way.</li></ul>
+          <p>The idea behind it: <a href="/algorithms/idempotency-keys/">Idempotency keys</a>.</p></details>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 2 of 4 · 💥 Things break</p>
+        <h2>The bank is down for a minute</h2>
+        <p>The card network stops answering. Every payment in that minute fails.</p>
+        <p class="pg-bad">Payments charged exactly once: <b>1,200 payments failed</b></p>
+        <p class="pg-ask"><b>What should happen to payments while the bank is down?</b></p>
+        <ul class="pg-opts"><li>Keep them in a queue, and retry after a short, random wait</li><li>Retry instantly, in a loop</li><li>Tell the customer it failed</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Keep them in a queue, and retry after a short, random wait.</b> Payments wait safely, and the random wait stops everyone retrying at the same instant and knocking the bank over again.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Payments after fix 2: Shop app, Payments, Balances, Card network, Seen keys, Retry queue"><line x1="8" y1="28" x2="41" y2="28"/><line x1="41" y1="28" x2="88" y2="28"/><line x1="41" y1="28" x2="64" y2="46"/><line x1="41" y1="28" x2="41" y2="8"/><line x1="41" y1="28" x2="64" y2="10"/><line x1="64" y1="10" x2="88" y2="28"/><g transform="translate(8 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📱</text><text y="4.1" text-anchor="middle" class="lab">Shop app</text></g><g transform="translate(41 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Payments</text></g><g transform="translate(64 46)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📒</text><text y="4.1" text-anchor="middle" class="lab">Balances</text></g><g transform="translate(88 28)"><rect x="-9.5" y="-6" width="19" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🏦</text><text y="4.1" text-anchor="middle" class="lab">Card network</text></g><g transform="translate(41 8)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🔑</text><text y="4.1" text-anchor="middle" class="lab">Seen keys</text></g><g transform="translate(64 10)" class="new"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📬</text><text y="4.1" text-anchor="middle" class="lab">Retry queue</text></g></svg>
+          <p class="pg-good">Payments charged exactly once: <b>All 1,200 went through a minute later</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>Retry instantly, in a loop.</b> Thousands of instant retries hit the bank together the moment it comes back, and knock it over again.</li><li><b>Tell the customer it failed.</b> Most would have worked a minute later. You’d lose the sale for nothing.</li></ul>
+          <p>The idea behind it: <a href="/algorithms/exponential-backoff-jitter/">Exponential backoff with jitter</a>.</p></details>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 3 of 4 · 🤝 Must agree</p>
+        <h2>Two servers change a balance at once</h2>
+        <p>Two payments for the same shop land at the same moment. Each reads the balance, adds its amount, and writes it back.</p>
+        <p class="pg-bad">Payments charged exactly once: <b>The shop is missing $40</b></p>
+        <p class="pg-ask"><b>How do you keep balances exactly right?</b></p>
+        <ul class="pg-opts"><li>Never edit a balance: add an entry for each payment, and add them up</li><li>Whoever writes last wins</li><li>Lock the whole database for each payment</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Never edit a balance: add an entry for each payment, and add them up.</b> Adding an entry can’t overwrite someone else’s. The balance is the sum of the entries, and every cent has a record. That’s a ledger.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Payments after fix 3: Shop app, Payments, Ledger, Card network, Seen keys, Retry queue"><line x1="8" y1="28" x2="41" y2="28"/><line x1="41" y1="28" x2="88" y2="28"/><line x1="41" y1="28" x2="64" y2="46"/><line x1="41" y1="28" x2="41" y2="8"/><line x1="41" y1="28" x2="64" y2="10"/><line x1="64" y1="10" x2="88" y2="28"/><g transform="translate(8 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📱</text><text y="4.1" text-anchor="middle" class="lab">Shop app</text></g><g transform="translate(41 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Payments</text></g><g transform="translate(64 46)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📒</text><text y="4.1" text-anchor="middle" class="lab">Ledger</text></g><g transform="translate(88 28)"><rect x="-9.5" y="-6" width="19" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🏦</text><text y="4.1" text-anchor="middle" class="lab">Card network</text></g><g transform="translate(41 8)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🔑</text><text y="4.1" text-anchor="middle" class="lab">Seen keys</text></g><g transform="translate(64 10)"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📬</text><text y="4.1" text-anchor="middle" class="lab">Retry queue</text></g></svg>
+          <p class="pg-good">Payments charged exactly once: <b>Every cent accounted for</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>Whoever writes last wins.</b> That’s exactly the bug: the second write silently erases the first payment.</li><li><b>Lock the whole database for each payment.</b> It’s correct, but one payment at a time won’t survive a busy day.</li></ul>
+          <p>The idea behind it: <a href="/algorithms/append-only-log/">The append-only log</a>.</p></details>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 4 of 4 · 👥 More people</p>
+        <h2>Black Friday: 100× the payments</h2>
+        <p>Shops everywhere have a sale. One Payments server can’t keep up and requests start timing out.</p>
+        <p class="pg-bad">Payments charged exactly once: <b>38% of payments time out</b></p>
+        <p class="pg-ask"><b>How does Payments handle 100× the traffic?</b></p>
+        <ul class="pg-opts"><li>Many identical copies, behind a load balancer that shares the work</li><li>One much bigger server</li><li>Cache the payments</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Many identical copies, behind a load balancer that shares the work.</b> Payments keeps nothing in its own memory (keys and the ledger live elsewhere), so any copy can take any payment. Add copies as traffic grows.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Payments after fix 4: Shop app, Payments, Ledger, Card network, Seen keys, Retry queue, Balancer, Payments"><line x1="41" y1="28" x2="88" y2="28"/><line x1="41" y1="28" x2="64" y2="46"/><line x1="41" y1="28" x2="41" y2="8"/><line x1="41" y1="28" x2="64" y2="10"/><line x1="64" y1="10" x2="88" y2="28"/><line x1="8" y1="28" x2="25" y2="28"/><line x1="25" y1="28" x2="41" y2="28"/><line x1="25" y1="28" x2="41" y2="46"/><line x1="41" y1="46" x2="64" y2="46"/><g transform="translate(8 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📱</text><text y="4.1" text-anchor="middle" class="lab">Shop app</text></g><g transform="translate(41 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Payments</text></g><g transform="translate(64 46)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📒</text><text y="4.1" text-anchor="middle" class="lab">Ledger</text></g><g transform="translate(88 28)"><rect x="-9.5" y="-6" width="19" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🏦</text><text y="4.1" text-anchor="middle" class="lab">Card network</text></g><g transform="translate(41 8)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🔑</text><text y="4.1" text-anchor="middle" class="lab">Seen keys</text></g><g transform="translate(64 10)"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📬</text><text y="4.1" text-anchor="middle" class="lab">Retry queue</text></g><g transform="translate(25 28)" class="new"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚖️</text><text y="4.1" text-anchor="middle" class="lab">Balancer</text></g><g transform="translate(41 46)" class="new"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Payments</text></g></svg>
+          <p class="pg-good">Payments charged exactly once: <b>Every payment through in under a second</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>One much bigger server.</b> There’s always a biggest server, and when it dies, everything stops.</li><li><b>Cache the payments.</b> Every payment is new. There’s nothing to reuse, and money can’t be a stale copy.</li></ul>
+          </details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Say it in the interview</h2>
+        <ol class="pg-say"><li>Start simple: app → Payments → bank, with balances in a database.</li><li>Retries are safe because every payment has an idempotency key.</li><li>If the bank is down, payments wait in a queue and retry with jitter.</li><li>Balances are a ledger: entries are added, never edited.</li><li>Payments keeps no state, so it scales by adding copies.</li></ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The six forces behind every design</h2>
+        <p>Every break above is one of these. Learn the forces and the moves that answer them, and a design you have never seen stops being new.</p>
+        <div class="pg-forces"><div><b>👥 More people</b><span>One computer can only do so much.</span><ul><li>Many copies behind a load balancer</li><li><a href="/algorithms/lru-eviction/">A cache for what’s asked again and again</a></li><li><a href="/algorithms/token-bucket/">A waiting line, and a fair limit each</a></li></ul></div><div><b>🐢 Slow parts</b><span>Don’t make people wait on the slowest thing.</span><ul><li><a href="/algorithms/append-only-log/">Do it later, from a queue</a></li><li>Send results as they’re made</li><li><a href="/algorithms/hedged-requests/">Ask twice, take the faster</a></li></ul></div><div><b>💥 Things break</b><span>Servers die and networks drop. Plan for it.</span><ul><li><a href="/algorithms/raft-consensus/">Copies that take over</a></li><li><a href="/algorithms/exponential-backoff-jitter/">Try again, a little later each time</a></li><li><a href="/algorithms/chaos-engineering/">Break things on purpose to practise</a></li></ul></div><div><b>🔁 Messages repeat</b><span>A message can arrive twice, late, or never.</span><ul><li><a href="/algorithms/idempotency-keys/">A key that makes repeats harmless</a></li><li><a href="/algorithms/append-only-log/">Write events down, never change them</a></li><li><a href="/algorithms/truetime/">Order by when it happened, not when it arrived</a></li></ul></div><div><b>🗄️ Too much data</b><span>More than one machine can hold.</span><ul><li><a href="/algorithms/consistent-hashing/">Split it across machines by key</a></li><li><a href="/algorithms/lsm-tree/">Tidy later, write fast now</a></li><li><a href="/algorithms/hyperloglog/">Count roughly when exact is too big</a></li></ul></div><div><b>🤝 Must agree</b><span>Money and safety can’t be “probably right”.</span><ul><li><a href="/algorithms/raft-consensus/">One leader, elected by the others</a></li><li><a href="/algorithms/append-only-log/">A ledger: add entries, never edit</a></li><li><a href="/algorithms/truetime/">Know how wrong your clock might be</a></li></ul></div></div>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Break it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?design=payments&from=page">Open this design in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The diagram is live: press Break it, watch what goes wrong, and pick the fix. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More designs</h2>
+        <div class="pg-cards"><a class="pg-card" href="/system-design/powergrid/"><b>Power grid control</b><span>Watch a million sensors and keep the lights on, even when the control room can’t see.</span></a><a class="pg-card" href="/system-design/chatgpt/"><b>ChatGPT</b><span>Answer millions of people at once, on very expensive computers.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

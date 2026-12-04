@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bloom filter, explained with code you can run · Bento</title>
+    <meta name="description" content="How Chrome checked millions of bad links without downloading them. A list that can say “definitely not” instantly, and only sometimes says “maybe”. A…" />
+    <meta property="og:title" content="Bloom filter, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Chrome checked millions of bad links without downloading them. A list that can say “definitely not” instantly, and only sometimes says “maybe”. A…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/bloom-filter/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/bloom-filter/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Bloom filter: How Chrome checked millions of bad links without downloading them",
+      "description": "A list that can say “definitely not” instantly, and only sometimes says “maybe”. A Bloom filter (Burton Bloom, 1970) stores set membership in a small bit array using several hash functions. It can answer \"definitely not in the set\" or \"probably in the set\"; false positives are possible, false…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "hashing",
+        "bit array",
+        "false positives"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/bloom-filter/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Bloom filter",
+            "item": "https://takeitapart.app/algorithms/bloom-filter/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Bloom filter</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Counting &amp; data</p>
+        <h1 class="pg-h1">Bloom filter</h1>
+        <p class="sub"><b>How Chrome checked millions of bad links without downloading them.</b> A list that can say “definitely not” instantly, and only sometimes says “maybe”.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="12" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="23.2" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="34.4" y="38" width="9" height="11" rx="2" fill="#a78bfa"></rect><rect x="45.599999999999994" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="56.8" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="68" y="38" width="9" height="11" rx="2" fill="#a78bfa"></rect><rect x="79.19999999999999" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="90.39999999999999" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="101.6" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="112.8" y="38" width="9" height="11" rx="2" fill="#a78bfa"></rect><rect x="124" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="135.2" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="146.39999999999998" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="157.6" y="38" width="9" height="11" rx="2" fill="#a78bfa"></rect><rect x="168.79999999999998" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="180" y="38" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="12" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="23.2" y="52" width="9" height="11" rx="2" fill="#a78bfa"></rect><rect x="34.4" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="45.599999999999994" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="56.8" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="68" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="79.19999999999999" y="52" width="9" height="11" rx="2" fill="#a78bfa"></rect><rect x="90.39999999999999" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="101.6" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="112.8" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="124" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="135.2" y="52" width="9" height="11" rx="2" fill="#a78bfa"></rect><rect x="146.39999999999998" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="157.6" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><rect x="168.79999999999998" y="52" width="9" height="11" rx="2" fill="#a78bfa"></rect><rect x="180" y="52" width="9" height="11" rx="2" fill="var(--bg-3)"></rect><path d="M40 12 Q 40 26 38.9 38" stroke="#ff8a5b" fill="none" stroke-width="1.2"></path><path d="M70 12 Q 70 26 117.3 38" stroke="#ff8a5b" fill="none" stroke-width="1.2"></path><path d="M110 12 Q 110 26 83.69999999999999 52" stroke="#ff8a5b" fill="none" stroke-width="1.2"></path><text x="100" y="88" text-anchor="middle" font-size="10" fill="var(--ink-3)" font-family="ui-rounded">“definitely not” · “maybe”</text></svg></figure>
+        <h2>The problem</h2>
+        <p>You click a link. Before the page loads, your browser should know whether it's a known phishing or malware site. The list of known-bad URLs is huge and keeps changing.</p>
+        <p>Asking Google's servers about <b>every</b> link would be slow, and it would mean telling a server every page you visit. Chrome's Safe Browsing wanted to answer most checks locally, on your own machine.</p>
+        <h2>The obvious way</h2>
+        <p>Ship the browser a plain list of every bad URL and look each link up. It works, but every URL is a long string, so the list grows with the number of bad sites. Millions of strings means a big download, big memory use, and constant updates, all on your laptop or phone.</p>
+        <h2>The clever idea</h2>
+        <p>Picture a wall of light switches, all off. To remember a bad URL, you don't write it down. You run it through three scrambling machines, and each one tells you a switch to flip on. To check a new URL, run the same three machines: if <b>all three</b> switches are on, it's <i>maybe</i> bad. If even one is off, it's definitely not on the list.</p>
+        <aside class="pg-term"><b>Bloom filter</b><span>A small array of bits that remembers a set, answering 'definitely not in it' or 'probably in it'.</span><i>Like: A wall of switches that remembers fingerprints, not the names.</i></aside>
+        <aside class="pg-term"><b>hash function</b><span>A recipe that turns any text into a number, always the same number for the same text.</span><i>Like: A blender that always makes the same smoothie from the same fruit.</i></aside>
+        <aside class="pg-term"><b>false positive</b><span>When the filter says 'probably bad' about something that was never added.</span><i>Like: A smoke alarm going off over burnt toast.</i></aside>
+        <p>Different URLs can accidentally flip overlapping switches, which is where false positives come from. But a bad URL always flips its own three, so the filter never misses one (no <b>false negatives</b>). On a &quot;maybe&quot;, Chrome asks Google's servers to be sure. Burton Bloom invented this in 1970.</p>
+        <h2>How the code does it</h2>
+        <p>The hash step turns a URL into three positions between 0 and 511. Adding a URL just switches those three bits on, and checking asks whether all three are on. Nothing about the URL itself is stored.</p>
+        <p>Run it and look at the grid: the lit cells are the filter's whole memory. Then compare the exact list, which finds no false alarms, with the filter, which may flag a few good URLs. The last bar chart shows what that buys: 512 bits against thousands for the raw strings.</p>
+        <h2>Trade-offs</h2>
+        <p>You pay with certainty: false positives happen, and the more items you add to a fixed array, the more bits are on and the more often they happen. You can't list what's inside, and you can't easily remove an item, since its bits may be shared. Don't use one when a wrong 'yes' is costly and there's no cheap way to double-check.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Databases like Apache Cassandra and Google Bigtable use Bloom filters to skip disk reads for keys that aren't there. A quick 'definitely not' saves a slow trip to disk, the same way it saved Chrome a trip to the server.</p>
+        <div class="pg-q">
+          <p><b>maybe_bad(url) returns False. What do you know for sure?</b></p>
+          <ul><li>The URL was definitely never added</li><li>The URL is probably safe, but unsure</li><li>The URL was added, but hashed badly</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>The URL was definitely never added.</b> At least one of its three bits is off. Adding the URL would have switched all three on, so it can't have been added.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change M from 512 to 128</li><li>Change K from 3 to 1</li><li>Raise range(50) to range(150)</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with a plain list of every URL.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> hashlib</code><span>Borrow tools for hashing</span></div><div class="ln"><code><b>import</b> random</code><span>Borrow tools for randomness</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>M, K = <i class="n">512</i>, <i class="n">3</i>  <i class="c"># bits in the filter, number of hash functions</i></code><span>Pick 512 bits and 3 hash functions</span></div><div class="ln"><code>bits = [<i class="n">0</i>] * M</code><span>Start with every bit switched off</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> spots(url):</code><span>Define: where does a URL point?</span></div><div class="ln"><code>    <i class="c"># K positions in the bit array for this URL</i></code><span>Three positions come from three hashes</span></div><div class="ln"><code>    <b>return</b> [int(hashlib.sha256(f<i class="s">&quot;{i}:{url}&quot;</i>.encode()).hexdigest(), <i class="n">16</i>) % M</code><span>Hash the URL with a number prefix</span></div><div class="ln"><code>            <b>for</b> i <b>in</b> range(K)]</code><span>Do that once per hash function</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> add(url):</code><span>Define: remember a bad URL</span></div><div class="ln"><code>    <b>for</b> s <b>in</b> spots(url):</code><span>Visit each of its three spots</span></div><div class="ln"><code>        bits[s] = <i class="n">1</i></code><span>Switch that bit on</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> maybe_bad(url):</code><span>Define: is this URL maybe bad?</span></div><div class="ln"><code>    <b>return</b> all(bits[s] <b>for</b> s <b>in</b> spots(url))</code><span>Yes only if all three bits are on</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the randomness so results repeat</span></div><div class="ln"><code>bad = [f<i class="s">&quot;evil{n}.example/login&quot;</i> <b>for</b> n <b>in</b> range(<i class="n">50</i>)]</code><span>Make 50 fake bad URLs</span></div><div class="ln"><code>good = [f<i class="s">&quot;site{random.randint(0, 10**6)}.example/home&quot;</i> <b>for</b> _ <b>in</b> range(<i class="n">200</i>)]</code><span>Make 200 random good URLs</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>for</b> url <b>in</b> bad:</code><span>Go through each bad URL</span></div><div class="ln"><code>    add(url)</code><span>Add it to the filter</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># obvious way: scan the full list of strings</i></code><span>Obvious way: scan the full list</span></div><div class="ln"><code>exact = sum(u <b>in</b> bad <b>for</b> u <b>in</b> good)</code><span>Count good URLs wrongly found in list</span></div><div class="ln"><code>fooled = sum(maybe_bad(u) <b>for</b> u <b>in</b> good)</code><span>Count good URLs the filter flags</span></div><div class="ln"><code>missed = sum(<b>not</b> maybe_bad(u) <b>for</b> u <b>in</b> bad)</code><span>Count bad URLs the filter misses</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>print(<i class="s">&quot;Obvious list false alarms:&quot;</i>, exact)</code><span>Report the list's false alarms</span></div><div class="ln"><code>print(<i class="s">&quot;Bloom false positives:&quot;</i>, fooled, <i class="s">&quot;of 200&quot;</i>)</code><span>Report the filter's false positives</span></div><div class="ln"><code>print(<i class="s">&quot;Bloom misses of real bad URLs:&quot;</i>, missed)</code><span>Report misses, which should be zero</span></div><div class="ln"><code>show([bits[r*<i class="n">32</i>:(r+<i class="n">1</i>)*<i class="n">32</i>] <b>for</b> r <b>in</b> range(M // <i class="n">32</i>)], <i class="s">&quot;Bloom bit array&quot;</i>)</code><span>Draw the bit array as a grid</span></div><div class="ln"><code>list_bits = sum(len(u) <b>for</b> u <b>in</b> bad) * <i class="n">8</i></code><span>Count bits needed to store raw strings</span></div><div class="ln"><code>show([list_bits, M], <i class="s">&quot;bits used: full list vs Bloom filter&quot;</i>)</code><span>Compare memory in a bar chart</span></div></div>
+        <ul class="pg-notes"><li><b>three hashes from one</b> <small>lines 9–10</small><span>Prefixing the URL with 0, 1, 2 makes SHA-256 act like three different hash functions. The modulo squeezes each into 0–511.</span></li><li><b>all, not any</b> <small>line 17</small><span>One off bit proves the URL was never added. Only all three on means 'maybe', so a wrong yes is possible, a wrong no never.</span></li><li><b>the exact way</b> <small>line 27</small><span>Scanning the real strings is never wrong, which is why it's the baseline. The cost shows up in the memory chart.</span></li><li><b>no false negatives</b> <small>line 29</small><span>Every bad URL set its own bits, so this count is always 0.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://en.wikipedia.org/wiki/Bloom_filter">en.wikipedia.org: Bloom filter</a></li>
+          
+          <li class="ask">Ask Bento: How do I pick M and K?</li>
+          <li class="ask">Ask Bento: Can a Bloom filter delete items?</li>
+          <li class="ask">Ask Bento: What is a hash collision?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=bloom&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on counting &amp; data</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/pagerank/"><b>PageRank</b><span>PageRank: how Google decided which page matters</span></a><a class="pg-card" href="/algorithms/hyperloglog/"><b>HyperLogLog</b><span>How Reddit counts views without remembering every viewer</span></a><a class="pg-card" href="/algorithms/collaborative-filtering/"><b>Collaborative filtering</b><span>People like you also liked: the idea behind Netflix-style picks</span></a><a class="pg-card" href="/algorithms/audio-fingerprinting/"><b>Audio fingerprinting</b><span>How Shazam names a song from ten noisy seconds</span></a><a class="pg-card" href="/algorithms/shuffle-algorithm/"><b>Shuffle algorithms</b><span>Why Spotify made shuffle less random</span></a><a class="pg-card" href="/algorithms/file-deduplication/"><b>Chunking and deduplication</b><span>How Dropbox uploads a 1 GB file in a second</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

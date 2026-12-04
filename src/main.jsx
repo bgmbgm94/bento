@@ -29,8 +29,10 @@ if (WEB) {
   if (day) count('day', day);
   // came from an "Explore in Bento" badge in someone's README (only this fixed word is counted, never the link's repo)
   try {
-    if (new URLSearchParams(location.search).get('from') === 'badge')
-      count('click', 'try:from-badge');
+    const from = new URLSearchParams(location.search).get('from');
+    if (from === 'badge') count('click', 'try:from-badge');
+    // or from one of the site's own pages (how a repo works, an algorithm, a system design)
+    if (from === 'page') count('click', 'try:from-page');
   } catch {}
   keepFresh();
 }

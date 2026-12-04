@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Consistent hashing, explained with code you can run · Bento</title>
+    <meta name="description" content="The ring that lets Discord add servers without chaos. Add one computer and almost nothing moves. That’s consistent hashing. Consistent hashing places…" />
+    <meta property="og:title" content="Consistent hashing, explained with code you can run · Bento" />
+    <meta property="og:description" content="The ring that lets Discord add servers without chaos. Add one computer and almost nothing moves. That’s consistent hashing. Consistent hashing places…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/consistent-hashing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/consistent-hashing/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Consistent hashing: The ring that lets Discord add servers without chaos",
+      "description": "Add one computer and almost nothing moves. That’s consistent hashing. Consistent hashing places both servers and keys on a circle (hash ring); each key belongs to the next server clockwise. When a server is added or removed, only the keys next to it move, instead of almost all keys moving as with…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "hashing",
+        "load balancing",
+        "distributed systems"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/consistent-hashing/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Consistent hashing",
+            "item": "https://takeitapart.app/algorithms/consistent-hashing/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Consistent hashing</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Huge scale</p>
+        <h1 class="pg-h1">Consistent hashing</h1>
+        <p class="sub"><b>The ring that lets Discord add servers without chaos.</b> Add one computer and almost nothing moves. That’s consistent hashing.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle cx="100" cy="55" r="38" fill="none" stroke="var(--line-2)" stroke-width="5"></circle><circle cx="136.30278658677304" cy="66.22976785313091" r="7" fill="#ff8a5b"></circle><circle cx="98.89041815255102" cy="92.98379691557719" r="7" fill="#a78bfa"></circle><circle cx="63.10358972431556" cy="64.09147451013133" r="7" fill="#4cc9a0"></circle><circle cx="81.37008878905343" cy="21.88012064828365" r="7" fill="#5aa9ff"></circle><circle cx="126.92945142306789" cy="28.189467628325108" r="7" fill="#f5b82e"></circle><circle cx="138" cy="55" r="1.8" fill="var(--ink-3)"></circle><circle cx="134.21698988940173" cy="71.52869029622676" r="1.8" fill="var(--ink-3)"></circle><circle cx="123.62117879428524" cy="84.76642256584437" r="1.8" fill="var(--ink-3)"></circle><circle cx="108.32225410953558" cy="92.07748759741304" r="1.8" fill="var(--ink-3)"></circle><circle cx="91.36632040166269" cy="92.00620997337141" r="1.8" fill="var(--ink-3)"></circle><circle cx="76.12940233653592" cy="84.566781481741" r="1.8" fill="var(--ink-3)"></circle><circle cx="65.64525860335166" cy="71.24043544888553" r="1.8" fill="var(--ink-3)"></circle><circle cx="62.001342978089006" cy="54.68052460004835" r="1.8" fill="var(--ink-3)"></circle><circle cx="65.92318017930242" cy="38.1842231547956" r="1.8" fill="var(--ink-3)"></circle><circle cx="76.62990969202818" cy="25.03604033180459" r="1.8" fill="var(--ink-3)"></circle><circle cx="91.98975962163037" cy="17.853855528726314" r="1.8" fill="var(--ink-3)"></circle><circle cx="108.94449483226914" cy="18.06768336273081" r="1.8" fill="var(--ink-3)"></circle><circle cx="124.11832928582012" cy="25.63494947287249" r="1.8" fill="var(--ink-3)"></circle><circle cx="134.49006460573972" cy="39.04896732208536" r="1.8" fill="var(--ink-3)"></circle></svg></figure>
+        <h2>The problem</h2>
+        <p>Discord has a huge number of guilds (what you call servers), and each guild's live state has to be handled by exactly one process at a time. Every message, join and presence update for that guild must be routed to its one owner.</p>
+        <p>Then the fleet changes: you add a machine for growth, or one dies. If every guild suddenly needs a new owner, that's a stampede of handoffs. Discord has written about routing guilds to processes with a <b>hash ring</b> to avoid exactly that.</p>
+        <h2>The obvious way</h2>
+        <p>The first idea is <code>hash(key) % number_of_servers</code>. It's simple and spreads keys evenly. But the answer depends on the server count, so going from 4 to 5 servers changes the divisor for <b>every</b> key. Most keys land on a different server, and each one has to move.</p>
+        <aside class="pg-term"><b>hash function</b><span>A function that turns any text into a number, always the same number for the same text.</span><i>Like: A fingerprint for a name.</i></aside>
+        <h2>The clever idea</h2>
+        <p>Picture a clock face. Hash each server to a spot on the clock. Hash each key to a spot too. A key belongs to the first server you meet walking <b>clockwise</b> from it, like a bus stop served by the next bus that arrives.</p>
+        <p>Add a new bus and it takes over only the stops just before it. Everyone else keeps their bus. This is <b>consistent hashing</b>, popularised by the 1997 Karger et al. paper and used in Amazon's Dynamo paper (2007). Dynamo also uses <b>virtual nodes</b>: each server gets many spots on the ring so the load evens out.</p>
+        <aside class="pg-term"><b>consistent hashing</b><span>A way to assign keys to servers so adding or removing a server moves only a few keys.</span><i>Like: Bus stops that only change buses near a new route.</i></aside>
+        <aside class="pg-term"><b>hash ring</b><span>The circle of hash values where both servers and keys sit; a key belongs to the next server clockwise.</span><i>Like: A clock face with servers marking hours.</i></aside>
+        <aside class="pg-term"><b>virtual node</b><span>One of many ring spots that a single server owns, used to spread load more evenly.</span><i>Like: One shop with many branches around town.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Both approaches share the fingerprint function on line 4. The obvious way is one line: modulo_owner. The ring is a <b>sorted list</b> of (position, server) points built by build_ring. To find an owner, ring_owner binary-searches that list for the first point at or after the key.</p>
+        <p>The payoff is these two counts. With 4 servers becoming 5, expect modulo to move most keys, while the ring should move only roughly the share the new server takes over, around one fifth. The last bars show that with 50 virtual nodes each, the five servers end up with similar loads.</p>
+        <h2>Trade-offs</h2>
+        <p>The ring costs memory (a list of points, many per server) and a little lookup work instead of one <code>%</code>. Balance depends on how many virtual nodes you use: try 1 and watch the bars get lopsided. And moved keys still need real handoff work. The ring just keeps that small. If your server count never changes, plain modulo is simpler and fine.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Distributed caches, databases and load balancers use the same trick; Dynamo is the famous example. To read a production-grade version, Discord open-sourced an Elixir hash ring library: <b>github.com/discord/ex_hash_ring</b>.</p>
+        <div class="pg-q">
+          <p><b>What does <code>% len(ring)</code> on line 15 do?</b></p>
+          <ul><li>Wraps keys past the last point back to the first</li><li>Removes duplicate servers from the ring</li><li>Picks a random server for the key</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Wraps keys past the last point back to the first.</b> bisect returns len(ring) when the key is past the last point. The modulo turns that into index 0, closing the circle.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change vnodes=50 to 1</li><li>Add &quot;F&quot; to new</li><li>Change range(1000) to range(5000)</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with hash(key) % number_of_servers.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> hashlib</code><span>Load the tool that makes fingerprints.</span></div><div class="ln"><code><b>from</b> bisect <b>import</b> bisect</code><span>Load fast sorted-list lookup.</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> h(text):</code><span>Define a function turning text into a number.</span></div><div class="ln"><code>    <b>return</b> int(hashlib.md5(text.encode()).hexdigest()[:<i class="n">8</i>], <i class="n">16</i>)</code><span>Fingerprint the text; keep a big number.</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> modulo_owner(key, servers):</code><span>Define the obvious way to pick a server.</span></div><div class="ln"><code>    <b>return</b> servers[h(key) % len(servers)]</code><span>Number divided by server count; remainder picks.</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> build_ring(servers, vnodes=<i class="n">50</i>):</code><span>Define building the ring, with 50 spots each.</span></div><div class="ln"><code>    points = [(h(f<i class="s">&quot;{s}#{v}&quot;</i>), s) <b>for</b> s <b>in</b> servers <b>for</b> v <b>in</b> range(vnodes)]</code><span>Hash every server-spot onto the circle.</span></div><div class="ln"><code>    <b>return</b> sorted(points)</code><span>Sort spots around the circle.</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> ring_owner(key, ring):</code><span>Define how the ring picks a server.</span></div><div class="ln"><code>    i = bisect(ring, (h(key), <i class="s">&quot;&quot;</i>)) % len(ring)</code><span>Find the next spot clockwise, wrapping around.</span></div><div class="ln"><code>    <b>return</b> ring[i][<i class="n">1</i>]</code><span>Return the server at that spot.</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>keys = [f<i class="s">&quot;guild{i}&quot;</i> <b>for</b> i <b>in</b> range(<i class="n">1000</i>)]</code><span>Make 1000 fake guild names.</span></div><div class="ln"><code>old = [<i class="s">&quot;A&quot;</i>, <i class="s">&quot;B&quot;</i>, <i class="s">&quot;C&quot;</i>, <i class="s">&quot;D&quot;</i>]</code><span>Start with four servers.</span></div><div class="ln"><code>new = old + [<i class="s">&quot;E&quot;</i>]</code><span>Add a fifth server.</span></div><div class="ln"><code>ring_old, ring_new = build_ring(old), build_ring(new)</code><span>Build a ring for each lineup.</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>mod_moved = sum(modulo_owner(k, old) != modulo_owner(k, new) <b>for</b> k <b>in</b> keys)</code><span>Count keys whose modulo owner changed.</span></div><div class="ln"><code>ring_moved = sum(ring_owner(k, ring_old) != ring_owner(k, ring_new) <b>for</b> k <b>in</b> keys)</code><span>Count keys whose ring owner changed.</span></div><div class="ln"><code>print(<i class="s">&quot;modulo moved:&quot;</i>, mod_moved, <i class="s">&quot;| ring moved:&quot;</i>, ring_moved)</code><span>Print both counts.</span></div><div class="ln"><code>show([mod_moved, ring_moved], <i class="s">&quot;keys moved: modulo vs ring&quot;</i>)</code><span>Draw both counts as bars.</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>load = {s: <i class="n">0</i> <b>for</b> s <b>in</b> new}</code><span>Start each server's key count at zero.</span></div><div class="ln"><code><b>for</b> k <b>in</b> keys:</code><span>Go through every key.</span></div><div class="ln"><code>    load[ring_owner(k, ring_new)] += <i class="n">1</i></code><span>Add one to its owner's count.</span></div><div class="ln"><code>show(list(load.values()), <i class="s">&quot;keys per server (A to E)&quot;</i>)</code><span>Draw keys per server as bars.</span></div></div>
+        <ul class="pg-notes"><li><b>the fragile part</b> <small>line 8</small><span>len(servers) is in the formula, so changing the server count reshuffles almost every key.</span></li><li><b>virtual nodes</b> <small>line 11</small><span>Each server is hashed 50 times with a different suffix, giving it 50 scattered spots on the ring.</span></li><li><b>clockwise + wrap</b> <small>line 15</small><span>bisect finds the next point after the key. The modulo wraps past the last point back to the first.</span></li><li><b>the experiment</b> <small>lines 23–24</small><span>Same keys, same before-and-after servers. Only the placement rule differs, so the counts are a fair comparison.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/discord/ex_hash_ring">github.com: Consistent hashing</a></li>
+          <li><a href="https://github.com/discord/ex_hash_ring/blob/HEAD/lib/ex_hash_ring.ex">The real code: discord/ex_hash_ring</a></li>
+          <li class="ask">Ask Bento: What happens when a server is removed?</li>
+          <li class="ask">Ask Bento: How many virtual nodes are enough?</li>
+          <li class="ask">Ask Bento: How does binary search work?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=ring&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on huge scale</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/snowflake-ids/"><b>Snowflake IDs</b><span>Snowflake: Twitter’s IDs that tell time</span></a><a class="pg-card" href="/algorithms/mapreduce/"><b>MapReduce</b><span>MapReduce: how Google counted the whole web</span></a><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a><a class="pg-card" href="/algorithms/fan-out-on-write/"><b>Fan-out on write</b><span>How Twitter builds your timeline before you open the app</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

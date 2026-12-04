@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Find the maximum, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Find the biggest number in a list, without max(). Return the biggest number in nums (it has at least one number). The code in the editor already works.…" />
+    <meta property="og:title" content="Find the maximum, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Find the biggest number in a list, without max(). Return the biggest number in nums (it has at least one number). The code in the editor already works.…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/find-the-maximum/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/find-the-maximum/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Find the maximum",
+      "description": "Find the biggest number in a list, without max(). Return the biggest number in nums (it has at least one number). The code in the editor already works. It checks every number against every other number. Make it look at each number only once.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "The shape of every puzzle",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/find-the-maximum/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Find the maximum",
+            "item": "https://takeitapart.app/algorithms/find-the-maximum/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Find the maximum</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · The shape of every puzzle</p>
+        <h1 class="pg-h1">Find the maximum</h1>
+        <p class="sub">Find the biggest number in a list, without max().</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Return the biggest number in <code>nums</code> (it has at least one number). The code in the editor already works. It checks every number against every other number. Make it look at each number only <b>once</b>.</p>
+            <div class="pg-eg"><code>biggest([3, 41, 7, 19, 2])</code><i aria-hidden="true">→</i><code>41</code></div>
+            <div class="pg-eg"><code>biggest([5])</code><i aria-hidden="true">→</i><code>5</code></div>
+          </div>
+          <figure class="pg-art" aria-label="The shape of every puzzle: Something goes in, an answer comes out">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="6" y="46" width="5" height="10" rx="2" fill="var(--ink-4)"></rect><rect x="13" y="38" width="5" height="18" rx="2" fill="var(--ink-4)"></rect><rect x="20" y="48" width="5" height="8" rx="2" fill="var(--ink-4)"></rect><rect x="27" y="42" width="5" height="14" rx="2" fill="var(--ink-4)"></rect><rect x="44" y="16" width="32" height="32" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.4"></rect><text x="60" y="37" text-anchor="middle" font-family="var(--mono)" font-size="14" fill="var(--accent)">f</text><path d="M33 32 H42 M78 32 H88" stroke="var(--ink-4)" stroke-width="2"></path><circle cx="100" cy="32" r="7" fill="var(--mint)"></circle><circle r="3.2" fill="var(--violet)"><animateMotion dur="2.6s" repeatCount="indefinite" path="M18,32 L100,32"></animateMotion></circle></svg>
+            <figcaption><b>The shape of every puzzle.</b> Something goes in, an answer comes out. A vending machine: coin in, snack out. Your function is the machine.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> biggest(nums):</code><span>take a list of numbers</span></div><div class="ln"><code>    <b>for</b> a <b>in</b> nums:</code><span>try each number as the answer</span></div><div class="ln"><code>        beaten = <b>False</b></code><span>assume nobody beats it</span></div><div class="ln"><code>        <b>for</b> b <b>in</b> nums:</code><span>compare it with every number</span></div><div class="ln"><code>            <b>if</b> b &gt; a:</code><span>is someone bigger?</span></div><div class="ln"><code>                beaten = <b>True</b></code><span>then it isn't the biggest</span></div><div class="ln"><code>        <b>if</b> <b>not</b> beaten:</code><span>nobody was bigger</span></div><div class="ln"><code>            <b>return</b> a</code><span>so this is the biggest</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">With a billion numbers spread over 1,000 computers, each computer finds its own biggest, then you compare just the 1,000 winners. That split-then-combine trick is how Google’s MapReduce works.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>The obvious way compares every number with every other. For 1,000 numbers, about how many comparisons is that?</b></p>
+          <ul><li>About 1,000</li><li>About a million</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>About a million.</b> Every number against every number is n × n. At a million numbers that’s a trillion steps: hours. Spotting “every pair” is the first step to making code fast.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>Reading the list once, left to right, what do you need to remember?</b></p>
+          <ul><li>Every number so far</li><li>Just the biggest so far</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Just the biggest so far.</b> A “champion so far”: each new number only has to beat the champion. One pass, one variable. This <i>keep only what you need</i> move comes back in half the puzzles.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Imagine reading the list out loud. You only need to remember one number as you go.</li><li>Keep a “champion so far”. Start with the first number.</li><li><code>best = nums[0]</code>, then for each <code>x</code>, if <code>x &gt; best</code>, set <code>best = x</code>. Return <code>best</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> biggest(nums):</code><span>take a list of numbers</span></div><div class="ln"><code>    best = nums[<i class="n">0</i>]</code><span>the champion so far: the first number</span></div><div class="ln"><code>    <b>for</b> x <b>in</b> nums:</code><span>look at each number once</span></div><div class="ln"><code>        <b>if</b> x &gt; best:</code><span>does it beat the champion?</span></div><div class="ln"><code>            best = x</code><span>it's the new champion</span></div><div class="ln"><code>    <b>return</b> best</code><span>the last champion standing</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          
+          <li><a href="/algorithms/mapreduce/">MapReduce: MapReduce: how Google counted the whole web</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=biggest&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with the shape of every puzzle</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/fizzbuzz/"><b>FizzBuzz</b><span>Count to n, but say Fizz, Buzz or FizzBuzz on the right numbers.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

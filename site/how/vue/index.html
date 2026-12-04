@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How Vue works: its parts, in plain words · Bento</title>
+    <meta name="description" content="Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to redraw. The parts of Vue, one request followed…" />
+    <meta property="og:title" content="How Vue works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to redraw. The parts of Vue, one request followed…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/vue/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/vue/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How Vue works",
+      "description": "Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to redraw.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "Vue",
+        "codeRepository": "https://github.com/vuejs/core"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/vue/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Vue",
+            "item": "https://takeitapart.app/how/vue/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>Vue</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · JavaScript framework for building screens</p>
+        <h1 class="pg-h1">How Vue works</h1>
+        <p class="sub">Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to redraw.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> A spreadsheet: change one cell, and only the cells that use it recalculate.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of Vue, in the order things flow">
+          <li>
+            <i aria-hidden="true">📡</i>
+            <b>Reactivity</b>
+            <span>Wraps your data so that reading it and changing it can both be noticed.</span>
+            <a class="pg-file" href="https://github.com/vuejs/core/tree/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/reactivity">packages/reactivity</a>
+          </li>
+          <li>
+            <i aria-hidden="true">📝</i>
+            <b>The compiler</b>
+            <span>Turns a template into a JavaScript function that draws it.</span>
+            <a class="pg-file" href="https://github.com/vuejs/core/tree/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/compiler-core">packages/compiler-core</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🌳</i>
+            <b>The renderer</b>
+            <span>Runs those functions, compares the result with last time, and works out the changes.</span>
+            <a class="pg-file" href="https://github.com/vuejs/core/tree/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/runtime-core">packages/runtime-core</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🖥️</i>
+            <b>The DOM layer</b>
+            <span>Makes the real edits to the page: create an element, set a property.</span>
+            <a class="pg-file" href="https://github.com/vuejs/core/tree/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/runtime-dom">packages/runtime-dom</a>
+          </li>
+          <li>
+            <i aria-hidden="true">📦</i>
+            <b>Single-file components</b>
+            <span>Splits a .vue file into its template, script and styles.</span>
+            <a class="pg-file" href="https://github.com/vuejs/core/tree/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/compiler-sfc">packages/compiler-sfc</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: A button runs count.value++</h2>
+        <ol class="pg-steps">
+          <li><span>Setting the value is noticed, because count is a ref with a setter.</span><a class="pg-file" href="https://github.com/vuejs/core/blob/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/reactivity/src/ref.ts">packages/reactivity/src/ref.ts</a></li>
+          <li><span>Everything that read count while it was drawing gets told. Here, one component.</span><a class="pg-file" href="https://github.com/vuejs/core/blob/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/reactivity/src/dep.ts">packages/reactivity/src/dep.ts</a></li>
+          <li><span>The component’s update is put in a queue, once, however many times count changes.</span><a class="pg-file" href="https://github.com/vuejs/core/blob/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/runtime-core/src/scheduler.ts">packages/runtime-core/src/scheduler.ts</a></li>
+          <li><span>A moment later the queue is flushed and the component’s draw function runs again.</span><a class="pg-file" href="https://github.com/vuejs/core/blob/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/runtime-core/src/renderer.ts">packages/runtime-core/src/renderer.ts</a></li>
+          <li><span>The new result is compared with the old one.</span><a class="pg-file" href="https://github.com/vuejs/core/blob/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/runtime-core/src/renderer.ts">packages/runtime-core/src/renderer.ts</a></li>
+          <li><span>One piece of text is different, so one piece of text is changed on the page.</span><a class="pg-file" href="https://github.com/vuejs/core/blob/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/runtime-dom/src/nodeOps.ts">packages/runtime-dom/src/nodeOps.ts</a></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: It tracks what you read</h2>
+        <p class="pg-clever">You never tell Vue what a component depends on. While a component is drawing, every read of reactive data is recorded: <i>this component used that value</i>. Later, a write looks up who read it and reruns just those. The list is rebuilt on every draw, so it is never out of date.</p>
+        <p><a class="pg-file" href="https://github.com/vuejs/core/blob/ad81e5497830228a152df858a5b0516a2e7fc42b/packages/reactivity/src/dep.ts">packages/reactivity/src/dep.ts</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>ref</dt><dd>A box around one value. Reading and writing its .value is what Vue watches.</dd></div>
+          <div><dt>reactive</dt><dd>An object wrapped so that reads and writes to any property are noticed.</dd></div>
+          <div><dt>virtual DOM</dt><dd>A light description of what the screen should be, compared with the last one to find changes.</dd></div>
+          <div><dt>nextTick</dt><dd>Waiting until Vue has finished applying the queued updates.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>What is the difference between ref and reactive?</li><li>Why did my change not show until nextTick?</li><li>How does computed know when to rerun?</li></ul>
+        <p>Open Vue in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take Vue apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=vuejs/core&from=page">Open vuejs/core in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Nothing to install, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-12-04 (<a href="https://github.com/vuejs/core/tree/ad81e5497830228a152df858a5b0516a2e7fc42b">commit ad81e54</a>). Vue belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Proof of work, explained with code you can run · Bento</title>
+    <meta name="description" content="Bitcoin’s puzzle: making cheating too expensive. Anyone can add a page to the ledger, but only after solving a lottery that takes real work. The 2008…" />
+    <meta property="og:title" content="Proof of work, explained with code you can run · Bento" />
+    <meta property="og:description" content="Bitcoin’s puzzle: making cheating too expensive. Anyone can add a page to the ledger, but only after solving a lottery that takes real work. The 2008…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/proof-of-work/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/proof-of-work/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Proof of work: Bitcoin’s puzzle: making cheating too expensive",
+      "description": "Anyone can add a page to the ledger, but only after solving a lottery that takes real work. The 2008 Bitcoin whitepaper by Satoshi Nakamoto describes proof of work: blocks of transactions are chained by including the previous block’s SHA-256 hash; to add a block, miners must find a nonce that…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "hashing",
+        "proof of work",
+        "chains"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/proof-of-work/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Proof of work",
+            "item": "https://takeitapart.app/algorithms/proof-of-work/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Proof of work</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Safety nets</p>
+        <h1 class="pg-h1">Proof of work</h1>
+        <p class="sub"><b>Bitcoin’s puzzle: making cheating too expensive.</b> Anyone can add a page to the ledger, but only after solving a lottery that takes real work.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g><rect x="14" y="36" width="36" height="34" rx="6" fill="var(--panel)" stroke="var(--line-2)"></rect><text x="32" y="51" font-size="8" text-anchor="middle" fill="var(--ink-3)" font-family="ui-monospace">0000</text><text x="32" y="62" font-size="7" text-anchor="middle" fill="var(--ink-4)" font-family="ui-monospace">#0</text><path d="M50 53 h10" stroke="#f5b82e" stroke-width="2" stroke-dasharray=""></path></g><g><rect x="60" y="36" width="36" height="34" rx="6" fill="var(--panel)" stroke="var(--line-2)"></rect><text x="78" y="51" font-size="8" text-anchor="middle" fill="var(--ink-3)" font-family="ui-monospace">0007</text><text x="78" y="62" font-size="7" text-anchor="middle" fill="var(--ink-4)" font-family="ui-monospace">#1</text><path d="M96 53 h10" stroke="#e5484d" stroke-width="2" stroke-dasharray="3 2"></path></g><g><rect x="106" y="36" width="36" height="34" rx="6" fill="#fde0df" stroke="#e5484d"></rect><text x="124" y="51" font-size="8" text-anchor="middle" fill="var(--ink-3)" font-family="ui-monospace">0005</text><text x="124" y="62" font-size="7" text-anchor="middle" fill="var(--ink-4)" font-family="ui-monospace">#2</text><path d="M142 53 h10" stroke="#e5484d" stroke-width="2" stroke-dasharray="3 2"></path></g><g><rect x="152" y="36" width="36" height="34" rx="6" fill="var(--panel)" stroke="#e5484d"></rect><text x="170" y="51" font-size="8" text-anchor="middle" fill="var(--ink-3)" font-family="ui-monospace">0003</text><text x="170" y="62" font-size="7" text-anchor="middle" fill="var(--ink-4)" font-family="ui-monospace">#3</text></g><text x="100" y="92" font-size="9" text-anchor="middle" fill="var(--ink-3)" font-family="ui-rounded">change one block → every later link breaks</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Picture a shared ledger with no bank in charge: &quot;Alice pays Bob 5&quot;, &quot;Bob pays Cy 2&quot;. Thousands of strangers keep copies. Anyone can offer a new page of transactions, and some of them would love to quietly edit an old page.</p>
+        <p>The 2008 whitepaper by Satoshi Nakamoto asks: how can strangers agree on one history, when lying is easy and nobody can be trusted? The answer is to make <b>rewriting the past absurdly expensive</b>.</p>
+        <h2>The obvious way</h2>
+        <p>Just trust whoever writes the next page first, and link pages together so edits are noticeable. The flaw: if linking is free, a cheater edits page 1, recomputes the links for every later page in a blink, and hands you a perfectly consistent fake history. Nothing slowed them down.</p>
+        <h2>The clever idea</h2>
+        <p>Think of a lottery where buying tickets is the only way to win. To add a page, a miner must find a lucky number, called a <b>nonce</b>, that makes the page's fingerprint start with enough zeros. That is <b>proof of work</b>: finding the number takes many tries, but checking it takes one.</p>
+        <aside class="pg-term"><b>hash</b><span>A function that turns any data into a fixed-length scrambled fingerprint; change one character and the fingerprint changes completely.</span><i>Like: A blender: you can't un-blend a smoothie.</i></aside>
+        <aside class="pg-term"><b>nonce</b><span>A throwaway number miners keep changing until the block's hash meets the target.</span><i>Like: Rolling a die again and again until you get a six.</i></aside>
+        <aside class="pg-term"><b>proof of work</b><span>Evidence that someone spent real computing effort, which anyone else can verify almost instantly.</span><i>Like: A finished jigsaw: hard to build, instant to recognize.</i></aside>
+        <p>Each block also contains the previous block's SHA-256 hash, so blocks form a chain. Change an old block and its hash changes, which breaks every later link. Rewriting history means redoing all that work. The network even adjusts difficulty every 2016 blocks to aim for about ten minutes per block.</p>
+        <h2>How the code does it</h2>
+        <p>The mining loop is the whole trick: bump the nonce, hash again, stop when the hash starts with K zeros. The first chart shows each extra zero makes mining cost far more tries. Meanwhile this line chains each block to the one before it.</p>
+        <p>After we edit block 1, the check flags the damaged blocks, because the edited hash no longer matches or no longer has its zeros. To hide it, a cheater must redo blocks 1 to 3. The two rewrites show the gap: with K=0 it costs 3 tries, with real work it costs thousands.</p>
+        <h2>Trade-offs</h2>
+        <p>The price of security is wasted effort: honest miners also burn many tries for every block they add, and the difficulty must be retuned (every 2016 blocks in Bitcoin) to keep the pace steady. If everyone already trusts one organization, a plain database is simpler and far faster. Proof of work earns its cost only when strangers must agree without a referee.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Any system where a cheap check protects against an expensive forgery uses the same shape. The real thing lives in the open-source repository at github.com/bitcoin/bitcoin, where you can read how Bitcoin validates blocks.</p>
+        <div class="pg-q">
+          <p><b>Someone edits block 1 of a 4-block chain. What must they redo to make the chain valid again?</b></p>
+          <ul><li>Only block 1</li><li>Blocks 1, 2 and 3, mining each one</li><li>Nothing, hashes fix themselves</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Blocks 1, 2 and 3, mining each one.</b> Block 1's hash changes, so block 2's stored previous-hash is wrong; re-mining block 2 changes its hash, which breaks block 3, and so on.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change the 3 in build to 2</li><li>Tamper with block 2 instead</li><li>Add a fifth transaction to words</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with trusting whoever writes first.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> hashlib</code><span>Load the SHA-256 hashing tool</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> digest(b):</code><span>Define a block's fingerprint function</span></div><div class="ln"><code>    <b>return</b> hashlib.sha256(f<i class="s">&quot;{b['data']}|{b['prev']}|{b['nonce']}&quot;</i>.encode()).hexdigest()</code><span>Mix data, previous hash, nonce; hash them</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> mine(data, prev, k):</code><span>Define mining for a block</span></div><div class="ln"><code>    block, tries = {<i class="s">&quot;data&quot;</i>: data, <i class="s">&quot;prev&quot;</i>: prev, <i class="s">&quot;nonce&quot;</i>: <i class="n">0</i>}, <i class="n">1</i></code><span>Start a block at nonce zero, one try</span></div><div class="ln"><code>    <b>while</b> <b>not</b> digest(block).startswith(<i class="s">&quot;0&quot;</i> * k):</code><span>Until the hash starts with K zeros,</span></div><div class="ln"><code>        block[<i class="s">&quot;nonce&quot;</i>] += <i class="n">1</i></code><span>bump the nonce</span></div><div class="ln"><code>        tries += <i class="n">1</i></code><span>and count another try</span></div><div class="ln"><code>    <b>return</b> block, tries</code><span>Return the winning block and its tries</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> build(datas, k):</code><span>Define building a whole chain</span></div><div class="ln"><code>    chain, prev, tries = [], <i class="s">&quot;0&quot;</i> * <i class="n">64</i>, <i class="n">0</i></code><span>Start empty, with an all-zero previous hash</span></div><div class="ln"><code>    <b>for</b> d <b>in</b> datas:</code><span>For each piece of data,</span></div><div class="ln"><code>        block, t = mine(d, prev, k)</code><span>mine a block for it</span></div><div class="ln"><code>        chain.append(block)</code><span>add it to the chain</span></div><div class="ln"><code>        prev, tries = digest(block), tries + t</code><span>remember its hash as the next link</span></div><div class="ln"><code>    <b>return</b> chain, tries</code><span>Return the chain and total tries</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> check(chain, k):</code><span>Define checking a chain</span></div><div class="ln"><code>    rows = {}</code><span>Prepare an empty results table</span></div><div class="ln"><code>    <b>for</b> i, b <b>in</b> enumerate(chain):</code><span>Walk through every block</span></div><div class="ln"><code>        linked = i == <i class="n">0</i> <b>or</b> b[<i class="s">&quot;prev&quot;</i>] == digest(chain[i - <i class="n">1</i>])</code><span>Link is good if it matches the prior hash</span></div><div class="ln"><code>        worked = digest(b).startswith(<i class="s">&quot;0&quot;</i> * k)</code><span>Work is good if the hash has K zeros</span></div><div class="ln"><code>        rows[f<i class="s">&quot;block {i}&quot;</i>] = <i class="s">&quot;valid&quot;</i> <b>if</b> linked <b>and</b> worked <b>else</b> <i class="s">&quot;BROKEN&quot;</i></code><span>Mark valid only if both hold</span></div><div class="ln"><code>    <b>return</b> rows</code><span>Return the table</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>words = [<i class="s">&quot;Alice pays Bob 5&quot;</i>, <i class="s">&quot;Bob pays Cy 2&quot;</i>, <i class="s">&quot;Cy pays Dee 1&quot;</i>, <i class="s">&quot;Dee pays Al 1&quot;</i>]</code><span>Four tiny transactions</span></div><div class="ln"><code>show([build(words, k)[<i class="n">1</i>] <b>for</b> k <b>in</b> (<i class="n">1</i>, <i class="n">2</i>, <i class="n">3</i>, <i class="n">4</i>)], <i class="s">&quot;tries to mine 4 blocks, K = 1..4&quot;</i>)</code><span>Chart tries needed for K = 1 to 4</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>chain, _ = build(words, <i class="n">3</i>)</code><span>Build a real chain with K = 3</span></div><div class="ln"><code>chain[<i class="n">1</i>][<i class="s">&quot;data&quot;</i>] = <i class="s">&quot;Bob pays Cy 200&quot;</i></code><span>Secretly edit block 1's data</span></div><div class="ln"><code>show(check(chain, <i class="n">3</i>), <i class="s">&quot;block links after tampering&quot;</i>)</code><span>Show which links survived</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>_, obvious = build(words[<i class="n">1</i>:], <i class="n">0</i>)</code><span>Cheater redoes blocks 1-3 with no work</span></div><div class="ln"><code>_, clever = build(words[<i class="n">1</i>:], <i class="n">3</i>)</code><span>Cheater redoes blocks 1-3 with real work</span></div><div class="ln"><code>show([obvious, clever], <i class="s">&quot;cost to rewrite blocks 1-3: no work vs work&quot;</i>)</code><span>Chart the two costs side by side</span></div></div>
+        <ul class="pg-notes"><li><b>the lottery</b> <small>lines 8–10</small><span>No shortcut exists: the only strategy is guess, hash, check, repeat. Each extra zero demanded makes guessing far slower.</span></li><li><b>the chain</b> <small>line 18</small><span>The next block stores this hash. That single line is what ties every block to all the history before it.</span></li><li><b>cheap to verify</b> <small>lines 24–26</small><span>Checking costs two hashes per block, no matter how long mining took. Fast verification is what lets strangers audit each other.</span></li><li><b>the showdown</b> <small>lines 36–37</small><span>Same rewrite, same data. Only the number of required zeros differs, and that is the entire defense.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://bitcoin.org/bitcoin.pdf">bitcoin.org: Proof of work</a></li>
+          <li><a href="https://github.com/bitcoin/bitcoin/blob/HEAD/src/pow.cpp">The real code: bitcoin/bitcoin</a></li>
+          <li class="ask">Ask Bento: What is SHA-256 actually doing?</li>
+          <li class="ask">Ask Bento: How does difficulty adjustment work?</li>
+          <li class="ask">Ask Bento: What if two miners win together?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=pow&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on safety nets</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/token-bucket/"><b>Token bucket rate limiting</b><span>Stripe’s token bucket: saying “slow down” politely</span></a><a class="pg-card" href="/algorithms/idempotency-keys/"><b>Idempotency keys</b><span>Idempotency keys: how Stripe avoids charging you twice</span></a><a class="pg-card" href="/algorithms/diffie-hellman/"><b>Diffie–Hellman key exchange</b><span>How WhatsApp agrees on a secret in public</span></a><a class="pg-card" href="/algorithms/chaos-engineering/"><b>Chaos engineering</b><span>Why Netflix breaks its own servers on purpose</span></a><a class="pg-card" href="/algorithms/exponential-backoff-jitter/"><b>Exponential backoff with jitter</b><span>Why AWS adds randomness to “try again”</span></a><a class="pg-card" href="/algorithms/raft-consensus/"><b>Raft leader election</b><span>How Kubernetes’ database picks a leader</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

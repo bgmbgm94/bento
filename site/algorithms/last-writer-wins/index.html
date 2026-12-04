@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Last-writer-wins sync, explained with code you can run · Bento</title>
+    <meta name="description" content="Figma multiplayer: last writer wins, per property. Two people drag the same box at once. Who wins, and why does it feel instant? Figma’s 2019 post &quot;How…" />
+    <meta property="og:title" content="Last-writer-wins sync, explained with code you can run · Bento" />
+    <meta property="og:description" content="Figma multiplayer: last writer wins, per property. Two people drag the same box at once. Who wins, and why does it feel instant? Figma’s 2019 post &quot;How…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/last-writer-wins/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/last-writer-wins/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Last-writer-wins sync: Figma multiplayer: last writer wins, per property",
+      "description": "Two people drag the same box at once. Who wins, and why does it feel instant? Figma’s 2019 post \"How Figma’s multiplayer technology works\" explains that a central server is the authority, and conflicts are resolved per property of each object: if two people change different properties (one moves a…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "real-time sync",
+        "conflicts",
+        "CRDT ideas"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/last-writer-wins/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Last-writer-wins sync",
+            "item": "https://takeitapart.app/algorithms/last-writer-wins/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Last-writer-wins sync</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Working together</p>
+        <h1 class="pg-h1">Last-writer-wins sync</h1>
+        <p class="sub"><b>Figma multiplayer: last writer wins, per property.</b> Two people drag the same box at once. Who wins, and why does it feel instant?</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="66" y="34" width="68" height="42" rx="6" fill="#ffe3d6" stroke="#ff8a5b" stroke-width="1.5"></rect><g><path d="M56 26 l9 22 l3 -9 l9 -3 Z" fill="#a78bfa"></path><rect x="66" y="46" width="26" height="12" rx="6" fill="#a78bfa"></rect><text x="79" y="55" font-size="7.5" fill="#fff" text-anchor="middle" font-family="ui-rounded">Ana</text></g><g><path d="M138 80 l9 22 l3 -9 l9 -3 Z" fill="#4cc9a0"></path><rect x="148" y="100" width="26" height="12" rx="6" fill="#4cc9a0"></rect><text x="161" y="109" font-size="7.5" fill="#fff" text-anchor="middle" font-family="ui-rounded">Ben</text></g></svg></figure>
+        <h2>The problem</h2>
+        <p>Picture a Figma file with two people in it. Ana drags a box to the right. At the same moment, Ben recolours that same box red. Both of them expect their change to stick, and both are watching the canvas live.</p>
+        <p>Figma's 2019 post on its multiplayer technology tackles this. Edits from many people arrive at nearly the same time, and everyone must end up looking at the <b>same</b> document without anyone's work vanishing for no reason.</p>
+        <h2>The obvious way</h2>
+        <p>The simplest fix is to lock things. Ana grabs the box, so Ben has to wait. It is safe, but it feels awful: Ben can't recolour a box just because someone nudged it. Lock the whole document and it's worse, since only one person can edit at a time. That defeats the point of working together.</p>
+        <h2>The clever idea</h2>
+        <p>Think of a shared form with separate fields: name, address, phone. If you fix the phone number and I fix the address, we don't fight. Only if we both rewrite the <i>phone</i> field does someone's edit lose, and then the later one wins.</p>
+        <p>Figma does this with every object. A central <b>server</b> is the authority and decides the order of changes. Conflicts are resolved <b>per property</b>: different properties both survive, and for the same property the last value the server receives wins. Each client applies its own edits immediately, so it feels instant.</p>
+        <aside class="pg-term"><b>server authority</b><span>One central computer decides the official order of changes, and everyone else follows its version.</span><i>Like: A referee whose call is final.</i></aside>
+        <aside class="pg-term"><b>last writer wins</b><span>When two changes hit the same value, the one that arrives last is kept and the earlier one is overwritten.</span><i>Like: Two people edit one sticky note; the final scribble stays.</i></aside>
+        <aside class="pg-term"><b>CRDT</b><span>A data structure designed so copies edited independently can always merge to the same result, with no central referee.</span><i>Like: Recipe cards that can always be combined without arguing.</i></aside>
+        <p>Figma took inspiration from CRDTs but did not use a full one. Because a server already orders the changes, it could skip the extra machinery. Below, we run both rules on the same edits.</p>
+        <h2>How the code does it</h2>
+        <p>Both rules get the same edits, in the same time order. Rule A, whole-object, builds a fresh shape from the starting copy plus the edit. When Ben's recolour lands, it rebuilds the box from <code>start</code>, so Ana's move to x=100 is wiped out even though Ben never touched <code>x</code>.</p>
+        <p>Rule B, per-property, only overwrites the named keys. The box ends up at x=100 <i>and</i> red. The loss check shows what remains: Ana@3 still loses, because Ben also set the star's <code>x</code> and was later. Same property, so last writer wins.</p>
+        <h2>Trade-offs</h2>
+        <p>Per-property merging is simple and cheap, but it is blunt: a lost edit just disappears, with no merge of two intentions. It also leans on the server being the authority. Don't use it for text where two people type in the same sentence, since overwriting a whole field would destroy typing.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Database fields in many apps behave this way: two people editing different columns of one row don't clobber each other. CRDTs take the idea further when there is no central server to order things.</p>
+        <div class="pg-q">
+          <p><b>Ana moves the box and Ben recolours it. With per-property last-writer-wins, what happens?</b></p>
+          <ul><li>Ben's edit wins and the box goes back to its old position</li><li>Both edits survive</li><li>Whichever edit arrived first is thrown away</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Both edits survive.</b> They changed different properties (x and color), so neither overwrites the other. Only edits to the same property conflict.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change Ben's star edit to color</li><li>Swap Ana@3 and Ben@4 times</li><li>Add a third edit on the box's x</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>javascript, with what each line means beside it. It compares the clever way with locking the whole document.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code>const start = {</code><span>Start with two shapes: a box and a star</span></div><div class="ln"><code>  box:  { x: <i class="n">0</i>, color: <i class="s">&quot;blue&quot;</i> },</code><span>Box begins at x 0, blue</span></div><div class="ln"><code>  star: { x: <i class="n">5</i>, color: <i class="s">&quot;gold&quot;</i> }</code><span>Star begins at x 5, gold</span></div><div class="ln"><code>};</code><span></span></div><div class="ln"><code>const edits = [</code><span>List the edits both people make</span></div><div class="ln"><code>  { who: <i class="s">&quot;Ana&quot;</i>, time: <i class="n">1</i>, id: <i class="s">&quot;box&quot;</i>,  props: { x: <i class="n">100</i> } },</code><span>Ana moves the box to 100</span></div><div class="ln"><code>  { who: <i class="s">&quot;Ben&quot;</i>, time: <i class="n">2</i>, id: <i class="s">&quot;box&quot;</i>,  props: { color: <i class="s">&quot;red&quot;</i> } },</code><span>Ben recolours the box red</span></div><div class="ln"><code>  { who: <i class="s">&quot;Ana&quot;</i>, time: <i class="n">3</i>, id: <i class="s">&quot;star&quot;</i>, props: { x: <i class="n">50</i> } },</code><span>Ana moves the star to 50</span></div><div class="ln"><code>  { who: <i class="s">&quot;Ben&quot;</i>, time: <i class="n">4</i>, id: <i class="s">&quot;star&quot;</i>, props: { x: <i class="n">80</i> } }</code><span>Ben moves the star to 80</span></div><div class="ln"><code>];</code><span></span></div><div class="ln"><code>const inOrder = [...edits].sort((a, b) =&gt; a.time - b.time);</code><span>Sort edits by time, oldest first</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>function wholeObject(doc, edit) {</code><span>Rule A: whole-object replace</span></div><div class="ln"><code>  doc[edit.id] = { ...start[edit.id], ...edit.props };</code><span>Swap in a fresh copy of the shape plus the edit</span></div><div class="ln"><code>}</code><span></span></div><div class="ln"><code>function perProperty(doc, edit) {</code><span>Rule B: per-property</span></div><div class="ln"><code>  Object.assign(doc[edit.id], edit.props);</code><span>Overwrite only the properties the edit names</span></div><div class="ln"><code>}</code><span></span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>function merge(applyEdit) {</code><span>Merge takes a rule for applying edits</span></div><div class="ln"><code>  const doc = JSON.parse(JSON.stringify(start));</code><span>Copy the starting document</span></div><div class="ln"><code>  <b>for</b> (const edit of inOrder) applyEdit(doc, edit);</code><span>Apply every edit in time order</span></div><div class="ln"><code>  <b>return</b> doc;</code><span>Hand back the merged document</span></div><div class="ln"><code>}</code><span></span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>function lostEdits(doc) {</code><span>Find edits whose changes didn't survive</span></div><div class="ln"><code>  <b>return</b> edits.filter(e =&gt;</code><span>Look at each edit's properties</span></div><div class="ln"><code>    Object.entries(e.props).some(([k, v]) =&gt; doc[e.id][k] !== v));</code><span>Lost if any value differs in the final document</span></div><div class="ln"><code>}</code><span></span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>for</b> (const [name, fn] of [[<i class="s">&quot;Whole object&quot;</i>, wholeObject], [<i class="s">&quot;Per property&quot;</i>, perProperty]]) {</code><span>Try each rule in turn</span></div><div class="ln"><code>  const doc = merge(fn);</code><span>Merge using that rule</span></div><div class="ln"><code>  const lost = lostEdits(doc).map(e =&gt; e.who + <i class="s">&quot; @&quot;</i> + e.time);</code><span>Name the people whose edits were lost</span></div><div class="ln"><code>  print(name + <i class="s">&quot; lost: &quot;</i> + (lost.join(<i class="s">&quot;, &quot;</i>) || <i class="s">&quot;nothing&quot;</i>));</code><span>Print who lost out</span></div><div class="ln"><code>  show(doc, name);</code><span>Draw the final document as a table</span></div><div class="ln"><code>}</code><span></span></div></div>
+        <ul class="pg-notes"><li><b>the obvious way</b> <small>lines 13–15</small><span>Each edit replaces the whole shape, built from what the client last saw, so it silently erases others' changes to that shape.</span></li><li><b>the clever way</b> <small>lines 16–18</small><span>Object.assign touches only the named properties. Everything else on the shape stays exactly as it was.</span></li><li><b>the referee</b> <small>line 11</small><span>Sorting by time stands in for the server deciding the order. Later edits are applied last, so they win.</span></li><li><b>spotting losses</b> <small>lines 26–29</small><span>An edit is lost if its value isn't in the final document. That works for both rules.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://www.figma.com/blog/how-figmas-multiplayer-technology-works/">figma.com: Last-writer-wins sync</a></li>
+          
+          <li class="ask">Ask Bento: How do CRDTs merge without a server?</li>
+          <li class="ask">Ask Bento: What about editing text together?</li>
+          <li class="ask">Ask Bento: How does Figma handle pending edits?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=figma&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on working together</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/merkle-tree/"><b>Merkle trees and content addressing</b><span>Git’s secret: every file is named by its fingerprint</span></a><a class="pg-card" href="/algorithms/diff-algorithm/"><b>The diff algorithm</b><span>How GitHub knows exactly which lines you changed</span></a><a class="pg-card" href="/algorithms/operational-transformation/"><b>Operational transformation</b><span>How Google Docs lets two people type in the same sentence</span></a><a class="pg-card" href="/algorithms/vector-clocks/"><b>Vector clocks</b><span>How Amazon’s cart never loses the thing you added</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

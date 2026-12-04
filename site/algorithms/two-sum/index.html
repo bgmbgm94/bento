@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Two Sum, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Find the two numbers that add up to a target. Return the positions of the two numbers in nums that add up to target, smaller position first. There is…" />
+    <meta property="og:title" content="Two Sum, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Find the two numbers that add up to a target. Return the positions of the two numbers in nums that add up to target, smaller position first. There is…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/two-sum/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/two-sum/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Two Sum",
+      "description": "Find the two numbers that add up to a target. Return the positions of the two numbers in nums that add up to target, smaller position first. There is always exactly one answer, and you can’t use the same position twice.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Hash maps",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/two-sum/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Two Sum",
+            "item": "https://takeitapart.app/algorithms/two-sum/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Two Sum</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Hash maps</p>
+        <h1 class="pg-h1">Two Sum</h1>
+        <p class="sub">Find the two numbers that add up to a target.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Return the positions of the two numbers in <code>nums</code> that add up to <code>target</code>, smaller position first. There is always exactly one answer, and you can’t use the same position twice.</p>
+            <div class="pg-eg"><code>two_sum([2, 7, 11, 15], 9)</code><i aria-hidden="true">→</i><code>[0, 1]</code></div>
+            <div class="pg-eg"><code>two_sum([3, 2, 4], 6)</code><i aria-hidden="true">→</i><code>[1, 2]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Hash maps: Remember what you’ve seen">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="8" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="26" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="44" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="62" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="80" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="98" y="34" width="14" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.6"></rect><rect x="62" y="34" width="14" height="20" rx="3" fill="var(--accent)" opacity=".18"></rect><circle cx="69" r="4" fill="var(--accent)"><animate attributeName="cy" values="8;44;44;8" keyTimes="0;.35;.8;1" dur="2.4s" repeatCount="indefinite"></animate></circle><text x="69" y="22" text-anchor="middle" font-size="8" fill="var(--ink-4)" font-family="var(--mono)">#</text></svg>
+            <figcaption><b>Hash maps.</b> Remember what you’ve seen. A coat check: hand over your ticket and get your coat back instantly, however many coats there are.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> two_sum(nums, target):</code><span>take the numbers and the target</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(len(nums)):</code><span>pick a first number</span></div><div class="ln"><code>        <b>for</b> j <b>in</b> range(i + <i class="n">1</i>, len(nums)):</code><span>try every number after it</span></div><div class="ln"><code>            <b>if</b> nums[i] + nums[j] == target:</code><span>do they add up?</span></div><div class="ln"><code>                <b>return</b> [i, j]</code><span>hand back both positions</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">When one dictionary can’t hold everything, companies split it across many machines by hashing the key. Discord uses a <i>hash ring</i> so that adding a machine only moves a few keys.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>You’re looking at the number 7 and the target is 9. What do you know?</b></p>
+          <ul><li>Nothing yet</li><li>Its partner must be exactly 2</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Its partner must be exactly 2.</b> Each number tells you exactly which partner it needs: <code>target - x</code>. So the question becomes “have I seen that partner?”, which is a lookup, not a search.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>What should you remember about each number you pass?</b></p>
+          <ul><li>Just the number</li><li>The number and where it was</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>The number and where it was.</b> The answer is positions, so store number → position in a dictionary. Then finding a partner is one step instead of a walk through the whole list.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>For each number <code>x</code>, you know exactly which partner it needs: <code>target - x</code>.</li><li>Instead of searching for the partner every time, <i>remember</i> every number you’ve passed in a dictionary: number → position.</li><li>For each <code>i, x</code>: <code>need = target - x</code>. If <code>need in where</code>, return <code>[where[need], i]</code>. Otherwise store <code>where[x] = i</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> two_sum(nums, target):</code><span>take the numbers and the target</span></div><div class="ln"><code>    where = {}</code><span>number → the position we saw it at</span></div><div class="ln"><code>    <b>for</b> i, x <b>in</b> enumerate(nums):</code><span>look at each number once, with its position</span></div><div class="ln"><code>        need = target - x</code><span>the partner this number needs</span></div><div class="ln"><code>        <b>if</b> need <b>in</b> where:</code><span>have we already seen that partner?</span></div><div class="ln"><code>            <b>return</b> [where[need], i]</code><span>yes: the partner's position, then ours</span></div><div class="ln"><code>        where[x] = i</code><span>remember where this number lives</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          <li><a href="https://github.com/redis/redis/blob/HEAD/src/dict.c">Redis’s hash table</a></li>
+          <li><a href="/algorithms/consistent-hashing/">Consistent hashing: The ring that lets Discord add servers without chaos</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=twosum&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with hash maps</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/contains-duplicate/"><b>Contains Duplicate</b><span>Does any number appear twice?</span></a><a class="pg-card" href="/algorithms/group-anagrams/"><b>Group Anagrams</b><span>Group words made of the same letters, like eat, tea and ate.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

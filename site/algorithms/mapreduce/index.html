@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>MapReduce, explained with code you can run · Bento</title>
+    <meta name="description" content="MapReduce: how Google counted the whole web. Split a giant job into tiny ones, run them everywhere, then add up the answers. Jeffrey Dean and Sanjay…" />
+    <meta property="og:title" content="MapReduce, explained with code you can run · Bento" />
+    <meta property="og:description" content="MapReduce: how Google counted the whole web. Split a giant job into tiny ones, run them everywhere, then add up the answers. Jeffrey Dean and Sanjay…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/mapreduce/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/mapreduce/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "MapReduce: MapReduce: how Google counted the whole web",
+      "description": "Split a giant job into tiny ones, run them everywhere, then add up the answers. Jeffrey Dean and Sanjay Ghemawat’s 2004 paper \"MapReduce: Simplified Data Processing on Large Clusters\" describes how Google processed huge datasets on thousands of machines: a map function turns each input chunk into…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "parallelism",
+        "map",
+        "reduce"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/mapreduce/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "MapReduce",
+            "item": "https://takeitapart.app/algorithms/mapreduce/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>MapReduce</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Huge scale</p>
+        <h1 class="pg-h1">MapReduce</h1>
+        <p class="sub"><b>MapReduce: how Google counted the whole web.</b> Split a giant job into tiny ones, run them everywhere, then add up the answers.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g><rect x="18" y="10" width="40" height="16" rx="4" fill="var(--bg-3)"></rect><path d="M60 18 C 85 18, 85 38, 110 38" stroke="#a78bfa" fill="none" stroke-width="1.3"></path></g><g><rect x="18" y="33" width="40" height="16" rx="4" fill="var(--bg-3)"></rect><path d="M60 41 C 85 41, 85 72, 110 72" stroke="#a78bfa" fill="none" stroke-width="1.3"></path></g><g><rect x="18" y="56" width="40" height="16" rx="4" fill="var(--bg-3)"></rect><path d="M60 64 C 85 64, 85 38, 110 38" stroke="#a78bfa" fill="none" stroke-width="1.3"></path></g><g><rect x="18" y="79" width="40" height="16" rx="4" fill="var(--bg-3)"></rect><path d="M60 87 C 85 87, 85 72, 110 72" stroke="#a78bfa" fill="none" stroke-width="1.3"></path></g><rect x="110" y="28" width="36" height="20" rx="5" fill="#ff8a5b"></rect><rect x="110" y="62" width="36" height="20" rx="5" fill="#4cc9a0"></rect><path d="M148 38 L170 55 M148 72 L170 55" stroke="var(--ink-3)" stroke-width="1.3"></path><circle cx="176" cy="55" r="7" fill="#f5b82e"></circle></svg></figure>
+        <h2>The problem</h2>
+        <p>Picture a library with more pages than any person could read in a lifetime, and you need to know how often every word appears. Google faced this kind of job: huge datasets, far too big for one computer.</p>
+        <p>In 2004, Jeffrey Dean and Sanjay Ghemawat described how Google handled it in &quot;MapReduce: Simplified Data Processing on Large Clusters&quot;. Their answer used thousands of machines working together.</p>
+        <h2>The obvious way</h2>
+        <p>Put one computer in charge and have it read every page, keeping a tally of each word. It works on 12 pages. On a giant dataset it breaks twice: the data won't fit, and reading it all one page at a time takes forever. Buying a faster computer only delays the wall. Using many computers helps, but then you must split the work, collect the results, and cope with machines that die mid-job.</p>
+        <h2>The clever idea</h2>
+        <p>Imagine 1,000 students counting words in a pile of books. You hand each student a few pages. Each writes a slip for every word they see: &quot;cat, 1&quot;. That's the <b>map</b> step. Then slips are sorted into boxes, one box per word. That's the <b>shuffle</b>. Finally one person per box adds up the slips, which is the <b>reduce</b> step.</p>
+        <aside class="pg-term"><b>map</b><span>A step where each machine turns its own chunk of input into (key, value) pairs, independently of the others.</span><i>Like: Every student writing one slip per word they see.</i></aside>
+        <aside class="pg-term"><b>shuffle</b><span>The step where the system groups all pairs that share the same key, so each key's values end up together.</span><i>Like: Sorting every slip into the box for its word.</i></aside>
+        <aside class="pg-term"><b>reduce</b><span>A step that combines all the values for one key into a single result, like a total.</span><i>Like: Adding up the slips in one box.</i></aside>
+        <p>The framework does the boring, hard parts: <b>splitting</b> the input, <b>scheduling</b> work onto machines, and <b>retrying</b> work when a machine fails. You only write the map and reduce functions.</p>
+        <h2>How the code does it</h2>
+        <p>Map turns &quot;the cat sat&quot; into three pairs: (the,1), (cat,1), (sat,1). The obvious way runs it on all 12 pages in one place. The clever way gives each of 4 machines 3 pages and has each map only its own chunk.</p>
+        <p>Then shuffle gathers the 1s into one pile per word and reduce sums each pile. The bar chart shows the win: one machine does 65 steps, while each of the four does at most 17. Both ways give the same counts, and &quot;the&quot; tops the table.</p>
+        <h2>Trade-offs</h2>
+        <p>Splitting work isn't free. The shuffle moves data between machines, and the framework has to schedule and retry work. If your data fits comfortably on one computer, a plain loop is simpler and often faster. MapReduce also fits best when the job can be phrased as map, group by key, reduce.</p>
+        <h2>Where else you’ll see it</h2>
+        <p>Hadoop is a well-known open-source implementation of the same idea. The map-then-combine shape also shows up everywhere in everyday code, such as Python's list comprehensions and <code>sum</code>.</p>
+        <div class="pg-q">
+          <p><b>What does the shuffle step do?</b></p>
+          <ul><li>Adds up the counts for each word</li><li>Groups all pairs that share the same key</li><li>Splits the pages across machines</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Groups all pairs that share the same key.</b> Shuffle gathers every (word, 1) pair for the same word together. Reduce then does the adding, and the framework does the splitting.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change range(4) and the 3 to 6 machines</li><li>Add a page with &quot;cat&quot; five times</li><li>Change [:5] to [:8]</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with one computer reading everything.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code>pages = [</code><span>Start the list of twelve tiny web pages</span></div><div class="ln"><code>    <i class="s">&quot;the cat sat on the mat&quot;</i>, <i class="s">&quot;the dog sat on the log&quot;</i>,</code><span>Pages one and two</span></div><div class="ln"><code>    <i class="s">&quot;the cat saw the dog&quot;</i>, <i class="s">&quot;a dog and a cat met&quot;</i>,</code><span>Pages three and four</span></div><div class="ln"><code>    <i class="s">&quot;the mat is on the log&quot;</i>, <i class="s">&quot;a cat sat on a log&quot;</i>,</code><span>Pages five and six</span></div><div class="ln"><code>    <i class="s">&quot;the dog saw the cat&quot;</i>, <i class="s">&quot;the log and the mat&quot;</i>,</code><span>Pages seven and eight</span></div><div class="ln"><code>    <i class="s">&quot;a cat and a dog sat&quot;</i>, <i class="s">&quot;the dog is on the mat&quot;</i>,</code><span>Pages nine and ten</span></div><div class="ln"><code>    <i class="s">&quot;the cat is on the log&quot;</i>, <i class="s">&quot;a dog saw a mat&quot;</i>,</code><span>Pages eleven and twelve</span></div><div class="ln"><code>]</code><span></span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> map_page(page):</code><span>Define map: turn one page into pairs</span></div><div class="ln"><code>    <b>return</b> [(word, <i class="n">1</i>) <b>for</b> word <b>in</b> page.split()]</code><span>Every word becomes a pair with count one</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> shuffle(pairs):</code><span>Define shuffle: gather pairs by word</span></div><div class="ln"><code>    groups = {}</code><span>Start with empty groups</span></div><div class="ln"><code>    <b>for</b> word, one <b>in</b> pairs:</code><span>Look at each pair one by one</span></div><div class="ln"><code>        groups.setdefault(word, []).append(one)</code><span>Drop the 1 into that word's pile</span></div><div class="ln"><code>    <b>return</b> groups</code><span>Hand back all the piles</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> reduce_word(word, ones):</code><span>Define reduce: combine one word's pile</span></div><div class="ln"><code>    <b>return</b> sum(ones)</code><span>Add up the ones</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># Obvious way: one machine maps every page</i></code><span>Note: the obvious single-machine way</span></div><div class="ln"><code>pairs = [p <b>for</b> page <b>in</b> pages <b>for</b> p <b>in</b> map_page(page)]</code><span>Map every page, one after another</span></div><div class="ln"><code>one_machine = len(pairs)</code><span>Remember how many steps that took</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># Clever way: 4 machines, 3 pages each, mapped separately</i></code><span>Note: the clever four-machine way</span></div><div class="ln"><code>work, merged = [], []</code><span>Prepare a work tally and merged pile</span></div><div class="ln"><code><b>for</b> m <b>in</b> range(<i class="n">4</i>):</code><span>Visit each of four machines</span></div><div class="ln"><code>    chunk = pages[m * <i class="n">3</i>:(m + <i class="n">1</i>) * <i class="n">3</i>]</code><span>Give this machine its three pages</span></div><div class="ln"><code>    out = [p <b>for</b> page <b>in</b> chunk <b>for</b> p <b>in</b> map_page(page)]</code><span>It maps only its own pages</span></div><div class="ln"><code>    work.append(len(out))</code><span>Record how much work it did</span></div><div class="ln"><code>    merged += out</code><span>Send its pairs to the shared pile</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>counts = {w: reduce_word(w, ones) <b>for</b> w, ones <b>in</b> shuffle(merged).items()}</code><span>Shuffle the pairs, then reduce each word</span></div><div class="ln"><code>top = dict(sorted(counts.items(), key=<b>lambda</b> kv: -kv[<i class="n">1</i>])[:<i class="n">5</i>])</code><span>Keep only the five biggest counts</span></div><div class="ln"><code>show(top, <i class="s">&quot;top 5 words&quot;</i>)</code><span>Draw the top words as a table</span></div><div class="ln"><code>show([one_machine] + work, <i class="s">&quot;steps: 1 machine vs each of 4&quot;</i>)</code><span>Draw the work as bars</span></div><div class="ln"><code>print(<i class="s">&quot;same answer:&quot;</i>, counts == {w: sum(o) <b>for</b> w, o <b>in</b> shuffle(pairs).items()})</code><span>Check both ways give the same answer</span></div></div>
+        <ul class="pg-notes"><li><b>map</b> <small>lines 10–11</small><span>Map never looks at other pages. That independence lets many machines run it at once.</span></li><li><b>shuffle</b> <small>lines 13–17</small><span>Groups every 1 under its word. In a real cluster, this is where data travels between machines.</span></li><li><b>4 machines</b> <small>lines 28–32</small><span>Each loop pass plays one machine mapping only its own three pages. Its work count is saved separately.</span></li><li><b>the payoff</b> <small>line 37</small><span>First bar: one machine doing everything. The next four: each machine's share. Compare their heights.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/">research.google: MapReduce</a></li>
+          
+          <li class="ask">Ask Bento: What happens when a machine fails?</li>
+          <li class="ask">Ask Bento: How does Hadoop split files?</li>
+          <li class="ask">Ask Bento: Can reduce also run in parallel?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=mapreduce&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on huge scale</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/snowflake-ids/"><b>Snowflake IDs</b><span>Snowflake: Twitter’s IDs that tell time</span></a><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a><a class="pg-card" href="/algorithms/fan-out-on-write/"><b>Fan-out on write</b><span>How Twitter builds your timeline before you open the app</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

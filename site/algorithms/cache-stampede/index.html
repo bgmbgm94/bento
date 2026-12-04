@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Cache stampedes and leases, explained with code you can run · Bento</title>
+    <meta name="description" content="How Facebook stops a stampede on its cache. A popular item expires and a thousand servers rush the database at once. A tiny “I’ve got it” token calms the…" />
+    <meta property="og:title" content="Cache stampedes and leases, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Facebook stops a stampede on its cache. A popular item expires and a thousand servers rush the database at once. A tiny “I’ve got it” token calms the…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/cache-stampede/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/cache-stampede/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Cache stampedes and leases: How Facebook stops a stampede on its cache",
+      "description": "A popular item expires and a thousand servers rush the database at once. A tiny “I’ve got it” token calms the herd. Facebook’s 2013 NSDI paper \"Scaling Memcache at Facebook\" (Nishtala et al.) introduces leases to fix two problems: stale sets and thundering herds. A thundering herd happens when a…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "caching",
+        "concurrency",
+        "thundering herd"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/cache-stampede/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Cache stampedes and leases",
+            "item": "https://takeitapart.app/algorithms/cache-stampede/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Cache stampedes and leases</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Huge scale</p>
+        <h1 class="pg-h1">Cache stampedes and leases</h1>
+        <p class="sub"><b>How Facebook stops a stampede on its cache.</b> A popular item expires and a thousand servers rush the database at once. A tiny “I’ve got it” token calms the herd.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle cx="22" cy="30" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="35" cy="30" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="48" cy="30" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="61" cy="30" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="74" cy="30" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="87" cy="30" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="22" cy="52" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="35" cy="52" r="5" fill="#ff8a5b" opacity="1"></circle><circle cx="48" cy="52" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="61" cy="52" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="74" cy="52" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="87" cy="52" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="22" cy="74" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="35" cy="74" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="48" cy="74" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="61" cy="74" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="74" cy="74" r="5" fill="#5aa9ff" opacity="0.55"></circle><circle cx="87" cy="74" r="5" fill="#5aa9ff" opacity="0.55"></circle><path d="M100 52 H128" stroke="#ff8a5b" stroke-width="2.4"></path><path d="M123 46 L130 52 L123 58" fill="none" stroke="#ff8a5b" stroke-width="2.4"></path><rect x="136" y="34" width="44" height="36" rx="7" fill="var(--panel)" stroke="var(--line-2)" stroke-width="2"></rect><path d="M146 46 h24 M146 54 h24 M146 62 h16" stroke="var(--ink-3)" stroke-width="2"></path><text x="44" y="102" font-size="9" fill="var(--ink-3)">one asks, the rest wait</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Picture one hugely popular piece of data, like a post everyone is reading and commenting on. Facebook keeps a copy in a fast <b>cache</b> (memcached) so its web servers rarely bother the database.</p>
+        <p>Then someone writes to it, and the cached copy is thrown out. Now hundreds of web servers ask for the key in the same instant, and every one of them misses. The 2013 paper <i>Scaling Memcache at Facebook</i> calls this a <b>thundering herd</b>.</p>
+        <aside class="pg-term"><b>cache</b><span>A small, fast store that keeps recent answers so you don't have to ask the slow source again.</span><i>Like: A sticky note on your monitor instead of looking up the phone number.</i></aside>
+        <aside class="pg-term"><b>thundering herd</b><span>Many clients all find the same thing missing at once and all rush the slow backend together.</span><i>Like: Doors open at a sale and everyone sprints for the same shelf.</i></aside>
+        <h2>The obvious way</h2>
+        <p>The simple rule is: if the cache misses, ask the database yourself, then put the answer in the cache. That is fine for one server. But if 500 servers miss in the same instant, all 500 ask the database the same question, and all 500 compute the same answer. The database is hit hardest at the exact moment the cache was supposed to protect it.</p>
+        <h2>The clever idea</h2>
+        <p>Think of a coat-check ticket. When the cache misses, memcached hands the first asker a <b>lease</b>, a token that says &quot;you're the one who goes to the database.&quot; Everyone else is told &quot;someone's already fetching it, wait a moment and ask again.&quot;</p>
+        <p>Per the paper, by default each memcached server hands out a token only once every 10 seconds per key. The waiting clients retry shortly after, and by then the lease holder has usually filled the cache within a few milliseconds. The same lease token also fixes a second problem the paper names, <b>stale sets</b>.</p>
+        <aside class="pg-term"><b>lease</b><span>A token the cache gives to one client on a miss, meaning only that client should refill the value.</span><i>Like: A single &quot;I'm on it&quot; sign hung on a broken printer.</i></aside>
+        <aside class="pg-term"><b>stale set</b><span>Writing an old value into the cache after a newer value should have replaced it.</span><i>Like: Pinning last week's schedule over this week's.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Both runs use the same function. The only difference is the lease check. With <code>use_leases=False</code> every server walks into that branch, adds one to <code>load[0]</code>, and queries the database. You get 500 queries, all in millisecond 0, which is the spike in the first timeline.</p>
+        <p>With leases, only the first server enters that branch. The other 499 skip to the sleep and retry, jump forward 5 ms, and find the cache already filled when the loop condition is checked again. So the charts show one query instead of 500, and the price is a small average wait.</p>
+        <h2>Trade-offs</h2>
+        <p>Leases trade a little latency for a lot of safety: clients that are told to wait pay a short delay, and they must be written to retry. Skip them for keys that are rarely read, because a stampede needs a crowd. And the simulation's 3 ms and 5 ms are made up for illustration, not Facebook's measurements.</p>
+        <h2>Where else you'll see it</h2>
+        <p>The same idea of letting one caller do the work while the others wait for its result shows up under names like request coalescing or &quot;single-flight&quot; in many caches and web servers.</p>
+        <div class="pg-q">
+          <p><b>With leases, 500 servers miss at the same instant. How many database queries does the simulation run?</b></p>
+          <ul><li>1</li><li>499</li><li>500</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>1.</b> Only the first server gets the token and queries the database. The other 499 wait, retry, and find the cache filled.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change SERVERS to 2000</li><li>Set DB_MS to 8 and compare waits</li><li>Set RETRY_MS to 1</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with every server that misses the cache asks the database itself.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code>SERVERS = <i class="n">500</i>      <i class="c"># web servers all asking for the same key at ms 0</i></code><span>Say 500 servers ask at once</span></div><div class="ln"><code>DB_MS = <i class="n">3</i>          <i class="c"># made-up: ms for the database to answer and fill the cache</i></code><span>The database takes 3 ms to answer</span></div><div class="ln"><code>RETRY_MS = <i class="n">5</i>       <i class="c"># made-up: how long a told-to-wait server sleeps</i></code><span>Waiting servers sleep 5 ms, then retry</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> stampede(use_leases):</code><span>Simulate the stampede, with or without leases</span></div><div class="ln"><code>    filled_at = <b>None</b>       <i class="c"># moment the cache gets the value back</i></code><span>No value is back in the cache yet</span></div><div class="ln"><code>    token_given = <b>False</b></code><span>Nobody holds the lease token yet</span></div><div class="ln"><code>    load = [<i class="n">0</i>] * <i class="n">10</i>        <i class="c"># database queries started in each ms</i></code><span>Count database queries per millisecond</span></div><div class="ln"><code>    waited = <i class="n">0</i></code><span>Total waiting time starts at zero</span></div><div class="ln"><code>    <b>for</b> server <b>in</b> range(SERVERS):</code><span>Go through each web server</span></div><div class="ln"><code>        t = <i class="n">0</i>              <i class="c"># every server arrives at ms 0</i></code><span>Everyone arrives at millisecond zero</span></div><div class="ln"><code>        <b>while</b> filled_at <b>is</b> <b>None</b> <b>or</b> t &lt; filled_at:</code><span>Keep trying while the cache is empty</span></div><div class="ln"><code>            <b>if</b> <b>not</b> use_leases <b>or</b> <b>not</b> token_given:</code><span>Query only if no leases or token free</span></div><div class="ln"><code>                token_given = <b>True</b></code><span>Mark the token as handed out</span></div><div class="ln"><code>                load[t] += <i class="n">1</i>          <i class="c"># this server asks the database</i></code><span>Record one database query now</span></div><div class="ln"><code>                <b>if</b> filled_at <b>is</b> <b>None</b>:</code><span>If this is the first query</span></div><div class="ln"><code>                    filled_at = t + DB_MS</code><span>Cache will be filled 3 ms later</span></div><div class="ln"><code>                <b>break</b></code><span>Done: stop trying</span></div><div class="ln"><code>            t += RETRY_MS             <i class="c"># told to wait: sleep, then retry</i></code><span>Otherwise sleep, then try again later</span></div><div class="ln"><code>            waited += RETRY_MS</code><span>Add that sleeping time to the total</span></div><div class="ln"><code>    <b>return</b> sum(load), load, waited / SERVERS</code><span>Return queries, per-ms load, average wait</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>plain = stampede(<b>False</b>)</code><span>Run the obvious way</span></div><div class="ln"><code>leased = stampede(<b>True</b>)</code><span>Run the lease way</span></div><div class="ln"><code>show([plain[<i class="n">0</i>], leased[<i class="n">0</i>]], <i class="s">&quot;DB queries: no leases vs leases&quot;</i>)</code><span>Chart total database queries</span></div><div class="ln"><code>show(plain[<i class="n">1</i>], <i class="s">&quot;Without leases: DB load per ms&quot;</i>)</code><span>Chart the load per millisecond, no leases</span></div><div class="ln"><code>show(leased[<i class="n">1</i>], <i class="s">&quot;With leases: DB load per ms&quot;</i>)</code><span>Chart the load per millisecond, with leases</span></div><div class="ln"><code>print(<i class="s">&quot;avg extra wait (ms):&quot;</i>, plain[<i class="n">2</i>], <i class="s">&quot;vs&quot;</i>, round(leased[<i class="n">2</i>], <i class="n">2</i>))</code><span>Print the average extra waiting</span></div></div>
+        <ul class="pg-notes"><li><b>still a miss</b> <small>line 12</small><span>While the cache is empty, a server can't be served. Once t reaches filled_at, the loop ends and it reads from the cache.</span></li><li><b>the lease check</b> <small>lines 13–18</small><span>Without leases every server passes this test. With leases only the first does, because token_given flips to True.</span></li><li><b>wait and retry</b> <small>lines 19–20</small><span>Servers refused a token don't touch the database. They sleep and ask the cache again, and that sleep is the cost.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf">usenix.org: Cache stampedes and leases</a></li>
+          
+          <li class="ask">Ask Bento: What happens if the lease holder crashes?</li>
+          <li class="ask">Ask Bento: How do stale sets happen?</li>
+          <li class="ask">Ask Bento: What is a cache stampede in other systems?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=lease&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on huge scale</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/snowflake-ids/"><b>Snowflake IDs</b><span>Snowflake: Twitter’s IDs that tell time</span></a><a class="pg-card" href="/algorithms/mapreduce/"><b>MapReduce</b><span>MapReduce: how Google counted the whole web</span></a><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

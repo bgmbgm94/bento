@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Diffie–Hellman key exchange, explained with code you can run · Bento</title>
+    <meta name="description" content="How WhatsApp agrees on a secret in public. Two phones shout numbers across the internet and end up with a secret nobody else can work out. WhatsApp…" />
+    <meta property="og:title" content="Diffie–Hellman key exchange, explained with code you can run · Bento" />
+    <meta property="og:description" content="How WhatsApp agrees on a secret in public. Two phones shout numbers across the internet and end up with a secret nobody else can work out. WhatsApp…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/diffie-hellman/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/diffie-hellman/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Diffie–Hellman key exchange: How WhatsApp agrees on a secret in public",
+      "description": "Two phones shout numbers across the internet and end up with a secret nobody else can work out. WhatsApp announced in 2016 that it had finished rolling out end-to-end encryption using the Signal Protocol (by Open Whisper Systems). At its heart is Diffie–Hellman key agreement (1976): each side…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "encryption",
+        "key exchange",
+        "modular arithmetic"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/diffie-hellman/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Diffie–Hellman key exchange",
+            "item": "https://takeitapart.app/algorithms/diffie-hellman/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Diffie–Hellman key exchange</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Safety nets</p>
+        <h1 class="pg-h1">Diffie–Hellman key exchange</h1>
+        <p class="sub"><b>How WhatsApp agrees on a secret in public.</b> Two phones shout numbers across the internet and end up with a secret nobody else can work out.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle cx="44" cy="52" r="16" fill="#ff8a5b" opacity=".9"></circle><circle cx="156" cy="52" r="16" fill="#a78bfa" opacity=".9"></circle><text x="44" y="56" font-size="10" fill="#fff" text-anchor="middle" font-family="ui-rounded">A</text><text x="156" y="56" font-size="10" fill="#fff" text-anchor="middle" font-family="ui-rounded">B</text><path d="M62 46 H138 M138 58 H62" stroke="var(--line-2)" stroke-width="1.5" stroke-dasharray="4 3"></path><rect x="88" y="70" width="24" height="20" rx="4" fill="#4cc9a0"></rect><path d="M93 70 v-6 a7 7 0 0 1 14 0 v6" stroke="#4cc9a0" stroke-width="2.4" fill="none"></path></svg></figure>
+        <h2>The problem</h2>
+        <p>You send a message to a friend. It hops through cables, Wi-Fi routers and servers you will never see. To keep it private, you and your friend need to <b>scramble</b> it with a shared secret key, and nobody else may know that key.</p>
+        <p>Here is the catch. You have never met in person, so the only way to agree on the key is to talk over that same watched channel. In 2016, WhatsApp announced it had finished rolling out end-to-end encryption using the Signal Protocol, and solving this puzzle is the heart of it.</p>
+        <h2>The obvious way</h2>
+        <p>Just send the key: &quot;Hi, our password is 77.&quot; Anyone listening on the wire now knows 77 too, and can unscramble every message you ever send. The secret was exposed at the exact moment you shared it, so the scrambling protects nothing.</p>
+        <h2>The clever idea</h2>
+        <p>Picture mixing paint. You and a friend publicly agree on a shared yellow. Each of you secretly picks a private color and mixes it in, then you swap the mixed buckets in public. Each of you adds your own private color to the other's bucket. You both end up with the same final shade, and a spy holding only the swapped buckets cannot un-mix them.</p>
+        <p>That is <b>Diffie–Hellman key agreement</b> (1976). Each side keeps a private number and sends a public value computed from it. Both then compute the same shared secret. Real Signal uses an elliptic-curve version called X25519, but the toy below shows the same shape.</p>
+        <aside class="pg-term"><b>Diffie–Hellman</b><span>A method where two people swap public values and each computes the same secret number, without ever sending it.</span><i>Like: Mixing paint buckets: easy to combine, nearly impossible to separate.</i></aside>
+        <aside class="pg-term"><b>end-to-end encryption</b><span>Messages are scrambled on the sender's device and unscrambled only on the receiver's, so servers in between cannot read them.</span><i>Like: A sealed letter only the recipient can open.</i></aside>
+        <aside class="pg-term"><b>brute force</b><span>Trying every possible answer one after another until one works.</span><i>Like: Testing every key on a huge keyring.</i></aside>
+        <h2>How the code does it</h2>
+        <p>The obvious way, lines 9–11, is a dead end: whatever crosses the wire is the key. The clever way starts at the exchange. <code>pow(g, a, p)</code> means &quot;g to the power a, then keep only the remainder after dividing by p&quot;. Alice sends <code>A</code>, Bob sends <code>B</code>, and each raises the other's value to their own private number to land on the same secret.</p>
+        <p>Eve's only move is brute force. With a tiny prime she finds the private number quickly. Look at the growth loop: the bars climb steeply as the prime gets bigger, because each extra bit roughly doubles her tries. Then the XOR step shows the secret doing its job, scrambling and unscrambling a message.</p>
+        <h2>Trade-offs</h2>
+        <p>Key agreement costs real computation, and the toy numbers here are breakable, which is why real ones are huge. It also proves nothing about <i>who</i> you are talking to, so you still need a way to verify identity. Signal adds ratchets that keep changing the keys, so one stolen key doesn't expose everything. Don't use hand-rolled code like this for real secrets.</p>
+        <h2>Where else you’ll see it</h2>
+        <p>Variants of this idea set up secure connections all over the internet. To see the production-grade version, with X25519 and the ratchets, browse the open-source Signal library at github.com/signalapp/libsignal.</p>
+        <div class="pg-q">
+          <p><b>Eve's tries roughly double for each extra bit in p. What happens when p grows from 14 bits to 24 bits?</b></p>
+          <ul><li>About 10 more tries</li><li>Roughly 1000 times more tries</li><li>No change</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Roughly 1000 times more tries.</b> Ten extra bits means doubling ten times, which is 2^10 = 1024 times more work for Eve.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change 10007 to 1019 and rerun</li><li>Change Alice's 3001 to 500</li><li>Change the message text</li><li>Add 100003 to the prime list</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with sending the password itself.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> crack(g, A, p):</code><span>Define Eve's guessing helper</span></div><div class="ln"><code>    <b>for</b> tries <b>in</b> range(<i class="n">1</i>, p):</code><span>Try each exponent from 1 upward</span></div><div class="ln"><code>        <b>if</b> pow(g, tries, p) == A:</code><span>If g to that power matches the public value</span></div><div class="ln"><code>            <b>return</b> tries</code><span>Return how many tries it took</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> xor(text, key):</code><span>Define a simple scrambler</span></div><div class="ln"><code>    <b>return</b> <i class="s">&quot;&quot;</i>.join(chr(ord(c) ^ key) <b>for</b> c <b>in</b> text)</code><span>Flip every character's bits using the key</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># Obvious way: the key itself travels the wire</i></code><span></span></div><div class="ln"><code>key = <i class="n">77</i></code><span>Obvious way: send the key itself</span></div><div class="ln"><code>show({<i class="s">&quot;Eve sees&quot;</i>: key, <i class="s">&quot;Eve needs&quot;</i>: key}, <i class="s">&quot;Obvious way: Eve already has it&quot;</i>)</code><span>Show that Eve sees exactly what she needs</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># Clever way: Diffie-Hellman</i></code><span></span></div><div class="ln"><code>p, g = <i class="n">10007</i>, <i class="n">5</i></code><span>Pick a public prime and generator</span></div><div class="ln"><code>a, b = <i class="n">3001</i>, <i class="n">4242</i></code><span>Alice and Bob each pick private numbers</span></div><div class="ln"><code>A, B = pow(g, a, p), pow(g, b, p)</code><span>Each computes a public value to send</span></div><div class="ln"><code>alice, bob = pow(B, a, p), pow(A, b, p)</code><span>Each combines the other's public value with their own</span></div><div class="ln"><code>show({<i class="s">&quot;Alice&quot;</i>: alice, <i class="s">&quot;Bob&quot;</i>: bob, <i class="s">&quot;Eve sees&quot;</i>: f<i class="s">&quot;{A}, {B}&quot;</i>}, <i class="s">&quot;Clever way: same secret, never sent&quot;</i>)</code><span>Show both secrets match, Eve sees only publics</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>secret = alice % <i class="n">255</i> + <i class="n">1</i></code><span>Turn the shared secret into a small key</span></div><div class="ln"><code>scrambled = xor(<i class="s">&quot;meet at 9&quot;</i>, secret)</code><span>Scramble a short message with it</span></div><div class="ln"><code>print(<i class="s">&quot;On the wire:&quot;</i>, repr(scrambled))</code><span>Show the garbled text on the wire</span></div><div class="ln"><code>print(<i class="s">&quot;Bob reads:&quot;</i>, xor(scrambled, bob % <i class="n">255</i> + <i class="n">1</i>))</code><span>Bob unscrambles it with his own secret</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>costs = []</code><span>Start a list of Eve's costs</span></div><div class="ln"><code><b>for</b> prime <b>in</b> [<i class="n">23</i>, <i class="n">107</i>, <i class="n">1019</i>, <i class="n">10007</i>]:</code><span>For each bigger prime</span></div><div class="ln"><code>    costs.append(crack(g, pow(g, prime // <i class="n">3</i>, prime), prime))</code><span>Eve brute-forces the public value, counting tries</span></div><div class="ln"><code>show(costs, <i class="s">&quot;Eve's tries for 5, 7, 10, 14-bit primes&quot;</i>)</code><span>Show tries as bars</span></div><div class="ln"><code>print(<i class="s">&quot;Tries:&quot;</i>, costs)</code><span>Print the raw counts</span></div></div>
+        <ul class="pg-notes"><li><b>Eve's attack</b> <small>lines 1–4</small><span>Eve knows g, p and A. She can only guess exponents one by one. The loop counter is her try count.</span></li><li><b>the trick</b> <small>lines 14–17</small><span>Both compute g^(a·b) mod p. Alice raises B to a, Bob raises A to b, and the results agree.</span></li><li><b>using the secret</b> <small>lines 20–23</small><span>XOR is its own undo: apply the same key twice and the original text returns.</span></li><li><b>why size matters</b> <small>lines 25–28</small><span>Each extra bit of p roughly doubles Eve's work. Real systems use enormous numbers, so guessing becomes hopeless.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://signal.org/docs/">signal.org: Diffie–Hellman key exchange</a></li>
+          <li><a href="https://github.com/signalapp/libsignal/blob/HEAD/rust/protocol/src/ratchet.rs">The real code: signalapp/libsignal</a></li>
+          <li class="ask">Ask Bento: What is a ratchet in Signal?</li>
+          <li class="ask">Ask Bento: How does X25519 differ from this?</li>
+          <li class="ask">Ask Bento: How do two people verify identity?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=dh&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on safety nets</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/token-bucket/"><b>Token bucket rate limiting</b><span>Stripe’s token bucket: saying “slow down” politely</span></a><a class="pg-card" href="/algorithms/idempotency-keys/"><b>Idempotency keys</b><span>Idempotency keys: how Stripe avoids charging you twice</span></a><a class="pg-card" href="/algorithms/chaos-engineering/"><b>Chaos engineering</b><span>Why Netflix breaks its own servers on purpose</span></a><a class="pg-card" href="/algorithms/proof-of-work/"><b>Proof of work</b><span>Bitcoin’s puzzle: making cheating too expensive</span></a><a class="pg-card" href="/algorithms/exponential-backoff-jitter/"><b>Exponential backoff with jitter</b><span>Why AWS adds randomness to “try again”</span></a><a class="pg-card" href="/algorithms/raft-consensus/"><b>Raft leader election</b><span>How Kubernetes’ database picks a leader</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

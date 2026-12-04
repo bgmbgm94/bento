@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Kth Largest Element, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Find the k-th biggest number. Return the k-th largest number in nums (k = 1 is the biggest). Repeated numbers count separately: in [7, 7, 3] the 2nd…" />
+    <meta property="og:title" content="Kth Largest Element, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Find the k-th biggest number. Return the k-th largest number in nums (k = 1 is the biggest). Repeated numbers count separately: in [7, 7, 3] the 2nd…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/kth-largest-element/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/kth-largest-element/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Kth Largest Element",
+      "description": "Find the k-th biggest number. Return the k-th largest number in nums (k = 1 is the biggest). Repeated numbers count separately: in [7, 7, 3] the 2nd largest is 7.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Heaps",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/kth-largest-element/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Kth Largest Element",
+            "item": "https://takeitapart.app/algorithms/kth-largest-element/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Kth Largest Element</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Heaps</p>
+        <h1 class="pg-h1">Kth Largest Element</h1>
+        <p class="sub">Find the k-th biggest number.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Return the <code>k</code>-th largest number in <code>nums</code> (<code>k = 1</code> is the biggest). Repeated numbers count separately: in <code>[7, 7, 3]</code> the 2nd largest is <code>7</code>.</p>
+            <div class="pg-eg"><code>kth_largest([3, 2, 1, 5, 6, 4], 2)</code><i aria-hidden="true">→</i><code>5</code></div>
+            <div class="pg-eg"><code>kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4)</code><i aria-hidden="true">→</i><code>4</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Heaps: Always know the biggest">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><path d="M60 14 L38 34 M60 14 L82 34 M38 34 L28 52 M38 34 L48 52 M82 34 L72 52 M82 34 L92 52" stroke="var(--ink-4)" stroke-width="1.6"></path><circle cx="38" cy="34" r="5.5" fill="var(--ink-4)"></circle><circle cx="82" cy="34" r="5.5" fill="var(--ink-4)"></circle><circle cx="28" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="48" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="72" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="92" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="60" cy="14" r="8" fill="var(--accent)"><animate attributeName="r" values="7;9;7" dur="1.8s" repeatCount="indefinite"></animate></circle></svg>
+            <figcaption><b>Heaps.</b> Always know the biggest. A hospital waiting room: the most urgent patient is always seen next.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> kth_largest(nums, k):</code><span>take the numbers and k</span></div><div class="ln"><code>    nums = nums[:]</code><span>work on a copy</span></div><div class="ln"><code>    <b>for</b> _ <b>in</b> range(k - <i class="n">1</i>):</code><span>k - 1 times…</span></div><div class="ln"><code>        nums.remove(max(nums))</code><span>…find the biggest and throw it away (two scans!)</span></div><div class="ln"><code>    <b>return</b> max(nums)</code><span>now the biggest left is the answer</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Search engines keep the top 10 results out of millions of matches with exactly this: a heap that never holds more than 10. Apache Lucene (inside Elasticsearch) has its own little priority queue for it.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n log n)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>To find the 3rd largest, do you need the top 3 in order?</b></p>
+          <ul><li>Yes</li><li>No: only the smallest of the top 3</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>No: only the smallest of the top 3.</b> The 3rd largest <b>is</b> the smallest of the top 3. So keep the top k and always know their smallest.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>A new number arrives and you’re holding k. What do you drop?</b></p>
+          <ul><li>The biggest</li><li>The smallest of the k + 1</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>The smallest of the k + 1.</b> A min-heap of size k: push, and if it grows past k, pop the smallest. Its top is your answer. Same trick as “top 10 songs this hour” on a stream.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>You don’t care about the order of the top <code>k</code>. You only care about the smallest of them.</li><li>Keep a heap of the <code>k</code> biggest numbers seen so far. Its top (the smallest of them) is your answer.</li><li>For each <code>x</code>: <code>heappush(top, x)</code>; if <code>len(top) &gt; k</code>, <code>heappop(top)</code>. Return <code>top[0]</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> heapq</code><span>Python's heap tools</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> kth_largest(nums, k):</code><span>take the numbers and k</span></div><div class="ln"><code>    top = []</code><span>the k biggest so far; the smallest of them on top</span></div><div class="ln"><code>    <b>for</b> x <b>in</b> nums:</code><span>look at each number once</span></div><div class="ln"><code>        heapq.heappush(top, x)</code><span>add it</span></div><div class="ln"><code>        <b>if</b> len(top) &gt; k:</code><span>more than k?</span></div><div class="ln"><code>            heapq.heappop(top)</code><span>drop the smallest</span></div><div class="ln"><code>    <b>return</b> top[<i class="n">0</i>]</code><span>the smallest of the top k is the k-th largest</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/apache/lucene/blob/main/lucene/core/src/java/org/apache/lucene/util/PriorityQueue.java">Lucene’s PriorityQueue</a></li>
+          
+          
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=kth&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with heaps</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/last-stone-weight/"><b>Last Stone Weight</b><span>Smash the two heaviest stones until one is left.</span></a><a class="pg-card" href="/algorithms/top-k-frequent-elements/"><b>Top K Frequent Elements</b><span>Which k numbers show up the most?</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

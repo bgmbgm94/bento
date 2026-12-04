@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rotting Oranges, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Rot spreads each minute. How long until it’s everywhere? In a crate, 0 is empty, 1 is a fresh orange and 2 is a rotten one. Every minute, rotten oranges…" />
+    <meta property="og:title" content="Rotting Oranges, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Rot spreads each minute. How long until it’s everywhere? In a crate, 0 is empty, 1 is a fresh orange and 2 is a rotten one. Every minute, rotten oranges…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/rotting-oranges/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/rotting-oranges/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Rotting Oranges",
+      "description": "Rot spreads each minute. How long until it’s everywhere? In a crate, 0 is empty, 1 is a fresh orange and 2 is a rotten one. Every minute, rotten oranges rot their fresh neighbours (up, down, left, right). Return how many minutes until nothing is fresh, or -1 if some orange never rots.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Graphs & grids",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/rotting-oranges/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Rotting Oranges",
+            "item": "https://takeitapart.app/algorithms/rotting-oranges/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Rotting Oranges</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Graphs &amp; grids</p>
+        <h1 class="pg-h1">Rotting Oranges</h1>
+        <p class="sub">Rot spreads each minute. How long until it’s everywhere?</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>In a crate, <code>0</code> is empty, <code>1</code> is a fresh orange and <code>2</code> is a rotten one. Every minute, rotten oranges rot their fresh neighbours (up, down, left, right). Return how many minutes until nothing is fresh, or <code>-1</code> if some orange never rots.</p>
+            <div class="pg-eg"><code>minutes_to_rot([[2, 1, 1], [1, 1, 0], [0, 1, 1]])</code><i aria-hidden="true">→</i><code>4</code></div>
+            <div class="pg-eg"><code>minutes_to_rot([[2, 1, 1], [0, 1, 1], [1, 0, 1]])</code><i aria-hidden="true">→</i><code>-1</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Graphs &amp; grids: Spread out in rings">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="10" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="25" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="40" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="55" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="70" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="85" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="100" y="8" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="10" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="25" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="40" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="55" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.00;0.10;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="70" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="85" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="100" y="25" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="10" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="25" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="40" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="55" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.12;0.22;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="70" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.24;0.34;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="85" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.36;0.46;.85;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="100" y="42" width="12" height="14" rx="3" fill="var(--mint)"><animate attributeName="opacity" values=".12;.12;1;1;.12" keyTimes="0;0.48;0.58;.85;1" dur="3s" repeatCount="indefinite"></animate></rect></svg>
+            <figcaption><b>Graphs &amp; grids.</b> Spread out in rings. Drop a stone in a pond: the ripple reaches everything one step away, then two steps…</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> minutes_to_rot(grid):</code><span>take the crate: 0 empty, 1 fresh, 2 rotten</span></div><div class="ln"><code>    grid = [row[:] <b>for</b> row <b>in</b> grid]</code><span>work on a copy</span></div><div class="ln"><code>    minutes = <i class="n">0</i></code><span>the clock starts at 0</span></div><div class="ln"><code>    <b>while</b> <b>True</b>:</code><span>minute by minute</span></div><div class="ln"><code>        to_rot = []</code><span>fresh oranges that rot this minute</span></div><div class="ln"><code>        <b>for</b> r <b>in</b> range(len(grid)):</code><span>scan the whole crate, every minute</span></div><div class="ln"><code>            <b>for</b> c <b>in</b> range(len(grid[<i class="n">0</i>])):</code><span>every square</span></div><div class="ln"><code>                <b>if</b> grid[r][c] == <i class="n">1</i>:</code><span>a fresh orange</span></div><div class="ln"><code>                    <b>for</b> nr, nc <b>in</b> ((r + <i class="n">1</i>, c), (r - <i class="n">1</i>, c), (r, c + <i class="n">1</i>), (r, c - <i class="n">1</i>)):</code><span>its four neighbours</span></div><div class="ln"><code>                        <b>if</b> <i class="n">0</i> &lt;= nr &lt; len(grid) <b>and</b> <i class="n">0</i> &lt;= nc &lt; len(grid[<i class="n">0</i>]) <b>and</b> grid[nr][nc] == <i class="n">2</i>:</code><span>a rotten one?</span></div><div class="ln"><code>                            to_rot.append((r, c))</code><span>this orange will rot</span></div><div class="ln"><code>                            <b>break</b></code><span>no need to check more neighbours</span></div><div class="ln"><code>        <b>if</b> <b>not</b> to_rot:</code><span>nothing rotted this minute</span></div><div class="ln"><code>            <b>break</b></code><span>the spreading has stopped</span></div><div class="ln"><code>        <b>for</b> r, c <b>in</b> to_rot:</code><span>rot them all at once</span></div><div class="ln"><code>            grid[r][c] = <i class="n">2</i></code><span>now rotten</span></div><div class="ln"><code>        minutes += <i class="n">1</i></code><span>one more minute</span></div><div class="ln"><code>    fresh = any(<i class="n">1</i> <b>in</b> row <b>for</b> row <b>in</b> grid)</code><span>any fresh oranges left?</span></div><div class="ln"><code>    <b>return</b> -<i class="n">1</i> <b>if</b> fresh <b>else</b> minutes</code><span>stuck, or how long it took</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">This is how epidemics, rumours and computer viruses are modelled: “minutes” become “hops” across a network, and the same queue-of-rings tells you how fast something spreads.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🔥 boss</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>Each minute, which oranges can rot something new?</b></p>
+          <ul><li>Every rotten orange</li><li>Only the ones that went rotten last minute</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Only the ones that went rotten last minute.</b> Older rotten oranges have already rotted their neighbours. Only the newest edge of the rot matters.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>So what do you keep, instead of rescanning the crate every minute?</b></p>
+          <ul><li>A queue of newly rotten oranges, with their minute</li><li>A count of rotten oranges</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>A queue of newly rotten oranges, with their minute.</b> Breadth-first search from all rotten oranges at once: the queue holds the edge, in minute order. Same idea as the Infection round.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>The obvious way rescans the entire crate every single minute, even the parts where nothing is happening.</li><li>Only the oranges that <i>just</i> went rotten can rot anything new. Keep them in a queue, with the minute they rotted.</li><li>Put every rotten orange in a queue with minute 0. Pop one, rot its fresh neighbours at minute + 1, and add them to the queue.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>from</b> collections <b>import</b> deque</code><span>a queue that's quick at both ends</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> minutes_to_rot(grid):</code><span>take the crate: 0 empty, 1 fresh, 2 rotten</span></div><div class="ln"><code>    grid = [row[:] <b>for</b> row <b>in</b> grid]</code><span>work on a copy</span></div><div class="ln"><code>    queue = deque()</code><span>rotten oranges whose neighbours we still need to rot</span></div><div class="ln"><code>    fresh = <i class="n">0</i></code><span>how many fresh oranges there are</span></div><div class="ln"><code>    <b>for</b> r <b>in</b> range(len(grid)):</code><span>one scan to start</span></div><div class="ln"><code>        <b>for</b> c <b>in</b> range(len(grid[<i class="n">0</i>])):</code><span>every square</span></div><div class="ln"><code>            <b>if</b> grid[r][c] == <i class="n">2</i>:</code><span>rotten from the start</span></div><div class="ln"><code>                queue.append((r, c, <i class="n">0</i>))</code><span>it spreads from minute 0</span></div><div class="ln"><code>            <b>elif</b> grid[r][c] == <i class="n">1</i>:</code><span>fresh</span></div><div class="ln"><code>                fresh += <i class="n">1</i></code><span>count it</span></div><div class="ln"><code>    minutes = <i class="n">0</i></code><span>the latest minute anything rotted</span></div><div class="ln"><code>    <b>while</b> queue:</code><span>the rot spreads in rings</span></div><div class="ln"><code>        r, c, m = queue.popleft()</code><span>an orange that went rotten at minute m</span></div><div class="ln"><code>        <b>for</b> nr, nc <b>in</b> ((r + <i class="n">1</i>, c), (r - <i class="n">1</i>, c), (r, c + <i class="n">1</i>), (r, c - <i class="n">1</i>)):</code><span>its four neighbours</span></div><div class="ln"><code>            <b>if</b> <i class="n">0</i> &lt;= nr &lt; len(grid) <b>and</b> <i class="n">0</i> &lt;= nc &lt; len(grid[<i class="n">0</i>]) <b>and</b> grid[nr][nc] == <i class="n">1</i>:</code><span>a fresh one?</span></div><div class="ln"><code>                grid[nr][nc] = <i class="n">2</i></code><span>it rots…</span></div><div class="ln"><code>                fresh -= <i class="n">1</i></code><span>…one fewer fresh orange</span></div><div class="ln"><code>                minutes = m + <i class="n">1</i></code><span>…at minute m + 1</span></div><div class="ln"><code>                queue.append((nr, nc, m + <i class="n">1</i>))</code><span>and it will spread too</span></div><div class="ln"><code>    <b>return</b> -<i class="n">1</i> <b>if</b> fresh <b>else</b> minutes</code><span>stuck, or how long it took</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=oranges&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with graphs &amp; grids</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/flood-fill/"><b>Flood fill</b><span>Repaint a square and every connected square of its colour.</span></a><a class="pg-card" href="/algorithms/number-of-islands/"><b>Number of Islands</b><span>How many separate islands are on the map?</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

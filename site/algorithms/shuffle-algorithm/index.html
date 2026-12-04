@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Shuffle algorithms, explained with code you can run · Bento</title>
+    <meta name="description" content="Why Spotify made shuffle less random. True randomness puts three songs by the same artist in a row. People hated it. In a 2014 Spotify engineering blog…" />
+    <meta property="og:title" content="Shuffle algorithms, explained with code you can run · Bento" />
+    <meta property="og:description" content="Why Spotify made shuffle less random. True randomness puts three songs by the same artist in a row. People hated it. In a 2014 Spotify engineering blog…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/shuffle-algorithm/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/shuffle-algorithm/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Shuffle algorithms: Why Spotify made shuffle less random",
+      "description": "True randomness puts three songs by the same artist in a row. People hated it. In a 2014 Spotify engineering blog post (\"How to shuffle songs?\"), Lukáš Poláček explained that listeners complained shuffle was not random because truly random orders often clump songs by the same artist. Spotify…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "randomness",
+        "algorithms",
+        "user experience"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/shuffle-algorithm/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Shuffle algorithms",
+            "item": "https://takeitapart.app/algorithms/shuffle-algorithm/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Shuffle algorithms</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Counting &amp; data</p>
+        <h1 class="pg-h1">Shuffle algorithms</h1>
+        <p class="sub"><b>Why Spotify made shuffle less random.</b> True randomness puts three songs by the same artist in a row. People hated it.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="14" y="26" width="14" height="14" rx="4" fill="#ff8a5b"></rect><rect x="31.5" y="26" width="14" height="14" rx="4" fill="#ff8a5b"></rect><rect x="49" y="26" width="14" height="14" rx="4" fill="#ff8a5b"></rect><rect x="66.5" y="26" width="14" height="14" rx="4" fill="#a78bfa"></rect><rect x="84" y="26" width="14" height="14" rx="4" fill="#4cc9a0"></rect><rect x="101.5" y="26" width="14" height="14" rx="4" fill="#4cc9a0"></rect><rect x="119" y="26" width="14" height="14" rx="4" fill="#5aa9ff"></rect><rect x="136.5" y="26" width="14" height="14" rx="4" fill="#a78bfa"></rect><rect x="154" y="26" width="14" height="14" rx="4" fill="#a78bfa"></rect><rect x="171.5" y="26" width="14" height="14" rx="4" fill="#ff8a5b"></rect><rect x="14" y="66" width="14" height="14" rx="4" fill="#ff8a5b"></rect><rect x="31.5" y="66" width="14" height="14" rx="4" fill="#a78bfa"></rect><rect x="49" y="66" width="14" height="14" rx="4" fill="#4cc9a0"></rect><rect x="66.5" y="66" width="14" height="14" rx="4" fill="#ff8a5b"></rect><rect x="84" y="66" width="14" height="14" rx="4" fill="#5aa9ff"></rect><rect x="101.5" y="66" width="14" height="14" rx="4" fill="#a78bfa"></rect><rect x="119" y="66" width="14" height="14" rx="4" fill="#ff8a5b"></rect><rect x="136.5" y="66" width="14" height="14" rx="4" fill="#4cc9a0"></rect><rect x="154" y="66" width="14" height="14" rx="4" fill="#a78bfa"></rect><rect x="171.5" y="66" width="14" height="14" rx="4" fill="#ff8a5b"></rect><text x="14" y="20" font-size="8.5" fill="var(--ink-4)" font-family="ui-rounded">truly random</text><text x="14" y="60" font-size="8.5" fill="var(--ink-4)" font-family="ui-rounded">spread out</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Imagine you hit shuffle on a playlist and hear three songs in a row by the same artist. You'd think the app was broken. In 2014, Spotify engineer Lukáš Poláček wrote in the post &quot;How to shuffle songs?&quot; that listeners were complaining exactly this: shuffle didn't feel random.</p>
+        <p>The twist is that the shuffle was fine. Truly random orders often <b>clump</b> songs by the same artist, and people read clumps as a bug.</p>
+        <h2>The obvious way</h2>
+        <p>The standard truly-random shuffle is <b>Fisher–Yates</b>: walk the list and swap each song with a randomly chosen earlier spot. Every ordering is equally likely. That's the problem: orderings with two songs from one artist side by side are plentiful, so they show up often.</p>
+        <aside class="pg-term"><b>Fisher–Yates shuffle</b><span>A method that goes through a list swapping each item with a random position, making every order equally likely.</span><i>Like: Dealing a deck by repeatedly pulling random cards.</i></aside>
+        <h2>The clever idea</h2>
+        <p>Think of hanging photos on a wall. You wouldn't throw them up at random; you'd space each series evenly. Spotify did something like that: spread each artist's songs roughly evenly across the playlist, with <b>random offsets</b> so it still feels unpredictable. The post says it was inspired by <b>dithering</b>.</p>
+        <aside class="pg-term"><b>dithering</b><span>Adding a little controlled randomness so items spread out evenly instead of forming visible patterns or blobs.</span><i>Like: Sprinkling seeds across a field instead of dumping them in one pile.</i></aside>
+        <aside class="pg-term"><b>jitter</b><span>A small random nudge added to a value so things don't land in perfectly regular spots.</span><i>Like: Wobbling each fence post slightly so the row looks natural.</i></aside>
+        <p>My version below is a sketch of that idea, not Spotify's exact code. Each artist gets evenly spaced positions between 0 and 1, shifted by a random offset and nudged by jitter. Then we sort all songs by position.</p>
+        <h2>How the code does it</h2>
+        <p>Fisher–Yates is the fair shuffle: no artist is treated specially, so same-artist neighbours happen by pure chance. The counter checks each neighbouring pair and tallies matches, and the 200-trial loop averages that so one lucky shuffle doesn't fool us.</p>
+        <p>In the spread shuffle, Ada's 8 songs sit about every 1/8 of the way along, and Di's 2 sit about halfway apart. Then one sort merges everyone into a single order. Run it and compare the bars: the spread version should show far fewer back-to-back pairs, and the two grids show why it feels better.</p>
+        <h2>Trade-offs</h2>
+        <p>The spread shuffle is less random in the mathematical sense: some orders can barely appear, and it needs to know who the artist is for every song. Don't use it when you need true fairness, like drawing raffle winners or dealing cards. Use Fisher–Yates there.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Dithering-style spreading shows up in image rendering, where it avoids visible blobs of one colour, and in anywhere you want &quot;random but evenly mixed&quot;, like rotating ads or mixing quiz questions across topics.</p>
+        <div class="pg-q">
+          <p><b>An artist has 4 songs in a 20-song playlist. Roughly how far apart does the spread shuffle place them?</b></p>
+          <ul><li>Back to back</li><li>About every 5th song</li><li>Always at the very end</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>About every 5th song.</b> Gaps are 1/n of the playlist, so 4 songs means about 1/4 of 20, or roughly every 5 songs, with offset and jitter making it vary.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change counts to give Ada 12 songs</li><li>Set jitter 0.3 to 3</li><li>Raise trials from 200 to 1000</li><li>Remove the offset line's randomness</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>javascript, with what each line means beside it. It compares the clever way with a perfectly random shuffle.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code>const counts = { Ada: <i class="n">8</i>, Bo: <i class="n">6</i>, Cy: <i class="n">4</i>, Di: <i class="n">2</i> };</code><span>Say how many songs each artist has</span></div><div class="ln"><code>const playlist = Object.entries(counts).flatMap(([a, n]) =&gt; Array(n).fill(a));</code><span>Build a 20-song playlist, one name per song</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>function fisherYates(list) {</code><span>Define the truly random shuffle</span></div><div class="ln"><code>  const a = [...list];</code><span>Copy the list so the original stays safe</span></div><div class="ln"><code>  <b>for</b> (let i = a.length - <i class="n">1</i>; i &gt; <i class="n">0</i>; i--) {</code><span>Walk backwards from the last position</span></div><div class="ln"><code>    const j = Math.floor(Math.random() * (i + <i class="n">1</i>));</code><span>Pick a random spot at or before here</span></div><div class="ln"><code>    [a[i], a[j]] = [a[j], a[i]];</code><span>Swap the two songs</span></div><div class="ln"><code>  }</code><span></span></div><div class="ln"><code>  <b>return</b> a;</code><span>Hand back the shuffled copy</span></div><div class="ln"><code>}</code><span></span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>function spreadShuffle(list) {</code><span>Define the spread shuffle</span></div><div class="ln"><code>  const scored = [];</code><span>Start an empty list of scored songs</span></div><div class="ln"><code>  <b>for</b> (const artist of new Set(list)) {</code><span>For each artist in the playlist</span></div><div class="ln"><code>    const n = list.filter(s =&gt; s === artist).length;</code><span>Count how many songs they have</span></div><div class="ln"><code>    const offset = Math.random() / n;</code><span>Pick one random shift within a gap</span></div><div class="ln"><code>    <b>for</b> (let k = <i class="n">0</i>; k &lt; n; k++) {</code><span>For each of their songs</span></div><div class="ln"><code>      const jitter = (Math.random() - <i class="n">0.5</i>) * <i class="n">0.3</i> / n;</code><span>Make a small random nudge</span></div><div class="ln"><code>      scored.push({ artist, pos: k / n + offset + jitter });</code><span>Place it at an even spot plus shift</span></div><div class="ln"><code>    }</code><span></span></div><div class="ln"><code>  }</code><span></span></div><div class="ln"><code>  scored.sort((x, y) =&gt; x.pos - y.pos);</code><span>Sort all songs by their position</span></div><div class="ln"><code>  <b>return</b> scored.map(s =&gt; s.artist);</code><span>Return just the artist names</span></div><div class="ln"><code>}</code><span></span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>function clumps(order) {</code><span>Define a clump counter</span></div><div class="ln"><code>  let pairs = <i class="n">0</i>;</code><span>Start counting at zero</span></div><div class="ln"><code>  <b>for</b> (let i = <i class="n">1</i>; i &lt; order.length; i++) {</code><span>Look at each neighbouring pair</span></div><div class="ln"><code>    <b>if</b> (order[i] === order[i - <i class="n">1</i>]) pairs++;</code><span>If both songs share an artist, count it</span></div><div class="ln"><code>  }</code><span></span></div><div class="ln"><code>  <b>return</b> pairs;</code><span>Return the count</span></div><div class="ln"><code>}</code><span></span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>let randomTotal = <i class="n">0</i>, spreadTotal = <i class="n">0</i>;</code><span>Set up two running totals</span></div><div class="ln"><code><b>for</b> (let t = <i class="n">0</i>; t &lt; <i class="n">200</i>; t++) {</code><span>Repeat the experiment 200 times</span></div><div class="ln"><code>  randomTotal += clumps(fisherYates(playlist));</code><span>Add clumps from a random shuffle</span></div><div class="ln"><code>  spreadTotal += clumps(spreadShuffle(playlist));</code><span>Add clumps from a spread shuffle</span></div><div class="ln"><code>}</code><span></span></div><div class="ln"><code>show([randomTotal / <i class="n">200</i>, spreadTotal / <i class="n">200</i>], <i class="s">&quot;Avg back-to-back pairs: Fisher–Yates vs spread&quot;</i>);</code><span>Show both averages as bars</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>const rows = o =&gt; [o.slice(<i class="n">0</i>, <i class="n">10</i>), o.slice(<i class="n">10</i>)];</code><span>Split an order into two rows of ten</span></div><div class="ln"><code>show(rows(fisherYates(playlist)), <i class="s">&quot;Fisher–Yates sample&quot;</i>);</code><span>Show one random shuffle as a grid</span></div><div class="ln"><code>show(rows(spreadShuffle(playlist)), <i class="s">&quot;Spread sample&quot;</i>);</code><span>Show one spread shuffle as a grid</span></div></div>
+        <ul class="pg-notes"><li><b>the swap</b> <small>lines 6–8</small><span>Each position trades with a random spot at or before it. That gives every possible order the same chance, clumps included.</span></li><li><b>even gaps</b> <small>lines 16–17</small><span>An artist with n songs gets gaps of 1/n. The shared random offset slides the whole row, so the start differs every time.</span></li><li><b>jitter</b> <small>lines 19–20</small><span>Without jitter, the order would repeat in patterns. A small nudge keeps spacing even but not robotic.</span></li><li><b>sorting does the mixing</b> <small>line 23</small><span>Songs from different artists get interleaved simply because their positions land in between each other.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://engineering.atspotify.com/2014/02/how-to-shuffle-songs">engineering.atspotify.com: Shuffle algorithms</a></li>
+          
+          <li class="ask">Ask Bento: Why is Fisher–Yates truly fair?</li>
+          <li class="ask">Ask Bento: What does Array.sort do internally?</li>
+          <li class="ask">Ask Bento: How does image dithering work?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=shuffle&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on counting &amp; data</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/bloom-filter/"><b>Bloom filter</b><span>How Chrome checked millions of bad links without downloading them</span></a><a class="pg-card" href="/algorithms/pagerank/"><b>PageRank</b><span>PageRank: how Google decided which page matters</span></a><a class="pg-card" href="/algorithms/hyperloglog/"><b>HyperLogLog</b><span>How Reddit counts views without remembering every viewer</span></a><a class="pg-card" href="/algorithms/collaborative-filtering/"><b>Collaborative filtering</b><span>People like you also liked: the idea behind Netflix-style picks</span></a><a class="pg-card" href="/algorithms/audio-fingerprinting/"><b>Audio fingerprinting</b><span>How Shazam names a song from ten noisy seconds</span></a><a class="pg-card" href="/algorithms/file-deduplication/"><b>Chunking and deduplication</b><span>How Dropbox uploads a 1 GB file in a second</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

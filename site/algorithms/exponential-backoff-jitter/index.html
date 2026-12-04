@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Exponential backoff with jitter, explained with code you can run · Bento</title>
+    <meta name="description" content="Why AWS adds randomness to “try again”. When everyone retries on the same beat, they crash the server again together. A little randomness breaks the…" />
+    <meta property="og:title" content="Exponential backoff with jitter, explained with code you can run · Bento" />
+    <meta property="og:description" content="Why AWS adds randomness to “try again”. When everyone retries on the same beat, they crash the server again together. A little randomness breaks the…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/exponential-backoff-jitter/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/exponential-backoff-jitter/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Exponential backoff with jitter: Why AWS adds randomness to “try again”",
+      "description": "When everyone retries on the same beat, they crash the server again together. A little randomness breaks the rhythm. Marc Brooker’s AWS Architecture Blog post \"Exponential Backoff And Jitter\" (March 2015) shows that when many clients compete and retry, plain exponential backoff still sends retries…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "retries",
+        "randomness",
+        "load"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/exponential-backoff-jitter/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Exponential backoff with jitter",
+            "item": "https://takeitapart.app/algorithms/exponential-backoff-jitter/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Exponential backoff with jitter</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Safety nets</p>
+        <h1 class="pg-h1">Exponential backoff with jitter</h1>
+        <p class="sub"><b>Why AWS adds randomness to “try again”.</b> When everyone retries on the same beat, they crash the server again together. A little randomness breaks the rhythm.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M12 92 H188" stroke="var(--line-2)"></path><rect x="18" y="30" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="20" y="39" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="22" y="48" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="24" y="57" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="60" y="30" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="62" y="39" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="64" y="48" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="66" y="57" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="132" y="30" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="134" y="39" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="136" y="48" width="7" height="7" rx="2" fill="#ff8a5b" opacity=".8"></rect><rect x="16" y="70" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="31.5" y="67" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="47" y="64" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="62.5" y="61" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="78" y="58" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="93.5" y="55" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="109" y="69" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="124.5" y="66" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="140" y="63" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="155.5" y="60" width="7" height="7" rx="2" fill="#4cc9a0"></rect><rect x="171" y="57" width="7" height="7" rx="2" fill="#4cc9a0"></rect><text x="16" y="104" font-size="8.5" fill="var(--ink-3)">in step</text><text x="150" y="104" font-size="8.5" fill="#4cc9a0">spread out</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Picture a service run by Amazon Web Services that many clients call at once. Then it stumbles for a moment and gets overloaded. Every client that was turned away does the sensible thing: it <b>retries</b>.</p>
+        <p>Now the service is trying to recover while all those clients are knocking on the door again. Marc Brooker's 2015 AWS Architecture Blog post, <i>Exponential Backoff And Jitter</i>, is about this moment: many clients competing, all retrying.</p>
+        <h2>The obvious way</h2>
+        <p>Wait a little, then try again. To be polite, double the wait after each failure: this is <b>exponential backoff</b>. It sounds like it should spread the load out. It doesn't, because clients that failed together also wait the same time. They come back together, collide, fail together, and double together. The post shows that even with backoff, retries still arrive in synchronized clusters.</p>
+        <aside class="pg-term"><b>exponential backoff</b><span>After each failed try, wait twice as long as last time before trying again.</span><i>Like: Knocking, then waiting a minute, then two, then four.</i></aside>
+        <h2>The clever idea</h2>
+        <p>Imagine 100 people leaving a stadium through a few gates. If everyone says &quot;let's all try again in exactly 10 minutes,&quot; the crowd just re-forms at the gates. If each person picks their own random moment, the crowd thins into a trickle.</p>
+        <p>That's <b>jitter</b>: randomness added to the wait. With the post's &quot;Full Jitter,&quot; a client sleeps a random time between 0 and <code>min(cap, base * 2^attempt)</code>. The backoff ceiling still grows, but each client lands somewhere different below it. The post also compares &quot;Equal Jitter&quot; and &quot;Decorrelated Jitter&quot;, and finds the jittered approaches do much less total work.</p>
+        <aside class="pg-term"><b>jitter</b><span>A small random amount added to a wait so that clients stop acting in lockstep.</span><i>Like: Everyone picking their own moment instead of leaving on the bell.</i></aside>
+        <aside class="pg-term"><b>cap</b><span>A ceiling on the wait, so doubling never makes a client sleep absurdly long.</span><i>Like: A speed limiter on a car that keeps accelerating.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Every client calls at slot 0, but each slot serves only 10, so the capacity check turns the rest away. Each loser gets a longer wait from the doubling line, capped so it never explodes.</p>
+        <p>Then this one line is the whole experiment. Without jitter, every client that failed together gets the same wait, so they return together. With jitter, they scatter. The three charts show it: total calls first, then the plain run's tall spikes next to the jittered run's flatter spread. Fewer wasted calls means less work for the service. (One tweak: my random wait starts at 1 slot, not 0, because slot 0 has already passed in this simulation.)</p>
+        <h2>Trade-offs</h2>
+        <p>Jitter makes any single client's wait unpredictable: one might get lucky and return quickly, another might sleep near the cap. It also makes behaviour harder to debug, since no two runs look alike (that's why the code fixes a seed). And if only one client is ever retrying, there's no crowd to spread out, so jitter buys you little.</p>
+        <h2>Where else you’ll see it</h2>
+        <p>A 2023 update to the post notes this is still how AWS SDKs build resilient clients. The same idea fits any code that retries a shared service: API clients, queue workers, reconnecting apps.</p>
+        <div class="pg-q">
+          <p><b>Two clients fail together at slot 0 using plain exponential backoff (no jitter). When do they retry?</b></p>
+          <ul><li>At the same slot as each other</li><li>At random different slots</li><li>One right away, one later</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>At the same slot as each other.</b> Same failure time plus the same formula gives the same wait, so they stay in lockstep. Jitter is what breaks the tie.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Set CAPACITY to 100 and rerun</li><li>Change CAP from 64 to 512</li><li>Set BASE to 2, compare spikes</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with retrying on a fixed schedule (or plain exponential backoff).</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Borrow Python's random number tools</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>CLIENTS, CAPACITY, BASE, CAP = <i class="n">100</i>, <i class="n">10</i>, <i class="n">8</i>, <i class="n">64</i></code><span>Set clients, capacity, base wait, and cap</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> simulate(jitter):</code><span>Define one simulation, jitter on or off</span></div><div class="ln"><code>    random.seed(<i class="n">1</i>)</code><span>Fix the random seed for repeatable runs</span></div><div class="ln"><code>    due = {c: <i class="n">0</i> <b>for</b> c <b>in</b> range(CLIENTS)}</code><span>Every client's first call is at slot 0</span></div><div class="ln"><code>    tries = {c: <i class="n">0</i> <b>for</b> c <b>in</b> range(CLIENTS)}</code><span>Everyone starts with zero failed tries</span></div><div class="ln"><code>    load, calls = {}, <i class="n">0</i></code><span>Start an empty load log and call count</span></div><div class="ln"><code>    <b>while</b> due:</code><span>Keep going while any client still waits</span></div><div class="ln"><code>        slot = min(due.values())</code><span>Jump to the next slot someone calls</span></div><div class="ln"><code>        batch = [c <b>for</b> c <b>in</b> due <b>if</b> due[c] == slot]</code><span>Collect the clients calling in that slot</span></div><div class="ln"><code>        load[slot] = len(batch)</code><span>Record how many calls hit this slot</span></div><div class="ln"><code>        calls += len(batch)</code><span>Add them to the total call count</span></div><div class="ln"><code>        <b>for</b> i, c <b>in</b> enumerate(batch):</code><span>Walk through the callers in order</span></div><div class="ln"><code>            <b>if</b> i &lt; CAPACITY:</code><span>The first few fit within capacity</span></div><div class="ln"><code>                <b>del</b> due[c]</code><span>They succeed and leave the waiting list</span></div><div class="ln"><code>            <b>else</b>:</code><span>The rest are turned away</span></div><div class="ln"><code>                tries[c] += <i class="n">1</i></code><span>Count one more failed try</span></div><div class="ln"><code>                wait = min(CAP, BASE * <i class="n">2</i> ** tries[c])</code><span>Double the wait each time, up to cap</span></div><div class="ln"><code>                due[c] = slot + (random.randint(<i class="n">1</i>, wait) <b>if</b> jitter <b>else</b> wait)</code><span>Schedule retry: fixed wait, or random one</span></div><div class="ln"><code>    <b>return</b> calls, [load.get(s, <i class="n">0</i>) <b>for</b> s <b>in</b> range(<i class="n">60</i>)]</code><span>Return total calls and first 60 slots</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>plain_calls, plain_load = simulate(jitter=<b>False</b>)</code><span>Run the obvious way, no randomness</span></div><div class="ln"><code>jitter_calls, jitter_load = simulate(jitter=<b>True</b>)</code><span>Run the clever way, full jitter</span></div><div class="ln"><code>show([plain_calls, jitter_calls], <i class="s">&quot;total calls: plain vs jitter&quot;</i>)</code><span>Chart total calls side by side</span></div><div class="ln"><code>show(plain_load, <i class="s">&quot;plain: requests per slot&quot;</i>)</code><span>Chart the plain load per slot</span></div><div class="ln"><code>show(jitter_load, <i class="s">&quot;full jitter: requests per slot&quot;</i>)</code><span>Chart the jittered load per slot</span></div></div>
+        <ul class="pg-notes"><li><b>skip empty time</b> <small>lines 11–14</small><span>Instead of ticking through every slot, jump to the next slot where someone calls. Then log how busy it was.</span></li><li><b>the failure rule</b> <small>lines 16–18</small><span>A slot serves only CAPACITY requests. Anyone beyond that fails and must retry later.</span></li><li><b>the whole trick</b> <small>lines 20–21</small><span>Same ceiling both ways. Plain sleeps exactly that long; jitter sleeps a random 1 to that long.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">aws.amazon.com: Exponential backoff with jitter</a></li>
+          
+          <li class="ask">Ask Bento: What is Equal Jitter?</li>
+          <li class="ask">Ask Bento: What is Decorrelated Jitter?</li>
+          <li class="ask">Ask Bento: How do circuit breakers differ?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=jitter&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on safety nets</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/token-bucket/"><b>Token bucket rate limiting</b><span>Stripe’s token bucket: saying “slow down” politely</span></a><a class="pg-card" href="/algorithms/idempotency-keys/"><b>Idempotency keys</b><span>Idempotency keys: how Stripe avoids charging you twice</span></a><a class="pg-card" href="/algorithms/diffie-hellman/"><b>Diffie–Hellman key exchange</b><span>How WhatsApp agrees on a secret in public</span></a><a class="pg-card" href="/algorithms/chaos-engineering/"><b>Chaos engineering</b><span>Why Netflix breaks its own servers on purpose</span></a><a class="pg-card" href="/algorithms/proof-of-work/"><b>Proof of work</b><span>Bitcoin’s puzzle: making cheating too expensive</span></a><a class="pg-card" href="/algorithms/raft-consensus/"><b>Raft leader election</b><span>How Kubernetes’ database picks a leader</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How React works: its parts, in plain words · Bento</title>
+    <meta name="description" content="You describe what the screen should look like. React works out the smallest set of changes to make it so. The parts of React, one request followed…" />
+    <meta property="og:title" content="How React works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="You describe what the screen should look like. React works out the smallest set of changes to make it so. The parts of React, one request followed…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/react/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/react/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How React works",
+      "description": "You describe what the screen should look like. React works out the smallest set of changes to make it so.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "React",
+        "codeRepository": "https://github.com/facebook/react"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/react/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "React",
+            "item": "https://takeitapart.app/how/react/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>React</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · JavaScript library for building screens</p>
+        <h1 class="pg-h1">How React works</h1>
+        <p class="sub">You describe what the screen should look like. React works out the smallest set of changes to make it so.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> An editor with two drafts of a page: the one on screen and the one being rewritten. Only the differences get printed.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of React, in the order things flow">
+          <li>
+            <i aria-hidden="true">🧩</i>
+            <b>Your components</b>
+            <span>Functions that return what the screen should show.</span>
+            <a class="pg-file" href="https://github.com/facebook/react/tree/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/react">packages/react</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🌳</i>
+            <b>The reconciler</b>
+            <span>Keeps a tree of every component, re-runs the ones that changed, and compares old with new.</span>
+            <a class="pg-file" href="https://github.com/facebook/react/tree/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/react-reconciler">packages/react-reconciler</a>
+          </li>
+          <li>
+            <i aria-hidden="true">⏱️</i>
+            <b>The scheduler</b>
+            <span>Decides what to work on next, and stops every few milliseconds so the page stays responsive.</span>
+            <a class="pg-file" href="https://github.com/facebook/react/tree/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/scheduler">packages/scheduler</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🖥️</i>
+            <b>The DOM renderer</b>
+            <span>Turns the changes into real edits to the page, and listens for clicks and keys.</span>
+            <a class="pg-file" href="https://github.com/facebook/react/tree/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/react-dom-bindings">packages/react-dom-bindings</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: You call setCount(1)</h2>
+        <ol class="pg-steps">
+          <li><span>The hook writes down an update and its priority. Nothing on screen changes yet.</span><a class="pg-file" href="https://github.com/facebook/react/blob/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/react-reconciler/src/ReactFiberHooks.js">packages/react-reconciler/src/ReactFiberHooks.js</a></li>
+          <li><span>The root is marked as having work, and the scheduler queues it.</span><a class="pg-file" href="https://github.com/facebook/react/blob/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/scheduler/src/forks/Scheduler.js">packages/scheduler/src/forks/Scheduler.js</a></li>
+          <li><span>The work loop walks the tree. For each component that changed, it calls your function again.</span><a class="pg-file" href="https://github.com/facebook/react/blob/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/react-reconciler/src/ReactFiberWorkLoop.js">packages/react-reconciler/src/ReactFiberWorkLoop.js</a></li>
+          <li><span>What your function returned is compared with last time, child by child, and each difference is flagged.</span><a class="pg-file" href="https://github.com/facebook/react/blob/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/react-reconciler/src/ReactChildFiber.js">packages/react-reconciler/src/ReactChildFiber.js</a></li>
+          <li><span>When the whole tree is done, every flagged change is applied to the page in one go.</span><a class="pg-file" href="https://github.com/facebook/react/blob/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/react-reconciler/src/ReactFiberCommitWork.js">packages/react-reconciler/src/ReactFiberCommitWork.js</a></li>
+          <li><span>The DOM renderer makes the real edit: here, one piece of text.</span><a class="pg-file" href="https://github.com/facebook/react/blob/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js">packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js</a></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: Rendering can be paused</h2>
+        <p class="pg-clever">The work loop does one component at a time and asks <code>shouldYield()</code> between each. If about 5 milliseconds have passed, it stops and lets the browser handle a keypress or paint a frame, then carries on where it left off. That only works because React builds the next screen in a second tree and never touches the page until that tree is finished.</p>
+        <p><a class="pg-file" href="https://github.com/facebook/react/blob/1b7f0e2940856d3bf7aaf4be97b5f236691feec3/packages/react-reconciler/src/ReactFiberWorkLoop.js">packages/react-reconciler/src/ReactFiberWorkLoop.js</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>fiber</dt><dd>React’s own record of one component: its state, its children, and what changed.</dd></div>
+          <div><dt>render phase</dt><dd>Working out what changed. It can be paused or thrown away.</dd></div>
+          <div><dt>commit phase</dt><dd>Applying the changes to the page. It happens in one go.</dd></div>
+          <div><dt>hook</dt><dd>A way for a function component to keep something between renders. Hooks are stored in a list, in call order, which is why their order can’t change.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>Why can’t I call a hook inside an if?</li><li>What is a key for in a list?</li><li>How does useEffect know when to run?</li></ul>
+        <p>Open React in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take React apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=facebook/react&from=page">Open facebook/react in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Nothing to install, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-12-04 (<a href="https://github.com/facebook/react/tree/1b7f0e2940856d3bf7aaf4be97b5f236691feec3">commit 1b7f0e2</a>). React belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

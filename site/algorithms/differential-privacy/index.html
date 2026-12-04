@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Differential privacy, explained with code you can run · Bento</title>
+    <meta name="description" content="How Apple learns your favourite emoji without knowing it’s yours. Every phone fibs a little on purpose. Across millions of phones, the fibs cancel out…" />
+    <meta property="og:title" content="Differential privacy, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Apple learns your favourite emoji without knowing it’s yours. Every phone fibs a little on purpose. Across millions of phones, the fibs cancel out…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/differential-privacy/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/differential-privacy/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Differential privacy: How Apple learns your favourite emoji without knowing it’s yours",
+      "description": "Every phone fibs a little on purpose. Across millions of phones, the fibs cancel out and the truth appears. Apple’s Differential Privacy Team published \"Learning with Privacy at Scale\" (December 2017) describing how Apple uses local differential privacy: each device adds carefully calibrated noise…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "privacy",
+        "randomness",
+        "statistics"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/differential-privacy/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Differential privacy",
+            "item": "https://takeitapart.app/algorithms/differential-privacy/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Differential privacy</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Counting &amp; data</p>
+        <h1 class="pg-h1">Differential privacy</h1>
+        <p class="sub"><b>How Apple learns your favourite emoji without knowing it’s yours.</b> Every phone fibs a little on purpose. Across millions of phones, the fibs cancel out and the truth appears.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="14" y="26" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="22.6" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="31.2" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="39.8" y="26" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="48.4" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="57" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="65.6" y="26" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="74.19999999999999" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="82.8" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="91.39999999999999" y="26" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="100" y="26" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="108.6" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="117.19999999999999" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="125.8" y="26" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="134.39999999999998" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="143" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="151.6" y="26" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="160.2" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="168.79999999999998" y="26" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="177.4" y="26" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="14" y="38" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="22.6" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="31.2" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="39.8" y="38" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="48.4" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="57" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="65.6" y="38" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="74.19999999999999" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="82.8" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="91.39999999999999" y="38" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="100" y="38" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="108.6" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="117.19999999999999" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="125.8" y="38" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="134.39999999999998" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="143" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="151.6" y="38" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><rect x="160.2" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="168.79999999999998" y="38" width="6.5" height="9" rx="1.5" fill="var(--bg-3)"></rect><rect x="177.4" y="38" width="6.5" height="9" rx="1.5" fill="#ff8a5b"></rect><path d="M100 54 V66" stroke="var(--ink-3)" stroke-width="1.6"></path><rect x="40" y="72" width="120" height="12" rx="6" fill="var(--bg-3)"></rect><rect x="40" y="72" width="36" height="12" rx="6" fill="#4cc9a0"></rect><text x="100" y="102" font-size="8.5" text-anchor="middle" fill="var(--ink-3)">noisy answers, true total</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Apple wants the emoji keyboard to suggest the right emoji at the right moment. To do that, it needs to know which emojis people actually use. Apple's Differential Privacy Team has described using the same approach to find popular health data types and resource-heavy websites in Safari.</p>
+        <p>Your emoji history is personal, though. Apple's goal, described in the December 2017 paper <b>&quot;Learning with Privacy at Scale&quot;</b>, is to learn what's popular across everyone without learning what <i>you</i> in particular use.</p>
+        <h2>The obvious way</h2>
+        <p>The obvious plan is for every phone to upload its real answer, and for Apple to promise to keep the database safe. It works perfectly for counting. But the truth now sits on a server, where a breach, a leak, a subpoena or a curious employee could expose it. Everyone has to trust Apple <i>and</i> everything that ever touches that database, forever.</p>
+        <h2>The clever idea</h2>
+        <p>Imagine a survey that asks &quot;do you do something embarrassing?&quot; Before answering, you secretly flip a coin. Heads, you tell the truth. Tails, you flip again and say yes or no at random. Nobody can tell whether your &quot;yes&quot; is real or a coin. But the surveyor knows the coin rules, so across thousands of people they can subtract the coin's effect and recover the true share.</p>
+        <p>Apple calls its version <b>local differential privacy</b>: each device adds carefully calibrated noise <i>before</i> sending, so Apple doesn't have to trust itself with anyone's true data. Apple's real algorithms, such as the Private Count Mean Sketch, are more sophisticated. The code below uses the simplest version of the idea.</p>
+        <aside class="pg-term"><b>local differential privacy</b><span>Each device scrambles its own data with calibrated randomness before sending, so the server never sees true individual answers.</span><i>Like: Shredding your diary page with a known pattern before mailing it.</i></aside>
+        <aside class="pg-term"><b>randomized response</b><span>A survey trick where coin flips decide whether you answer truthfully or randomly, so any single answer is deniable.</span><i>Like: Rolling a secret die that decides if you can lie.</i></aside>
+        <aside class="pg-term"><b>noise</b><span>Deliberate randomness mixed into data to hide individual values while keeping the overall pattern.</span><i>Like: Static on a radio: one word is lost, but the song survives.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Everything private happens in device_report. Half the time the phone tells the truth, and otherwise it answers with a fresh coin flip. The server only ever sees what this function returns. Then estimate does the reverse: because yes answers are half truth plus a quarter pure luck, doubling the yes-share and subtracting 0.5 recovers the real share.</p>
+        <p>The chart from this line should show the raw noisy share sitting far from the truth, while the estimate lands close to it. The table at these lines puts both approaches side by side: exact but exposed, versus slightly off but deniable. The loop shows the error tending to shrink as the crowd grows, though a single run with one seed can wobble. Finally, the last lines check a single &quot;yes&quot;: a non-fan says yes 1 time in 4, so a report is never proof.</p>
+        <h2>Trade-offs</h2>
+        <p>The price is accuracy: the answer is an estimate, and you need a big crowd for the noise to wash out. Rare things are hard to spot, and small groups give shaky results. Don't use this when you need exact numbers about individuals, like billing, medical records or anything where one person's true value matters. It's built for questions about what's popular across many people.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Beyond emoji, Apple's described uses include popular health data types and resource-heavy websites in Safari. The same pattern of noise on the device, with patterns recovered in aggregate, appears anywhere a company wants crowd-level insight without holding raw personal data.</p>
+        <div class="pg-q">
+          <p><b>One phone reports &quot;yes, I use 😂 most&quot;. What can Apple safely conclude about that person?</b></p>
+          <ul><li>They definitely use 😂 the most</li><li>Nothing certain: non-fans say yes 1 time in 4</li><li>They definitely don't use 😂</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Nothing certain: non-fans say yes 1 time in 4.</b> A non-fan reports yes if the first flip is tails and the second says yes, which is 1 in 4. So a single yes is deniable, and only the crowd's average is meaningful.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change 0.30 to 0.60</li><li>Change random.seed(7) to another number</li><li>Make the truth probability 0.9 in device_report</li><li>Add 1000000 to the crowd sizes</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with collecting everyone’s real answer and promising to keep it safe.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Bring in the random tools</span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the dice so results repeat</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> device_report(truly_uses):</code><span>Each phone decides what to report</span></div><div class="ln"><code>    <b>if</b> random.random() &lt; <i class="n">0.5</i>:</code><span>Flip a coin: heads</span></div><div class="ln"><code>        <b>return</b> truly_uses</code><span>Heads: tell the truth</span></div><div class="ln"><code>    <b>return</b> random.random() &lt; <i class="n">0.5</i></code><span>Tails: answer yes or no randomly</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> estimate(reports):</code><span>Apple turns reports into an estimate</span></div><div class="ln"><code>    yes_share = sum(reports) / len(reports)</code><span>Count the share of yes answers</span></div><div class="ln"><code>    <b>return</b> <i class="n">2</i> * yes_share - <i class="n">0.5</i></code><span>Undo the coin's effect with math</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> simulate(n):</code><span>Build a pretend crowd of n users</span></div><div class="ln"><code>    truth = [random.random() &lt; <i class="n">0.30</i> <b>for</b> _ <b>in</b> range(n)]</code><span>Each truly likes 😂 with 30% chance</span></div><div class="ln"><code>    <b>return</b> truth, [device_report(t) <b>for</b> t <b>in</b> truth]</code><span>Every phone sends its noisy report</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>truth, noisy = simulate(<i class="n">10000</i>)</code><span>Simulate 10,000 users</span></div><div class="ln"><code>real = sum(truth) / <i class="n">10000</i></code><span>Compute the real 😂 share</span></div><div class="ln"><code>show([real, sum(noisy) / <i class="n">10000</i>, estimate(noisy)], <i class="s">&quot;true | raw noisy | estimated&quot;</i>)</code><span>Chart truth, raw noise, and estimate</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show([</code><span>Compare the two approaches side by side</span></div><div class="ln"><code>    {<i class="s">&quot;way&quot;</i>: <i class="s">&quot;obvious&quot;</i>, <i class="s">&quot;server learns&quot;</i>: <i class="s">&quot;user 0 uses 😂: &quot;</i> + str(truth[<i class="n">0</i>]), <i class="s">&quot;off by&quot;</i>: <i class="n">0</i>},</code><span>Obvious way: server sees the true answer</span></div><div class="ln"><code>    {<i class="s">&quot;way&quot;</i>: <i class="s">&quot;clever&quot;</i>, <i class="s">&quot;server learns&quot;</i>: <i class="s">&quot;report: &quot;</i> + str(noisy[<i class="n">0</i>]) + <i class="s">&quot; (maybe noise)&quot;</i>, <i class="s">&quot;off by&quot;</i>: round(abs(estimate(noisy) - real), <i class="n">3</i>)},</code><span>Clever way: server sees only a noisy report</span></div><div class="ln"><code>], <i class="s">&quot;obvious vs clever&quot;</i>)</code><span>Close the table</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>errors = []</code><span> Start a list of errors</span></div><div class="ln"><code><b>for</b> n <b>in</b> [<i class="n">100</i>, <i class="n">1000</i>, <i class="n">10000</i>, <i class="n">100000</i>]:</code><span>Try four crowd sizes</span></div><div class="ln"><code>    t, r = simulate(n)</code><span>Simulate a crowd of that size</span></div><div class="ln"><code>    errors.append(round(abs(estimate(r) - sum(t) / n), <i class="n">4</i>))</code><span>Record how far the estimate is off</span></div><div class="ln"><code>show(errors, <i class="s">&quot;error at 100, 1k, 10k, 100k users&quot;</i>)</code><span>Chart how the error changes</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>fans_who_said_yes = sum(<i class="n">1</i> <b>for</b> t, r <b>in</b> zip(truth, noisy) <b>if</b> t <b>and</b> r)</code><span>Find fans whose noisy report said yes</span></div><div class="ln"><code>print(<i class="s">&quot;Share of 'yes' reports from real fans:&quot;</i>, round(fans_who_said_yes / sum(noisy), <i class="n">2</i>))</code><span>Print how many yes reports are real</span></div><div class="ln"><code>print(<i class="s">&quot;A non-fan still says yes 1 time in 4, so one report proves nothing.&quot;</i>)</code><span>Print why one report proves nothing</span></div></div>
+        <ul class="pg-notes"><li><b>the coin game</b> <small>lines 4–7</small><span>Heads keeps the truth. Tails replaces it with a fresh coin flip. That's the whole privacy mechanism, running on each device.</span></li><li><b>undoing the noise</b> <small>lines 9–11</small><span>Yes-share = 0.5 × truth + 0.25. Rearranged, truth = 2 × yes-share − 0.5. Apple knows the rules, so it can subtract them.</span></li><li><b>the visible difference</b> <small>lines 21–24</small><span>The obvious way is exact but exposes user 0. The clever way is slightly off but reveals only a coin-flipped answer.</span></li><li><b>crowds cancel noise</b> <small>lines 26–30</small><span>Random errors push in both directions. With more users they tend to cancel, so the estimate tends to get closer to the truth.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://machinelearning.apple.com/research/learning-with-privacy-at-scale">machinelearning.apple.com: Differential privacy</a></li>
+          
+          <li class="ask">Ask Bento: What does epsilon mean in differential privacy?</li>
+          <li class="ask">Ask Bento: Why is the Count Mean Sketch needed?</li>
+          <li class="ask">Ask Bento: Can noise ever be removed by an attacker?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=dp&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on counting &amp; data</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/bloom-filter/"><b>Bloom filter</b><span>How Chrome checked millions of bad links without downloading them</span></a><a class="pg-card" href="/algorithms/pagerank/"><b>PageRank</b><span>PageRank: how Google decided which page matters</span></a><a class="pg-card" href="/algorithms/hyperloglog/"><b>HyperLogLog</b><span>How Reddit counts views without remembering every viewer</span></a><a class="pg-card" href="/algorithms/collaborative-filtering/"><b>Collaborative filtering</b><span>People like you also liked: the idea behind Netflix-style picks</span></a><a class="pg-card" href="/algorithms/audio-fingerprinting/"><b>Audio fingerprinting</b><span>How Shazam names a song from ten noisy seconds</span></a><a class="pg-card" href="/algorithms/shuffle-algorithm/"><b>Shuffle algorithms</b><span>Why Spotify made shuffle less random</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

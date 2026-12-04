@@ -1,6 +1,7 @@
 // The web version's way in (takeitapart.app/try): finishing a sign-in you came back from and picking up what you were
-// doing, or opening what a shared link names: a project (?repo=owner/name), a daily puzzle (?daily=12) or a system
-// design (?design=payments).
+// doing, or opening what a link names: a project (?repo=owner/name), a daily puzzle (?daily=12), a system design
+// (?design=payments), or what a page on takeitapart.app explains: a puzzle (?puzzle=twosum) or a clever idea
+// (?idea=bloom).
 import { useEffect, useRef, useState } from 'react';
 import { used, WEB } from '../web.js';
 import { parseRepo } from '../ui/Explore.jsx';
@@ -10,6 +11,8 @@ export default function useWebStart({
   openRepo,
   openDaily,
   openDesign,
+  openPuzzleId,
+  openIdeaId,
   refreshProviders,
 }) {
   const ran = useRef(false);
@@ -19,14 +22,19 @@ export default function useWebStart({
     ran.current = true;
     const asked = new URLSearchParams(location.search);
     const shared = parseRepo(asked.get('repo') || '');
-    // a puzzle or a design someone sent: it opens there (and the tour stays out of the way: Showcase.firstVisit)
-    const daily = asked.get('daily');
-    const design = asked.get('design');
-    if (daily || design) {
+    // something a link names: it opens there (and the tour stays out of the way: Showcase.firstVisit)
+    const openers = {
+      daily: openDaily,
+      design: openDesign,
+      puzzle: openPuzzleId,
+      idea: openIdeaId,
+    };
+    const kind = Object.keys(openers).find((k) => asked.get(k));
+    if (kind) {
+      const id = asked.get(kind);
       history.replaceState(history.state, '', location.pathname);
-      used(daily ? 'from-daily' : 'from-design');
-      if (daily) openDaily(daily);
-      else openDesign(design);
+      used(`from-${kind}`);
+      openers[kind](id);
     }
     import('../web/ai.js').then(async ({ finishSignIn }) => {
       const back = await finishSignIn();

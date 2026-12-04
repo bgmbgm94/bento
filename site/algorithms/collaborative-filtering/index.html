@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Collaborative filtering, explained with code you can run · Bento</title>
+    <meta name="description" content="People like you also liked: the idea behind Netflix-style picks. You don’t need to understand movies to recommend them. You need to understand people who…" />
+    <meta property="og:title" content="Collaborative filtering, explained with code you can run · Bento" />
+    <meta property="og:description" content="People like you also liked: the idea behind Netflix-style picks. You don’t need to understand movies to recommend them. You need to understand people who…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/collaborative-filtering/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/collaborative-filtering/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Collaborative filtering: People like you also liked: the idea behind Netflix-style picks",
+      "description": "You don’t need to understand movies to recommend them. You need to understand people who watch them. Collaborative filtering recommends items liked by users with similar tastes. Netflix ran the Netflix Prize (2006–2009), a $1M competition to improve its rating predictions by 10%; winning…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "similarity",
+        "vectors",
+        "recommendations"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/collaborative-filtering/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Collaborative filtering",
+            "item": "https://takeitapart.app/algorithms/collaborative-filtering/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Collaborative filtering</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Counting &amp; data</p>
+        <h1 class="pg-h1">Collaborative filtering</h1>
+        <p class="sub"><b>People like you also liked: the idea behind Netflix-style picks.</b> You don’t need to understand movies to recommend them. You need to understand people who watch them.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="30" y="10" width="13" height="12" rx="3" fill="var(--bg-3)"></rect><rect x="46" y="10" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 54%, var(--panel))"></rect><rect x="62" y="10" width="13" height="12" rx="3" fill="var(--bg-3)"></rect><rect x="78" y="10" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 54%, var(--panel))"></rect><rect x="94" y="10" width="13" height="12" rx="3" fill="var(--bg-3)"></rect><rect x="110" y="10" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 54%, var(--panel))"></rect><rect x="126" y="10" width="13" height="12" rx="3" fill="var(--bg-3)"></rect><rect x="142" y="10" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 54%, var(--panel))"></rect><rect x="158" y="10" width="13" height="12" rx="3" fill="var(--bg-3)"></rect><rect x="30" y="25" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 18%, var(--panel))"></rect><rect x="46" y="25" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 72%, var(--panel))"></rect><rect x="62" y="25" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 18%, var(--panel))"></rect><rect x="78" y="25" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 72%, var(--panel))"></rect><rect x="94" y="25" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 18%, var(--panel))"></rect><rect x="110" y="25" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 72%, var(--panel))"></rect><rect x="126" y="25" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 18%, var(--panel))"></rect><rect x="142" y="25" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 72%, var(--panel))"></rect><rect x="158" y="25" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 18%, var(--panel))"></rect><rect x="30" y="40" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 36%, var(--panel))"></rect><rect x="46" y="40" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 90%, var(--panel))"></rect><rect x="62" y="40" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 36%, var(--panel))"></rect><rect x="78" y="40" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 90%, var(--panel))"></rect><rect x="94" y="40" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 36%, var(--panel))"></rect><rect x="110" y="40" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 90%, var(--panel))"></rect><rect x="126" y="40" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 36%, var(--panel))"></rect><rect x="142" y="40" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 90%, var(--panel))"></rect><rect x="158" y="40" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 36%, var(--panel))"></rect><rect x="30" y="55" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 54%, var(--panel))"></rect><rect x="46" y="55" width="13" height="12" rx="3" fill="var(--bg-3)"></rect><rect x="62" y="55" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 54%, var(--panel))"></rect><rect x="78" y="55" width="13" height="12" rx="3" fill="var(--bg-3)"></rect><rect x="94" y="55" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 54%, var(--panel))"></rect><rect x="110" y="55" width="13" height="12" rx="3" fill="var(--bg-3)"></rect><rect x="126" y="55" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 54%, var(--panel))"></rect><rect x="142" y="55" width="13" height="12" rx="3" fill="var(--bg-3)"></rect><rect x="158" y="55" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 54%, var(--panel))"></rect><rect x="30" y="70" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 72%, var(--panel))"></rect><rect x="46" y="70" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 18%, var(--panel))"></rect><rect x="62" y="70" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 72%, var(--panel))"></rect><rect x="78" y="70" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 18%, var(--panel))"></rect><rect x="94" y="70" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 72%, var(--panel))"></rect><rect x="110" y="70" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 18%, var(--panel))"></rect><rect x="126" y="70" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 72%, var(--panel))"></rect><rect x="142" y="70" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 18%, var(--panel))"></rect><rect x="158" y="70" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 72%, var(--panel))"></rect><rect x="30" y="85" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 90%, var(--panel))"></rect><rect x="46" y="85" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 36%, var(--panel))"></rect><rect x="62" y="85" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 90%, var(--panel))"></rect><rect x="78" y="85" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 36%, var(--panel))"></rect><rect x="94" y="85" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 90%, var(--panel))"></rect><rect x="110" y="85" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 36%, var(--panel))"></rect><rect x="126" y="85" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 90%, var(--panel))"></rect><rect x="142" y="85" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 36%, var(--panel))"></rect><rect x="158" y="85" width="13" height="12" rx="3" fill="color-mix(in srgb, #ff8a5b 90%, var(--panel))"></rect><rect x="27" y="52" width="147" height="17" rx="4" fill="none" stroke="#a78bfa" stroke-width="1.5"></rect></svg></figure>
+        <h2>The problem</h2>
+        <p>Open a streaming app and you face a huge catalogue and a few seconds of patience. Nobody can browse it all. The service has to guess which few titles you'd enjoy, and it has to guess for each member separately.</p>
+        <p>Netflix cared enough about this to run the <b>Netflix Prize</b> (2006–2009): a $1M competition to improve its rating predictions by 10%. Predicting what you'd rate a title you haven't seen was the core puzzle.</p>
+        <h2>The obvious way</h2>
+        <p>Just recommend whatever is most popular: average everyone's ratings and show the top title. It's easy, and it works for nobody in particular. A sci-fi fan gets the romance everyone else loved, because the average has no idea who is asking.</p>
+        <h2>The clever idea</h2>
+        <p>Think of asking a friend for a movie tip. You don't poll the whole town. You ask the friend whose taste matches yours, the one who loved the same films you did. Now do that with math: find members whose past ratings look like yours, then borrow their opinions about what you haven't seen.</p>
+        <aside class="pg-term"><b>collaborative filtering</b><span>Recommending items to you based on what people with tastes similar to yours liked.</span><i>Like: Asking the friend who always shares your taste.</i></aside>
+        <p>To measure &quot;similar taste&quot; we treat each person's ratings as an arrow and check whether two arrows point the same way. That score is <b>cosine similarity</b>: near 1 means alike, near 0 means unrelated.</p>
+        <aside class="pg-term"><b>cosine similarity</b><span>A score from 0 to 1 for how closely two lists of ratings point in the same direction.</span><i>Like: Two compasses pointing the same way, however far apart.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Maya loves space and robots and dislikes romance. The cosine function gives Ben and Cleo scores near 1 for her, and Dev, Eli and Fay (romance and comedy fans) much lower ones. That's the &quot;friend with your taste&quot; step, done with numbers.</p>
+        <p>Then the prediction asks only Maya's closest twins who saw the title, and averages their ratings, weighting closer twins more. Compare it with the popular score, which just averages everyone. Run it and look at the two charts: popularity picks Cold Case (3.75), while Maya's twins give Star Run about 5.</p>
+        <h2>Trade-offs</h2>
+        <p>A newcomer has no ratings, so there are no twins to find (the &quot;cold start&quot; problem), and comparing every pair of members gets costly as they grow. The Netflix Prize shows the other side: winning approaches blended many models, notably <b>matrix factorisation</b>, yet Netflix has said it ultimately did not deploy the full winning <b>ensemble</b> because of engineering cost. Real systems use many signals, so treat this as one ingredient.</p>
+        <aside class="pg-term"><b>matrix factorisation</b><span>Squeezing a big table of ratings into short lists of hidden taste traits for each person and title.</span><i>Like: Describing everyone's taste with a few sliders instead of a thousand votes.</i></aside>
+        <aside class="pg-term"><b>ensemble</b><span>A prediction made by blending the answers of many different models instead of trusting one.</span><i>Like: Asking a panel of judges and averaging their scores.</i></aside>
+        <h2>Where else you’ll see it</h2>
+        <p>The same &quot;people like you&quot; trick shows up in music playlists, online shops' &quot;customers also bought&quot; shelves, and book suggestions. Anywhere many people rate or choose from many items, similar tastes can fill in the blanks.</p>
+        <div class="pg-q">
+          <p><b>Why does the clever method pick Star Run for Maya when &quot;popular&quot; picks Cold Case?</b></p>
+          <ul><li>It listens most to people whose past ratings match Maya's</li><li>It picks the title with the most ratings overall</li><li>It picks whichever title has the lowest average</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>It listens most to people whose past ratings match Maya's.</b> Ben and Cleo rate like Maya and both gave Star Run a 5. Popularity averages everyone, including people with opposite taste.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change k=2 to k=4 in predict</li><li>Make Dev's ratings match Maya's</li><li>Set Maya's Love Letters rating to 5</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with recommending the most popular titles.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> math</code><span>Bring in the math toolbox</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>titles = [<i class="s">&quot;Space Saga&quot;</i>, <i class="s">&quot;Star Run&quot;</i>, <i class="s">&quot;Robo Pals&quot;</i>, <i class="s">&quot;Love Letters&quot;</i>,</code><span>List the eight titles</span></div><div class="ln"><code>          <i class="s">&quot;Chef Wars&quot;</i>, <i class="s">&quot;Laugh Riot&quot;</i>, <i class="s">&quot;Cold Case&quot;</i>, <i class="s">&quot;Dark Manor&quot;</i>]</code><span>Finish the title list</span></div><div class="ln"><code>names = [<i class="s">&quot;Maya&quot;</i>, <i class="s">&quot;Ben&quot;</i>, <i class="s">&quot;Cleo&quot;</i>, <i class="s">&quot;Dev&quot;</i>, <i class="s">&quot;Eli&quot;</i>, <i class="s">&quot;Fay&quot;</i>]</code><span>List the six people</span></div><div class="ln"><code>N = <b>None</b></code><span>Let N mean no rating</span></div><div class="ln"><code>R = [[<i class="n">5</i>, N, <i class="n">5</i>, <i class="n">1</i>, N, <i class="n">2</i>, N, N],</code><span>Maya's ratings, one per title</span></div><div class="ln"><code>     [<i class="n">5</i>, <i class="n">5</i>, <i class="n">4</i>, <i class="n">2</i>, <i class="n">1</i>, N, <i class="n">2</i>, N],</code><span>Ben's ratings</span></div><div class="ln"><code>     [<i class="n">4</i>, <i class="n">5</i>, <i class="n">5</i>, N, <i class="n">2</i>, <i class="n">1</i>, N, <i class="n">2</i>],</code><span>Cleo's ratings</span></div><div class="ln"><code>     [<i class="n">1</i>, N, <i class="n">2</i>, <i class="n">5</i>, <i class="n">5</i>, <i class="n">4</i>, <i class="n">4</i>, N],</code><span>Dev's ratings</span></div><div class="ln"><code>     [<i class="n">2</i>, <i class="n">1</i>, N, <i class="n">5</i>, <i class="n">4</i>, <i class="n">5</i>, <i class="n">5</i>, <i class="n">3</i>],</code><span>Eli's ratings</span></div><div class="ln"><code>     [N, <i class="n">2</i>, <i class="n">1</i>, <i class="n">4</i>, <i class="n">5</i>, <i class="n">5</i>, <i class="n">4</i>, <i class="n">4</i>]]</code><span>Fay's ratings; table ends</span></div><div class="ln"><code>show([[v <b>or</b> <i class="n">0</i> <b>for</b> v <b>in</b> row] <b>for</b> row <b>in</b> R], <i class="s">&quot;ratings (0 = unseen)&quot;</i>)</code><span>Draw the ratings as a grid</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> cosine(a, b):</code><span>Define similarity between two rating rows</span></div><div class="ln"><code>    both = [(x, y) <b>for</b> x, y <b>in</b> zip(a, b) <b>if</b> x <b>and</b> y]</code><span>Keep only titles both people rated</span></div><div class="ln"><code>    <b>if</b> <b>not</b> both:</code><span>If they share nothing,</span></div><div class="ln"><code>        <b>return</b> <i class="n">0</i></code><span>call them unrelated (zero)</span></div><div class="ln"><code>    dot = sum(x * y <b>for</b> x, y <b>in</b> both)</code><span>Multiply matching ratings and add up</span></div><div class="ln"><code>    na = math.sqrt(sum(x * x <b>for</b> x, _ <b>in</b> both))</code><span>Measure the first person's rating length</span></div><div class="ln"><code>    nb = math.sqrt(sum(y * y <b>for</b> _, y <b>in</b> both))</code><span>Measure the second person's length</span></div><div class="ln"><code>    <b>return</b> dot / (na * nb)</code><span>Divide: closer to 1 means more alike</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>sims = {u: cosine(R[<i class="n">0</i>], R[u]) <b>for</b> u <b>in</b> range(<i class="n">1</i>, <i class="n">6</i>)}</code><span>Score everyone's similarity to Maya</span></div><div class="ln"><code>show({names[u]: round(s, <i class="n">2</i>) <b>for</b> u, s <b>in</b> sims.items()}, <i class="s">&quot;similarity to Maya&quot;</i>)</code><span>Show those scores in a table</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> popular(t):</code><span>Define the obvious popularity score</span></div><div class="ln"><code>    col = [row[t] <b>for</b> row <b>in</b> R[<i class="n">1</i>:] <b>if</b> row[t]]</code><span>Collect everyone else's ratings for the title</span></div><div class="ln"><code>    <b>return</b> sum(col) / len(col)</code><span>Return their plain average</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> predict(t, k=<i class="n">2</i>):</code><span>Define the clever prediction</span></div><div class="ln"><code>    fans = sorted((u <b>for</b> u <b>in</b> sims <b>if</b> R[u][t]), key=<b>lambda</b> u: -sims[u])[:k]</code><span>Find the most similar people who rated it</span></div><div class="ln"><code>    <b>return</b> sum(sims[u] * R[u][t] <b>for</b> u <b>in</b> fans) / sum(sims[u] <b>for</b> u <b>in</b> fans)</code><span>Average their ratings, trusting closer twins more</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>unseen = [t <b>for</b> t, v <b>in</b> enumerate(R[<i class="n">0</i>]) <b>if</b> v <b>is</b> <b>None</b>]</code><span>Find titles Maya hasn't rated</span></div><div class="ln"><code>print(<i class="s">&quot;Maya hasn't seen:&quot;</i>, [titles[t] <b>for</b> t <b>in</b> unseen])</code><span>Print those titles</span></div><div class="ln"><code>show([round(popular(t), <i class="n">2</i>) <b>for</b> t <b>in</b> unseen], <i class="s">&quot;obvious: popular&quot;</i>)</code><span>Chart the popularity scores</span></div><div class="ln"><code>show([round(predict(t), <i class="n">2</i>) <b>for</b> t <b>in</b> unseen], <i class="s">&quot;clever: people like Maya&quot;</i>)</code><span>Chart the personalised predictions</span></div><div class="ln"><code>print(<i class="s">&quot;Popular pick:&quot;</i>, titles[max(unseen, key=popular)])</code><span>Print the popular winner</span></div><div class="ln"><code>print(<i class="s">&quot;Clever pick:&quot;</i>, titles[max(unseen, key=predict)])</code><span>Print the clever winner</span></div></div>
+        <ul class="pg-notes"><li><b>only shared titles</b> <small>lines 16–18</small><span>A missing rating isn't a zero. Compare two people only where both spoke, or gaps would fake a difference.</span></li><li><b>pattern, not size</b> <small>line 22</small><span>Dividing by both lengths leaves just the direction of the ratings. 1 means same pattern, near 0 means unrelated.</span></li><li><b>top k neighbours</b> <small>lines 32–33</small><span>Only the k closest taste-twins who saw the title vote, and closer twins get bigger weight.</span></li><li><b>same question, two answers</b> <small>lines 37–38</small><span>Both charts cover the same unseen titles in the same order, so the bars line up for comparison.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://en.wikipedia.org/wiki/Netflix_Prize">en.wikipedia.org: Collaborative filtering</a></li>
+          
+          <li class="ask">Ask Bento: What is matrix factorisation, simply?</li>
+          <li class="ask">Ask Bento: How does the cold start problem work?</li>
+          <li class="ask">Ask Bento: Why square-root in cosine similarity?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=recs&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on counting &amp; data</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/bloom-filter/"><b>Bloom filter</b><span>How Chrome checked millions of bad links without downloading them</span></a><a class="pg-card" href="/algorithms/pagerank/"><b>PageRank</b><span>PageRank: how Google decided which page matters</span></a><a class="pg-card" href="/algorithms/hyperloglog/"><b>HyperLogLog</b><span>How Reddit counts views without remembering every viewer</span></a><a class="pg-card" href="/algorithms/audio-fingerprinting/"><b>Audio fingerprinting</b><span>How Shazam names a song from ten noisy seconds</span></a><a class="pg-card" href="/algorithms/shuffle-algorithm/"><b>Shuffle algorithms</b><span>Why Spotify made shuffle less random</span></a><a class="pg-card" href="/algorithms/file-deduplication/"><b>Chunking and deduplication</b><span>How Dropbox uploads a 1 GB file in a second</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

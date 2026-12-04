@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Approximate LRU eviction, explained with code you can run · Bento</title>
+    <meta name="description" content="How Redis decides what to forget. When memory is full, throw out what nobody has touched in a while. Roughly. Caches keep popular data in fast memory.…" />
+    <meta property="og:title" content="Approximate LRU eviction, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Redis decides what to forget. When memory is full, throw out what nobody has touched in a while. Roughly. Caches keep popular data in fast memory.…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/lru-eviction/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/lru-eviction/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Approximate LRU eviction: How Redis decides what to forget",
+      "description": "When memory is full, throw out what nobody has touched in a while. Roughly. Caches keep popular data in fast memory. When full, an eviction policy picks what to remove; least-recently-used (LRU) removes the item untouched for longest. Redis documents that its LRU is approximated: instead of…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "caching",
+        "eviction",
+        "sampling"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/lru-eviction/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Approximate LRU eviction",
+            "item": "https://takeitapart.app/algorithms/lru-eviction/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Approximate LRU eviction</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Huge scale</p>
+        <h1 class="pg-h1">Approximate LRU eviction</h1>
+        <p class="sub"><b>How Redis decides what to forget.</b> When memory is full, throw out what nobody has touched in a while. Roughly.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="30" y="44" width="20" height="24" rx="5" fill="#fde0df" stroke="#e5484d" stroke-dasharray="3 2"></rect><rect x="54" y="44" width="20" height="24" rx="5" fill="color-mix(in srgb, #5aa9ff 37%, var(--panel))" stroke="none" stroke-dasharray="3 2"></rect><rect x="78" y="44" width="20" height="24" rx="5" fill="color-mix(in srgb, #5aa9ff 49%, var(--panel))" stroke="none" stroke-dasharray="3 2"></rect><rect x="102" y="44" width="20" height="24" rx="5" fill="color-mix(in srgb, #5aa9ff 61%, var(--panel))" stroke="none" stroke-dasharray="3 2"></rect><rect x="126" y="44" width="20" height="24" rx="5" fill="color-mix(in srgb, #5aa9ff 73%, var(--panel))" stroke="none" stroke-dasharray="3 2"></rect><rect x="150" y="44" width="20" height="24" rx="5" fill="color-mix(in srgb, #5aa9ff 85%, var(--panel))" stroke="none" stroke-dasharray="3 2"></rect><path d="M40 40 C 40 20, 20 20, 14 30" stroke="#e5484d" fill="none" stroke-width="1.3"></path><text x="100" y="88" font-size="9" fill="var(--ink-3)" text-anchor="middle" font-family="ui-rounded">oldest ← · → newest</text><path d="M178 56 h12" stroke="#4cc9a0" stroke-width="2"></path></svg></figure>
+        <h2>The problem</h2>
+        <p>Redis is a <b>cache</b>: it keeps popular data in fast memory so apps don't have to fetch it from somewhere slower. But memory is finite. Eventually it fills up, and every new key that arrives forces a question: what do we throw away?</p>
+        <aside class="pg-term"><b>cache</b><span>A small, fast store holding copies of data that is likely to be asked for again.</span><i>Like: Your desk, versus the filing cabinet down the hall.</i></aside>
+        <p>The rule for picking a victim is called an <b>eviction policy</b>. A popular choice is <b>least-recently-used (LRU)</b>: remove the item that has gone untouched the longest. The bet is that if nobody has asked for it in ages, nobody will soon.</p>
+        <aside class="pg-term"><b>eviction policy</b><span>The rule a full cache uses to choose which stored item to remove next.</span><i>Like: A librarian's rule for which book leaves the shelf.</i></aside>
+        <aside class="pg-term"><b>LRU</b><span>Least-recently-used: when space runs out, remove the item that was touched longest ago.</span><i>Like: Cleaning out the fridge, starting with what you haven't opened in ages.</i></aside>
+        <h2>The obvious way</h2>
+        <p>Keep every key in a perfect list, ordered from most to least recently used. Each read moves that key to the front, and eviction takes the one at the back. It's exactly right, but it means tracking a full ordering of <b>all</b> keys and reshuffling it on every single access. That's extra memory and extra work spent on bookkeeping instead of serving data.</p>
+        <h2>The clever idea</h2>
+        <p>Redis documents that its LRU is <b>approximated</b>. It doesn't keep a perfect ordering. When it must evict, it <b>samples</b> a few keys (<code>maxmemory-samples</code>, default 5) and evicts the oldest one <i>in that sample</i>. Think of picking 5 random milk cartons from a huge fridge and tossing the one with the oldest date. It's not guaranteed the oldest in the fridge, but it's usually very old.</p>
+        <aside class="pg-term"><b>sampling</b><span>Looking at a small random handful of items instead of examining all of them.</span><i>Like: Tasting one spoonful to judge the whole pot of soup.</i></aside>
+        <p>Redis documents this as close to true LRU at far lower memory cost. Let's check that claim ourselves: 2000 requests, 100 possible keys, a cache that holds only 20, and a few keys that are much more popular than the rest.</p>
+        <h2>How the code does it</h2>
+        <p>Both caches see the identical 2000 requests, so the contest is fair. The perfect one uses an <code>OrderedDict</code>: every hit moves the key to the end, so the front is always the true oldest.</p>
+        <p>The sampled one keeps no order at all, just a last-used timestamp per key. When full, it grabs 5 random keys and takes the stalest. Run it: the bars for exact and sampled should sit very close, and both dwarf the no-cache bar of 0.</p>
+        <h2>Trade-offs</h2>
+        <p>Sampling is sometimes wrong: it can evict a key that was fairly recent because all five candidates happened to be recent too. You trade a little accuracy for less memory and less bookkeeping. If your cache is tiny, or a single wrong eviction is very costly, exact LRU is simple and may be the better choice.</p>
+        <h2>Where else you’ll see it</h2>
+        <p>The idea of <i>check a small random sample instead of everything</i> shows up across computing whenever perfect knowledge costs too much. To see how Redis really does it, browse the open-source code at github.com/redis/redis.</p>
+        <div class="pg-q">
+          <p><b>You set SAMPLES = 1 in the sampled version. What most likely happens to its hit rate?</b></p>
+          <ul><li>It stays the same as SAMPLES = 5</li><li>It drops, since eviction becomes basically random</li><li>It rises above exact LRU</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>It drops, since eviction becomes basically random.</b> With one sample, the 'oldest of the sample' is just a random key, so popular keys get evicted as easily as stale ones. More samples means better guesses at the true oldest.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Set SAMPLES to 1</li><li>Set SAMPLES to 10</li><li>Change SIZE from 20 to 5</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with a perfect least-recently-used list.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Bring in randomness tools</span></div><div class="ln"><code><b>from</b> collections <b>import</b> OrderedDict</code><span>Bring in an ordered dictionary</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the randomness so runs repeat</span></div><div class="ln"><code>SIZE, REQUESTS, SAMPLES = <i class="n">20</i>, <i class="n">2000</i>, <i class="n">5</i></code><span>Set cache size, request count, sample size</span></div><div class="ln"><code>weights = [<i class="n">1</i> / (k + <i class="n">1</i>) <b>for</b> k <b>in</b> range(<i class="n">100</i>)]</code><span>Give low-numbered keys bigger weights</span></div><div class="ln"><code>requests = random.choices(range(<i class="n">100</i>), weights, k=REQUESTS)</code><span>Draw 2000 requests, favoring popular keys</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> exact_lru(reqs):</code><span>Define the perfect LRU cache</span></div><div class="ln"><code>    cache, hits = OrderedDict(), <i class="n">0</i></code><span>Start empty with zero hits</span></div><div class="ln"><code>    <b>for</b> k <b>in</b> reqs:</code><span>Handle each request in turn</span></div><div class="ln"><code>        <b>if</b> k <b>in</b> cache:</code><span>If the key is cached...</span></div><div class="ln"><code>            hits += <i class="n">1</i></code><span>Count a hit</span></div><div class="ln"><code>            cache.move_to_end(k)</code><span>Mark it as most recently used</span></div><div class="ln"><code>        <b>else</b>:</code><span>Otherwise it's a miss</span></div><div class="ln"><code>            <b>if</b> len(cache) &gt;= SIZE:</code><span>If the cache is full...</span></div><div class="ln"><code>                cache.popitem(last=<b>False</b>)</code><span>Drop the longest-untouched key</span></div><div class="ln"><code>            cache[k] = <b>True</b></code><span>Store the new key</span></div><div class="ln"><code>    <b>return</b> hits / len(reqs) * <i class="n">100</i></code><span>Return hit percentage</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> sampled_lru(reqs):</code><span>Define the sampled LRU cache</span></div><div class="ln"><code>    last_used, hits = {}, <i class="n">0</i></code><span>Track last-used time per key</span></div><div class="ln"><code>    <b>for</b> t, k <b>in</b> enumerate(reqs):</code><span>Handle each request with its clock tick</span></div><div class="ln"><code>        <b>if</b> k <b>in</b> last_used:</code><span>If the key is cached...</span></div><div class="ln"><code>            hits += <i class="n">1</i></code><span>Count a hit</span></div><div class="ln"><code>        <b>elif</b> len(last_used) &gt;= SIZE:</code><span>Otherwise, if the cache is full...</span></div><div class="ln"><code>            pool = random.sample(list(last_used), SAMPLES)</code><span>Pick five random cached keys</span></div><div class="ln"><code>            oldest = min(pool, key=last_used.get)</code><span>Find the stalest of those five</span></div><div class="ln"><code>            <b>del</b> last_used[oldest]</code><span>Evict that one</span></div><div class="ln"><code>        last_used[k] = t</code><span>Record when this key was used</span></div><div class="ln"><code>    <b>return</b> hits / len(reqs) * <i class="n">100</i></code><span>Return hit percentage</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>exact = exact_lru(requests)</code><span>Run the perfect version</span></div><div class="ln"><code>sampled = sampled_lru(requests)</code><span>Run the sampled version</span></div><div class="ln"><code>show([<i class="n">0</i>, round(exact, <i class="n">1</i>), round(sampled, <i class="n">1</i>)], <i class="s">&quot;hit %: no cache | exact LRU | sampled (5)&quot;</i>)</code><span>Draw bars comparing all three</span></div><div class="ln"><code>print(f<i class="s">&quot;gap: {abs(exact - sampled):.1f} points&quot;</i>)</code><span>Print how far apart they are</span></div></div>
+        <ul class="pg-notes"><li><b>skewed traffic</b> <small>lines 6–7</small><span>Key 0 has weight 1, key 99 has weight 1/100. Real traffic is lopsided like this, which is why caching helps at all.</span></li><li><b>perfect bookkeeping</b> <small>lines 14–17</small><span>Every hit reorders the list, and eviction always takes the true oldest. Accurate, but the full ordering must be maintained.</span></li><li><b>the shortcut</b> <small>lines 27–29</small><span>Only five keys are examined. The victim is the oldest of those five, not necessarily the oldest overall.</span></li><li><b>just a timestamp</b> <small>line 30</small><span>Each key only stores one number: when it was last used. No ordered list to maintain.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://redis.io/docs/latest/develop/reference/eviction/">redis.io: Approximate LRU eviction</a></li>
+          <li><a href="https://github.com/redis/redis/blob/HEAD/src/evict.c">The real code: redis/redis</a></li>
+          <li class="ask">Ask Bento: What other eviction policies exist?</li>
+          <li class="ask">Ask Bento: How does LFU differ from LRU?</li>
+          <li class="ask">Ask Bento: Why is a hit rate so valuable?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=lru&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on huge scale</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/snowflake-ids/"><b>Snowflake IDs</b><span>Snowflake: Twitter’s IDs that tell time</span></a><a class="pg-card" href="/algorithms/mapreduce/"><b>MapReduce</b><span>MapReduce: how Google counted the whole web</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a><a class="pg-card" href="/algorithms/fan-out-on-write/"><b>Fan-out on write</b><span>How Twitter builds your timeline before you open the app</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

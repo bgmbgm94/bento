@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Vector clocks, explained with code you can run · Bento</title>
+    <meta name="description" content="How Amazon’s cart never loses the thing you added. Two servers each think they have the latest cart. A list of counters can tell who saw what. Amazon’s…" />
+    <meta property="og:title" content="Vector clocks, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Amazon’s cart never loses the thing you added. Two servers each think they have the latest cart. A list of counters can tell who saw what. Amazon’s…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/vector-clocks/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/vector-clocks/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Vector clocks: How Amazon’s cart never loses the thing you added",
+      "description": "Two servers each think they have the latest cart. A list of counters can tell who saw what. Amazon’s 2007 paper \"Dynamo: Amazon’s Highly Available Key-value Store\" (SOSP) describes a store that always accepts writes, even during network failures. Each version of a value carries a vector clock (a…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "distributed systems",
+        "conflicts",
+        "versions"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/vector-clocks/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Vector clocks",
+            "item": "https://takeitapart.app/algorithms/vector-clocks/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Vector clocks</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Working together</p>
+        <h1 class="pg-h1">Vector clocks</h1>
+        <p class="sub"><b>How Amazon’s cart never loses the thing you added.</b> Two servers each think they have the latest cart. A list of counters can tell who saw what.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g><circle cx="40" cy="40" r="14" fill="#5aa9ff"></circle><text x="40" y="44" font-size="11" text-anchor="middle" fill="#fff" font-weight="700">A</text><text x="40" y="70" font-size="10" text-anchor="middle" fill="var(--ink-3)" font-family="monospace">[2,1]</text></g><g><circle cx="160" cy="40" r="14" fill="#a78bfa"></circle><text x="160" y="44" font-size="11" text-anchor="middle" fill="#fff" font-weight="700">B</text><text x="160" y="70" font-size="10" text-anchor="middle" fill="var(--ink-3)" font-family="monospace">[1,2]</text></g><path d="M56 40 H144" stroke="var(--line-2)" stroke-width="2" stroke-dasharray="4 4"></path><path d="M58 76 Q100 104 142 76" fill="none" stroke="#4cc9a0" stroke-width="2"></path><text x="100" y="96" font-size="9" text-anchor="middle" fill="#4cc9a0" font-weight="700">merge</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Picture the shopping cart during a busy sale. Your cart lives on several servers, and a network hiccup cuts two of them off from each other. You tap &quot;add to cart&quot; on your phone, and your laptop adds something else. Both taps land on different servers.</p>
+        <p>Amazon's 2007 paper <i>Dynamo: Amazon's Highly Available Key-value Store</i> describes a store that <b>always accepts writes</b>, even during network failures. Refusing your tap would be worse than a messy cart. So the hard question is what to do when the servers reconnect and disagree.</p>
+        <h2>The obvious way</h2>
+        <p>Keep whichever copy was saved last by the wall clock, a rule called last-writer-wins. It's simple, but it fails here. Both servers made a valid edit starting from the same cart, and neither saw the other's. Picking one throws the other away, so an item you added silently vanishes. Server clocks also drift, so &quot;last&quot; can be a guess.</p>
+        <h2>The clever idea</h2>
+        <p>Think of two coworkers editing printed copies of a shared shopping list. Each initials the page every time they change it. Later you can tell whether one copy already includes the other's changes, or whether they each changed it on their own. In Dynamo, every version carries a <b>vector clock</b>: a list of (server, counter) pairs recording who has edited it, and how many times.</p>
+        <aside class="pg-term"><b>vector clock</b><span>A small list of counters, one per server, attached to a value to record which edits it has seen.</span><i>Like: Initials on a shared list, with a tally per person.</i></aside>
+        <p>To compare two clocks, check every entry. If one clock is greater or equal in every entry, it <b>supersedes</b> the other: it already knows about those edits. If neither wins everywhere, the edits are <b>concurrent</b>. Dynamo keeps both versions, and the client <b>reconciles</b> them. For a cart, that means merging.</p>
+        <aside class="pg-term"><b>concurrent</b><span>Two edits made without either one knowing about the other, so neither is the newer version.</span><i>Like: Two people editing the same recipe on separate planes.</i></aside>
+        <aside class="pg-term"><b>reconcile</b><span>Combine two conflicting versions into one result that the system keeps from then on.</span><i>Like: Merging two friends' packing lists into one.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Both servers start from one shared cart, so the first save gives clock <code>{A: 1}</code>. Then A's edit makes <code>{A: 2}</code> while B's edit makes <code>{A: 1, B: 1}</code>. A is ahead on A's counter, B is ahead on B's, so compare returns <code>concurrent</code>.</p>
+        <p>Now the two strategies split. Last-writer-wins just looks at the timestamps and drops the pen. The vector clock branch sees the conflict and keeps both items. The table at the end shows the difference: one cart has two items and the other has three.</p>
+        <h2>Trade-offs</h2>
+        <p>Dynamo gives up simplicity for availability. Conflicting versions must be stored and reconciled by the client, and a merged cart can't always tell a deliberate removal from a missing add, so deleted items can resurface. If you need one strict answer at all times, like a bank balance, don't use this approach.</p>
+        <h2>Where else you'll see it</h2>
+        <p>The same idea of tracking causality and merging concurrent edits shows up in other systems that stay writable during network trouble, including collaborative editors and some distributed databases.</p>
+        <div class="pg-q">
+          <p><b>Suppose clockA = {A:2, B:1} and clockB = {A:1, B:1}. What does compare(clockA, clockB) return?</b></p>
+          <ul><li>&quot;after&quot;</li><li>&quot;before&quot;</li><li>&quot;concurrent&quot;</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>&quot;after&quot;.</b> A's clock is greater or equal in every entry (2 ≥ 1 and 1 ≥ 1), so A already includes B's history and supersedes it.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Set timeB to 99.0 and rerun</li><li>Make clockB = bump(clockA, &quot;B&quot;)</li><li>Add a third item to cartB</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with keeping whichever copy has the latest clock time.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> bump(clock, node):</code><span>Define a helper that ticks a clock</span></div><div class="ln"><code>    new = dict(clock)</code><span>Copy the clock so the old one stays</span></div><div class="ln"><code>    new[node] = new.get(node, <i class="n">0</i>) + <i class="n">1</i></code><span>Add one to this server's counter</span></div><div class="ln"><code>    <b>return</b> new</code><span>Hand back the new clock</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> compare(c1, c2):</code><span>Define how to compare two clocks</span></div><div class="ln"><code>    nodes = set(c1) | set(c2)</code><span>Gather every server named in either</span></div><div class="ln"><code>    ge1 = all(c1.get(n, <i class="n">0</i>) &gt;= c2.get(n, <i class="n">0</i>) <b>for</b> n <b>in</b> nodes)</code><span>Is clock one at least as big everywhere?</span></div><div class="ln"><code>    ge2 = all(c2.get(n, <i class="n">0</i>) &gt;= c1.get(n, <i class="n">0</i>) <b>for</b> n <b>in</b> nodes)</code><span>Is clock two at least as big everywhere?</span></div><div class="ln"><code>    <b>if</b> ge1: <b>return</b> <i class="s">&quot;after&quot;</i></code><span>If so, clock one is newer: after</span></div><div class="ln"><code>    <b>if</b> ge2: <b>return</b> <i class="s">&quot;before&quot;</i></code><span>If the reverse, clock one is older: before</span></div><div class="ln"><code>    <b>return</b> <i class="s">&quot;concurrent&quot;</i></code><span>Neither wins everywhere: concurrent</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> merge(c1, c2):</code><span>Define how to merge two clocks</span></div><div class="ln"><code>    <b>return</b> {n: max(c1.get(n, <i class="n">0</i>), c2.get(n, <i class="n">0</i>)) <b>for</b> n <b>in</b> set(c1) | set(c2)}</code><span>Keep the biggest counter per server</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>base = bump({}, <i class="s">&quot;A&quot;</i>)</code><span>Server A saves the first cart, ticks A</span></div><div class="ln"><code>clockA = bump(base, <i class="s">&quot;A&quot;</i>)</code><span>A adds a pen and ticks again</span></div><div class="ln"><code>clockB = bump(base, <i class="s">&quot;B&quot;</i>)</code><span>B adds a lamp and ticks its own counter</span></div><div class="ln"><code>cartA = [<i class="s">&quot;book&quot;</i>, <i class="s">&quot;pen&quot;</i>]</code><span>A's cart now holds book and pen</span></div><div class="ln"><code>cartB = [<i class="s">&quot;book&quot;</i>, <i class="s">&quot;lamp&quot;</i>]</code><span>B's cart holds book and lamp</span></div><div class="ln"><code>timeA, timeB = <i class="n">100.0</i>, <i class="n">100.5</i></code><span>B's wall clock runs half a second ahead</span></div><div class="ln"><code>print(<i class="s">&quot;A:&quot;</i>, clockA, <i class="s">&quot;B:&quot;</i>, clockB)</code><span>Print both clocks</span></div><div class="ln"><code>verdict = compare(clockA, clockB)</code><span>Compare the two clocks</span></div><div class="ln"><code>print(<i class="s">&quot;A vs B:&quot;</i>, verdict)</code><span>Print the verdict</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>lww = cartA <b>if</b> timeA &gt; timeB <b>else</b> cartB</code><span>Obvious way: newest wall time wins</span></div><div class="ln"><code><b>if</b> verdict == <i class="s">&quot;concurrent&quot;</i>:</code><span>If the edits were concurrent...</span></div><div class="ln"><code>    smart = sorted(set(cartA) | set(cartB))</code><span>keep the union of both carts</span></div><div class="ln"><code>    print(<i class="s">&quot;merged clock:&quot;</i>, merge(clockA, clockB))</code><span>and print the merged clock</span></div><div class="ln"><code><b>else</b>:</code><span>Otherwise...</span></div><div class="ln"><code>    smart = cartA <b>if</b> verdict == <i class="s">&quot;after&quot;</i> <b>else</b> cartB</code><span>keep whichever cart is newer</span></div><div class="ln"><code>show([</code><span>Show a table of both outcomes</span></div><div class="ln"><code>    {<i class="s">&quot;way&quot;</i>: <i class="s">&quot;last-writer-wins&quot;</i>, <i class="s">&quot;cart&quot;</i>: <i class="s">&quot;, &quot;</i>.join(lww), <i class="s">&quot;items&quot;</i>: len(lww)},</code><span>Row: the last-writer-wins result</span></div><div class="ln"><code>    {<i class="s">&quot;way&quot;</i>: <i class="s">&quot;vector clocks&quot;</i>, <i class="s">&quot;cart&quot;</i>: <i class="s">&quot;, &quot;</i>.join(smart), <i class="s">&quot;items&quot;</i>: len(smart)},</code><span>Row: the vector clock result</span></div><div class="ln"><code>], <i class="s">&quot;same two writes, two outcomes&quot;</i>)</code><span>Label the table</span></div></div>
+        <ul class="pg-notes"><li><b>both directions</b> <small>lines 8–9</small><span>Checking each clock against the other is what reveals a tie. If both checks fail, neither has seen everything the other has.</span></li><li><b>the key verdict</b> <small>line 12</small><span>Instead of forcing a winner, the code admits it can't order these two edits. That honesty saves the item.</span></li><li><b>clock skew</b> <small>line 22</small><span>A hard-coded half-second gap stands in for real wall clocks, which are never perfectly in sync across servers.</span></li><li><b>set union</b> <small>line 29</small><span>Merging a cart means keeping everything either side added. Union never drops an add.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf">allthingsdistributed.com: Vector clocks</a></li>
+          
+          <li class="ask">Ask Bento: What are CRDTs?</li>
+          <li class="ask">Ask Bento: How does Dynamo find which server holds a key?</li>
+          <li class="ask">Ask Bento: Why do server clocks drift?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=vclock&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on working together</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/merkle-tree/"><b>Merkle trees and content addressing</b><span>Git’s secret: every file is named by its fingerprint</span></a><a class="pg-card" href="/algorithms/last-writer-wins/"><b>Last-writer-wins sync</b><span>Figma multiplayer: last writer wins, per property</span></a><a class="pg-card" href="/algorithms/diff-algorithm/"><b>The diff algorithm</b><span>How GitHub knows exactly which lines you changed</span></a><a class="pg-card" href="/algorithms/operational-transformation/"><b>Operational transformation</b><span>How Google Docs lets two people type in the same sentence</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

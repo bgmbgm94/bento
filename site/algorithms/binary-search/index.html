@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Binary search, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Find a number in a sorted list by halving. The numbers are sorted from small to big. Return the position of target, or -1 if it isn’t there. Start from…" />
+    <meta property="og:title" content="Binary search, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Find a number in a sorted list by halving. The numbers are sorted from small to big. Return the position of target, or -1 if it isn’t there. Start from…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/binary-search/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/binary-search/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Binary search",
+      "description": "Find a number in a sorted list by halving. The numbers are sorted from small to big. Return the position of target, or -1 if it isn’t there.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Binary search",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/binary-search/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Binary search",
+            "item": "https://takeitapart.app/algorithms/binary-search/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Binary search</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Binary search</p>
+        <h1 class="pg-h1">Binary search</h1>
+        <p class="sub">Find a number in a sorted list by halving.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>The numbers are sorted from small to big. Return the position of <code>target</code>, or <code>-1</code> if it isn’t there.</p>
+            <div class="pg-eg"><code>find([-1, 0, 3, 5, 9, 12], 9)</code><i aria-hidden="true">→</i><code>4</code></div>
+            <div class="pg-eg"><code>find([-1, 0, 3, 5, 9, 12], 2)</code><i aria-hidden="true">→</i><code>-1</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Binary search: Throw away half">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="8" y="50" width="8" height="6" rx="2" fill="var(--ink-4)"></rect><rect x="19" y="46" width="8" height="10" rx="2" fill="var(--ink-4)"></rect><rect x="30" y="42" width="8" height="14" rx="2" fill="var(--ink-4)"></rect><rect x="41" y="38" width="8" height="18" rx="2" fill="var(--ink-4)"></rect><rect x="52" y="34" width="8" height="22" rx="2" fill="var(--ink-4)"></rect><rect x="63" y="30" width="8" height="26" rx="2" fill="var(--ink-4)"></rect><rect x="74" y="26" width="8" height="30" rx="2" fill="var(--ink-4)"></rect><rect x="85" y="22" width="8" height="34" rx="2" fill="var(--ink-4)"></rect><rect x="96" y="18" width="8" height="38" rx="2" fill="var(--ink-4)"></rect><rect x="107" y="14" width="8" height="42" rx="2" fill="var(--ink-4)"></rect><rect y="8" height="50" rx="4" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="1.6"><animate attributeName="x" values="6;61;61;83;6" keyTimes="0;.25;.5;.75;1" dur="4s" repeatCount="indefinite"></animate><animate attributeName="width" values="110;55;55;22;110" keyTimes="0;.25;.5;.75;1" dur="4s" repeatCount="indefinite"></animate></rect></svg>
+            <figcaption><b>Binary search.</b> Throw away half. Guess my number from 1 to 100. “Higher!” “Lower!” Seven guesses are always enough.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> find(nums, target):</code><span>take sorted numbers and a target</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(len(nums)):</code><span>look at each position, left to right</span></div><div class="ln"><code>        <b>if</b> nums[i] == target:</code><span>is this the one?</span></div><div class="ln"><code>            <b>return</b> i</code><span>found it</span></div><div class="ln"><code>    <b>return</b> -<i class="n">1</i></code><span>not there</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">A billion sorted items need only about 30 looks. That’s why databases keep their indexes sorted, and why LevelDB can find one key among billions on a disk.</p>
+        <p class="pg-chips"><span>Aim for <b>O(log n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>The list is sorted and the middle number is too small. What about everything to its left?</b></p>
+          <ul><li>Could be anything</li><li>All too small too</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>All too small too.</b> Sorted means one look rules out half the list. Throw that half away and look at the middle of what’s left.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>Halving each time, how many looks for a million numbers?</b></p>
+          <ul><li>About 1,000</li><li>About 20</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>About 20.</b> A million halves to 1 in about 20 steps (2²⁰ ≈ a million). That’s O(log n): databases, git bisect and dictionaries in your phone all lean on it.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>The list is sorted. If the middle number is too small, what do you know about everything to its left?</li><li>They’re all too small too! Throw that whole half away and look at the middle of what’s left.</li><li>Keep <code>lo</code> and <code>hi</code>. While <code>lo &lt;= hi</code>: check <code>mid = (lo + hi) // 2</code>, then move <code>lo = mid + 1</code> or <code>hi = mid - 1</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> find(nums, target):</code><span>take sorted numbers and a target</span></div><div class="ln"><code>    lo, hi = <i class="n">0</i>, len(nums) - <i class="n">1</i></code><span>it can only be somewhere from lo to hi</span></div><div class="ln"><code>    <b>while</b> lo &lt;= hi:</code><span>while there's anywhere left to look</span></div><div class="ln"><code>        mid = (lo + hi) // <i class="n">2</i></code><span>look in the middle</span></div><div class="ln"><code>        <b>if</b> nums[mid] == target:</code><span>found it?</span></div><div class="ln"><code>            <b>return</b> mid</code><span>its position</span></div><div class="ln"><code>        <b>if</b> nums[mid] &lt; target:</code><span>the middle is too small?</span></div><div class="ln"><code>            lo = mid + <i class="n">1</i></code><span>throw away the left half</span></div><div class="ln"><code>        <b>else</b>:</code><span>the middle is too big</span></div><div class="ln"><code>            hi = mid - <i class="n">1</i></code><span>throw away the right half</span></div><div class="ln"><code>    <b>return</b> -<i class="n">1</i></code><span>nowhere left: not there</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/python/cpython/blob/main/Lib/bisect.py">Python’s own bisect module</a></li>
+          
+          <li><a href="/algorithms/lsm-tree/">LSM trees: Why Google’s LevelDB writes to a pile first</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=search&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with binary search</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/first-bad-version/"><b>First Bad Version</b><span>A bug crept in at some version. Find the first broken one.</span></a><a class="pg-card" href="/algorithms/find-minimum-in-rotated-sorted-array/"><b>Find Minimum in Rotated Sorted Array</b><span>A sorted list was rotated. Find the smallest, fast.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

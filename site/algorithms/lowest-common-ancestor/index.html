@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Lowest Common Ancestor of a Binary Search Tree, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="In a search tree, find where two values’ paths split. In a binary search tree, everything on a node’s left is smaller and everything on its right is…" />
+    <meta property="og:title" content="Lowest Common Ancestor of a Binary Search Tree, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="In a search tree, find where two values’ paths split. In a binary search tree, everything on a node’s left is smaller and everything on its right is…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/lowest-common-ancestor/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/lowest-common-ancestor/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Lowest Common Ancestor of a Binary Search Tree",
+      "description": "In a search tree, find where two values’ paths split. In a binary search tree, everything on a node’s left is smaller and everything on its right is bigger. Return the value of the lowest node that has both p and q underneath it (a node counts as being under itself). Use the ordering!",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Trees & recursion",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/lowest-common-ancestor/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Lowest Common Ancestor of a Binary Search Tree",
+            "item": "https://takeitapart.app/algorithms/lowest-common-ancestor/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Lowest Common Ancestor of a Binary Search Tree</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Trees &amp; recursion</p>
+        <h1 class="pg-h1">Lowest Common Ancestor of a Binary Search Tree</h1>
+        <p class="sub">In a search tree, find where two values’ paths split.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>In a <b>binary search tree</b>, everything on a node’s left is smaller and everything on its right is bigger. Return the value of the lowest node that has both <code>p</code> and <code>q</code> underneath it (a node counts as being under itself). Use the ordering!</p>
+            <div class="pg-eg"><code>check([6, 2, 8, 0, 4, 7, 9, None, None, 3, 5], 2, 8)</code><i aria-hidden="true">→</i><code>6</code></div>
+            <div class="pg-eg"><code>check([6, 2, 8, 0, 4, 7, 9, None, None, 3, 5], 2, 4)</code><i aria-hidden="true">→</i><code>2</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Trees &amp; recursion: Solve the small one first">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><path d="M60 10 L36 30 M60 10 L84 30 M36 30 L24 50 M36 30 L48 50 M84 30 L96 50" stroke="var(--ink-4)" stroke-width="1.6"></path><circle cx="60" cy="10" r="5.5" fill="var(--violet)"></circle><circle cx="36" cy="30" r="5.5" fill="var(--ink-4)"></circle><circle cx="84" cy="30" r="5.5" fill="var(--ink-4)"></circle><circle cx="24" cy="50" r="5.5" fill="var(--ink-4)"></circle><circle cx="48" cy="50" r="5.5" fill="var(--ink-4)"></circle><circle cx="96" cy="50" r="5.5" fill="var(--ink-4)"></circle><circle r="3.4" fill="var(--accent)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M60,10 L36,30 L24,50 L36,30 L48,50 L36,30 L60,10 L84,30 L96,50 L84,30 L60,10"></animateMotion></circle></svg>
+            <figcaption><b>Trees &amp; recursion.</b> Solve the small one first. Russian dolls: open one, and inside is a smaller doll of the same kind.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> path_to(root, target):</code><span>find the way from the top down to target</span></div><div class="ln"><code>    <b>if</b> root <b>is</b> <b>None</b>:</code><span>fell off the tree</span></div><div class="ln"><code>        <b>return</b> <b>None</b></code><span>not down here</span></div><div class="ln"><code>    <b>if</b> root.val == target:</code><span>found it</span></div><div class="ln"><code>        <b>return</b> [root]</code><span>the path is just this node</span></div><div class="ln"><code>    <b>for</b> child <b>in</b> (root.left, root.right):</code><span>otherwise search both sides (ignoring the order)</span></div><div class="ln"><code>        p = path_to(child, target)</code><span>look down this side</span></div><div class="ln"><code>        <b>if</b> p:</code><span>found down there?</span></div><div class="ln"><code>            <b>return</b> [root] + p</code><span>add this node to the front</span></div><div class="ln"><code>    <b>return</b> <b>None</b></code><span>not anywhere below</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> lowest_common(root, p, q):</code><span>take a tree and two values</span></div><div class="ln"><code>    a, b = path_to(root, p), path_to(root, q)</code><span>both paths from the top</span></div><div class="ln"><code>    last = <b>None</b></code><span>the last node both paths share</span></div><div class="ln"><code>    <b>for</b> x, y <b>in</b> zip(a, b):</code><span>walk down both paths together</span></div><div class="ln"><code>        <b>if</b> x <b>is</b> <b>not</b> y:</code><span>they split here</span></div><div class="ln"><code>            <b>break</b></code><span>stop</span></div><div class="ln"><code>        last = x</code><span>still the same node</span></div><div class="ln"><code>    <b>return</b> last.val</code><span>the lowest shared node</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Databases store their indexes as search trees (B-trees) with hundreds of children per node, so finding one row among a billion takes about four steps down the tree.</p>
+        <p class="pg-chips"><span>Aim for <b>O(log n)</b></span><span>🔥 boss</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>Both values are smaller than this node. Where is the answer?</b></p>
+          <ul><li>On the left</li><li>Could be either side</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>On the left.</b> In a search tree everything smaller lives on the left. So both are down there, and so is their lowest shared ancestor.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>One value is smaller and one is bigger than this node. What then?</b></p>
+          <ul><li>Keep going left</li><li>This node is the answer</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>This node is the answer.</b> They split here, so this is the lowest node above both. You walk down one path and never look at the rest: the ordering does the searching.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>The obvious way searches the whole tree as if it had no order. But the order tells you which way to go.</li><li>If both values are smaller than this node, the answer must be on the left. Both bigger: on the right.</li><li>Walk down from the top: go left while both are smaller, right while both are bigger, and stop when they split.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> lowest_common(root, p, q):</code><span>take a tree and two values</span></div><div class="ln"><code>    node = root</code><span>start at the top</span></div><div class="ln"><code>    <b>while</b> node:</code><span>walk down</span></div><div class="ln"><code>        <b>if</b> p &lt; node.val <b>and</b> q &lt; node.val:</code><span>both smaller?</span></div><div class="ln"><code>            node = node.left</code><span>they're both on the left</span></div><div class="ln"><code>        <b>elif</b> p &gt; node.val <b>and</b> q &gt; node.val:</code><span>both bigger?</span></div><div class="ln"><code>            node = node.right</code><span>they're both on the right</span></div><div class="ln"><code>        <b>else</b>:</code><span>they split here (or one of them is here)</span></div><div class="ln"><code>            <b>return</b> node.val</code><span>this is the lowest common ancestor</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/sqlite/sqlite/blob/master/src/btree.c">SQLite’s B-tree</a></li>
+          
+          
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=lca&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with trees &amp; recursion</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/maximum-depth-of-binary-tree/"><b>Maximum Depth of a Binary Tree</b><span>Count the levels of a tree.</span></a><a class="pg-card" href="/algorithms/invert-binary-tree/"><b>Invert a Binary Tree</b><span>Mirror a tree: every left becomes right.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

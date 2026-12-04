@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How FastAPI works: its parts, in plain words · Bento</title>
+    <meta name="description" content="You write a function with type hints. FastAPI reads the hints to check the request, convert the values and write the docs. The parts of FastAPI, one…" />
+    <meta property="og:title" content="How FastAPI works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="You write a function with type hints. FastAPI reads the hints to check the request, convert the values and write the docs. The parts of FastAPI, one…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/fastapi/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/fastapi/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How FastAPI works",
+      "description": "You write a function with type hints. FastAPI reads the hints to check the request, convert the values and write the docs.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "FastAPI",
+        "codeRepository": "https://github.com/fastapi/fastapi"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-03",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/fastapi/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "FastAPI",
+            "item": "https://takeitapart.app/how/fastapi/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>FastAPI</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · web framework for Python APIs</p>
+        <h1 class="pg-h1">How FastAPI works</h1>
+        <p class="sub">You write a function with type hints. FastAPI reads the hints to check the request, convert the values and write the docs.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> A form that builds itself from a job description: the same description checks what people fill in.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of FastAPI, in the order things flow">
+          <li>
+            <i aria-hidden="true">🧱</i>
+            <b>The app</b>
+            <span>The object you create. It is a Starlette app with FastAPI’s routing on top.</span>
+            <a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/applications.py">fastapi/applications.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🧭</i>
+            <b>Routing</b>
+            <span>Each @app.get wraps your function in a route that knows how to feed it.</span>
+            <a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/routing.py">fastapi/routing.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🔎</i>
+            <b>Dependencies</b>
+            <span>Reads your function’s parameters and works out where each value comes from.</span>
+            <a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/dependencies/utils.py">fastapi/dependencies/utils.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🏷️</i>
+            <b>Parameters</b>
+            <span>Query, Path, Body, Header, Depends: ways to say where a value lives.</span>
+            <a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/params.py">fastapi/params.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">📚</i>
+            <b>The docs</b>
+            <span>Builds the OpenAPI description of your API, and the page at /docs.</span>
+            <a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/openapi/utils.py">fastapi/openapi/utils.py</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: GET /items/7?q=tea reaches read_item(item_id: int, q: str)</h2>
+        <ol class="pg-steps">
+          <li><span>When the app starts, your function’s signature is read once: item_id is in the path, q is in the query.</span><a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/dependencies/utils.py">fastapi/dependencies/utils.py</a></li>
+          <li><span>A request arrives through the server, and the router finds the route whose path matches.</span><a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/routing.py">fastapi/routing.py</a></li>
+          <li><span>Each value is pulled from where it lives, and &quot;7&quot; is checked and turned into the number 7.</span><a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/dependencies/utils.py">fastapi/dependencies/utils.py</a></li>
+          <li><span>If a value is missing or the wrong type, a clear error goes back and your function is never called.</span></li>
+          <li><span>Your function runs. A plain def runs in a worker thread, so it can’t block everyone else.</span><a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/routing.py">fastapi/routing.py</a></li>
+          <li><span>What you return is turned into JSON and sent.</span><a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/encoders.py">fastapi/encoders.py</a></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: One source of truth</h2>
+        <p class="pg-clever">In most frameworks you write the handler, then the validation, then the documentation, and they drift apart. FastAPI reads all three from your function’s signature: <code>item_id: int</code> means a path value, checked to be a whole number, shown as an integer in the docs. Change the type hint and the checking and the docs change with it.</p>
+        <p><a class="pg-file" href="https://github.com/fastapi/fastapi/blob/8e36534d99c08c75ee1cbaa76c2e902235bfe402/fastapi/dependencies/utils.py">fastapi/dependencies/utils.py</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>type hint</dt><dd>A note on a parameter saying what kind of value it should be, like <code>item_id: int</code>.</dd></div>
+          <div><dt>dependency</dt><dd>Something your function needs (a database, the current user) that FastAPI fetches for it.</dd></div>
+          <div><dt>Pydantic</dt><dd>The library that checks and converts the values.</dd></div>
+          <div><dt>ASGI</dt><dd>The agreed way an async Python server hands requests to an app.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>When should I write async def?</li><li>How does Depends work?</li><li>Where does the /docs page come from?</li></ul>
+        <p>Open FastAPI in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take FastAPI apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=fastapi/fastapi&from=page">Open fastapi/fastapi in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Nothing to install, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-12-03 (<a href="https://github.com/fastapi/fastapi/tree/8e36534d99c08c75ee1cbaa76c2e902235bfe402">commit 8e36534</a>). FastAPI belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

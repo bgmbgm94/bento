@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>LRU Cache, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="A cache that forgets whatever was used longest ago. Build a cache with room for capacity items. get(key) returns the value (or -1), put(key, value)…" />
+    <meta property="og:title" content="LRU Cache, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="A cache that forgets whatever was used longest ago. Build a cache with room for capacity items. get(key) returns the value (or -1), put(key, value)…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/lru-cache/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/lru-cache/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "LRU Cache",
+      "description": "A cache that forgets whatever was used longest ago. Build a cache with room for capacity items. get(key) returns the value (or -1), put(key, value) stores it, and when the cache is full it forgets the least recently used item. Both must be fast.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Design a tiny system",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/lru-cache/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "LRU Cache",
+            "item": "https://takeitapart.app/algorithms/lru-cache/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>LRU Cache</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Design a tiny system</p>
+        <h1 class="pg-h1">LRU Cache</h1>
+        <p class="sub">A cache that forgets whatever was used longest ago.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Build a cache with room for <code>capacity</code> items. <code>get(key)</code> returns the value (or <code>-1</code>), <code>put(key, value)</code> stores it, and when the cache is full it forgets the <b>least recently used</b> item. Both must be fast.</p>
+            <div class="pg-eg"><code>2</code><i aria-hidden="true">→</i><code>[1, -1, -1, 3, 4]</code></div>
+            <div class="pg-eg"><code>1</code><i aria-hidden="true">→</i><code>[-1, 2]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Design a tiny system: Pick the right container">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="14" y="24" width="18" height="18" rx="4" fill="var(--ink-4)" opacity="0.45"></rect><rect x="38" y="24" width="18" height="18" rx="4" fill="var(--ink-4)" opacity="1"></rect><rect x="62" y="24" width="18" height="18" rx="4" fill="var(--ink-4)" opacity="1"></rect><rect x="86" y="24" width="18" height="18" rx="4" fill="var(--accent)" opacity="1"></rect><rect width="18" height="18" rx="4" fill="var(--mint)"><animate attributeName="x" values="110;86;86;110" keyTimes="0;.35;.8;1" dur="3s" repeatCount="indefinite"></animate><animate attributeName="y" values="4;4;4;4" dur="3s" repeatCount="indefinite"></animate></rect><path d="M20 50 H100" stroke="var(--ink-4)" stroke-width="1.4" stroke-dasharray="3 3"></path><text x="14" y="60" font-size="7" fill="var(--ink-4)" font-family="var(--round)">oldest</text><text x="106" y="60" font-size="7" fill="var(--ink-4)" text-anchor="end" font-family="var(--round)">newest</text></svg>
+            <figcaption><b>Design a tiny system.</b> Pick the right container. The books on your desk vs. the library: keep what you use close at hand.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>class</b> LRUCache:</code><span>a cache that forgets the least recently used item</span></div><div class="ln"><code>    <b>def</b> __init__(self, capacity):</code><span>created with a size limit</span></div><div class="ln"><code>        self.capacity = capacity</code><span>how many items fit</span></div><div class="ln"><code>        self.data = {}</code><span>key → value</span></div><div class="ln"><code>        self.order = []</code><span>keys, least recently used first</span></div><div class="ln"><code>    <b>def</b> get(self, key):</code><span>read a key</span></div><div class="ln"><code>        <b>if</b> key <b>not</b> <b>in</b> self.data:</code><span>not in the cache?</span></div><div class="ln"><code>            <b>return</b> -<i class="n">1</i></code><span>LeetCode's &quot;missing&quot; answer</span></div><div class="ln"><code>        self.order.remove(key)</code><span>find the key in the line (a hidden scan!)</span></div><div class="ln"><code>        self.order.append(key)</code><span>move it to the back: just used</span></div><div class="ln"><code>        <b>return</b> self.data[key]</code><span>its value</span></div><div class="ln"><code>    <b>def</b> put(self, key, value):</code><span>store a key</span></div><div class="ln"><code>        <b>if</b> key <b>in</b> self.data:</code><span>already there?</span></div><div class="ln"><code>            self.order.remove(key)</code><span>take it out of the line (another scan)</span></div><div class="ln"><code>        <b>elif</b> len(self.data) == self.capacity:</code><span>full?</span></div><div class="ln"><code>            oldest = self.order.pop(<i class="n">0</i>)</code><span>the least recently used key (shuffles everything)</span></div><div class="ln"><code>            <b>del</b> self.data[oldest]</code><span>forget it</span></div><div class="ln"><code>        self.data[key] = value</code><span>store the value</span></div><div class="ln"><code>        self.order.append(key)</code><span>it's the most recent now</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Every big website has an LRU-style cache in front of its database. Redis, used by millions of apps, doesn’t track exact order (too much memory); it samples a few keys and evicts the oldest of them.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🔥 boss</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>When the cache is full, which item goes?</b></p>
+          <ul><li>The oldest one added</li><li>The one used longest ago</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>The one used longest ago.</b> Using an item (get or put) makes it fresh again. So you need the items in order of last use, and must move one to the front when it’s used.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>What gives you both a lookup by key <b>and</b> an order you can change in one step?</b></p>
+          <ul><li>A list of keys</li><li>A dictionary plus a linked list (Python: <code>OrderedDict</code>)</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>A dictionary plus a linked list (Python: <code>OrderedDict</code>).</b> The dictionary finds an item; the linked list moves it to the end or drops the oldest in one step. Two structures working together: browser caches, CDNs and Redis all do this.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li><code>list.remove</code> and <code>list.pop(0)</code> both look harmless but walk the whole line of keys.</li><li>You need a dictionary that also remembers order and can move a key to the end in one step.</li><li>Python’s <code>OrderedDict</code> has <code>move_to_end(key)</code> and <code>popitem(last=False)</code>. (Underneath it’s a dict plus a doubly linked list.)</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>from</b> collections <b>import</b> OrderedDict</code><span>a dict that remembers order and can reorder in one step</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>class</b> LRUCache:</code><span>a cache that forgets the least recently used item</span></div><div class="ln"><code>    <b>def</b> __init__(self, capacity):</code><span>created with a size limit</span></div><div class="ln"><code>        self.capacity = capacity</code><span>how many items fit</span></div><div class="ln"><code>        self.data = OrderedDict()</code><span>key → value, least recently used first</span></div><div class="ln"><code>    <b>def</b> get(self, key):</code><span>read a key</span></div><div class="ln"><code>        <b>if</b> key <b>not</b> <b>in</b> self.data:</code><span>not in the cache?</span></div><div class="ln"><code>            <b>return</b> -<i class="n">1</i></code><span>LeetCode's &quot;missing&quot; answer</span></div><div class="ln"><code>        self.data.move_to_end(key)</code><span>just used: move it to the back, in one step</span></div><div class="ln"><code>        <b>return</b> self.data[key]</code><span>its value</span></div><div class="ln"><code>    <b>def</b> put(self, key, value):</code><span>store a key</span></div><div class="ln"><code>        <b>if</b> key <b>in</b> self.data:</code><span>already there?</span></div><div class="ln"><code>            self.data.move_to_end(key)</code><span>it's the most recent now</span></div><div class="ln"><code>        self.data[key] = value</code><span>store the value</span></div><div class="ln"><code>        <b>if</b> len(self.data) &gt; self.capacity:</code><span>too many?</span></div><div class="ln"><code>            self.data.popitem(last=<b>False</b>)</code><span>forget the least recently used, in one step</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/python/cpython/blob/main/Lib/functools.py">Python’s own lru_cache</a></li>
+          
+          <li><a href="/algorithms/lru-eviction/">Approximate LRU eviction: How Redis decides what to forget</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=lru&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with design a tiny system</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/min-stack/"><b>Min Stack</b><span>A stack that tells you its smallest item instantly.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

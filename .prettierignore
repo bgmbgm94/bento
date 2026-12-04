@@ -10,3 +10,7 @@ site/media/
 docs/benchmarks/
 *.json
 *.md
+site/how/
+site/algorithms/
+site/system-design/
+site/sitemap.xml

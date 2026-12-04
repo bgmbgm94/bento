@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Top K Frequent Elements, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Which k numbers show up the most? Return the k numbers that appear most often in nums, most frequent first. Start from code that works, see why it is…" />
+    <meta property="og:title" content="Top K Frequent Elements, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Which k numbers show up the most? Return the k numbers that appear most often in nums, most frequent first. Start from code that works, see why it is…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/top-k-frequent-elements/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/top-k-frequent-elements/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Top K Frequent Elements",
+      "description": "Which k numbers show up the most? Return the k numbers that appear most often in nums, most frequent first.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Heaps",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/top-k-frequent-elements/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Top K Frequent Elements",
+            "item": "https://takeitapart.app/algorithms/top-k-frequent-elements/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Top K Frequent Elements</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Heaps</p>
+        <h1 class="pg-h1">Top K Frequent Elements</h1>
+        <p class="sub">Which k numbers show up the most?</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Return the <code>k</code> numbers that appear most often in <code>nums</code>, most frequent first.</p>
+            <div class="pg-eg"><code>top_k([1, 1, 1, 2, 2, 3], 2)</code><i aria-hidden="true">→</i><code>[1, 2]</code></div>
+            <div class="pg-eg"><code>top_k([1], 1)</code><i aria-hidden="true">→</i><code>[1]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Heaps: Always know the biggest">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><path d="M60 14 L38 34 M60 14 L82 34 M38 34 L28 52 M38 34 L48 52 M82 34 L72 52 M82 34 L92 52" stroke="var(--ink-4)" stroke-width="1.6"></path><circle cx="38" cy="34" r="5.5" fill="var(--ink-4)"></circle><circle cx="82" cy="34" r="5.5" fill="var(--ink-4)"></circle><circle cx="28" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="48" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="72" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="92" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="60" cy="14" r="8" fill="var(--accent)"><animate attributeName="r" values="7;9;7" dur="1.8s" repeatCount="indefinite"></animate></circle></svg>
+            <figcaption><b>Heaps.</b> Always know the biggest. A hospital waiting room: the most urgent patient is always seen next.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> top_k(nums, k):</code><span>take the numbers and k</span></div><div class="ln"><code>    counts = []</code><span>pairs of (how often, number)</span></div><div class="ln"><code>    <b>for</b> x <b>in</b> set(nums):</code><span>for each different number</span></div><div class="ln"><code>        counts.append((nums.count(x), x))</code><span>count it by scanning the whole list</span></div><div class="ln"><code>    counts.sort(reverse=<b>True</b>)</code><span>most frequent first</span></div><div class="ln"><code>    <b>return</b> [x <b>for</b> _, x <b>in</b> counts[:k]]</code><span>just the top k numbers</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Counting billions of items exactly needs a lot of memory, so trending-topic systems use <i>sketches</i>: small structures that count approximately. Reddit counts views per post with a cousin of this idea, HyperLogLog.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🔥 boss</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>What’s slow about calling <code>nums.count(x)</code> for every different number?</b></p>
+          <ul><li>Nothing</li><li>Each call walks the whole list again</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Each call walks the whole list again.</b> Many counts × a whole walk each is the every-pair trap. Count everything in one pass with a dictionary.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>No number can appear more than n times. How does that help you avoid sorting the counts?</b></p>
+          <ul><li>It doesn’t</li><li>Make a bucket per count and read from the top</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Make a bucket per count and read from the top.</b> Counts are small whole numbers, so put each number in the bucket for its count, then read buckets from n downwards. <i>Bucket sort</i>: when values are bounded, you can beat sorting.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li><code>nums.count(x)</code> scans the whole list. Doing that for every different number is the slow part.</li><li>Count everything in one pass with a dictionary. Then you need the biggest counts, without a full sort if you can.</li><li>No number appears more than <code>len(nums)</code> times, so make a bucket for each count and read the buckets from the top.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> top_k(nums, k):</code><span>take the numbers and k</span></div><div class="ln"><code>    counts = {}</code><span>number → how often</span></div><div class="ln"><code>    <b>for</b> x <b>in</b> nums:</code><span>one pass to count everything</span></div><div class="ln"><code>        counts[x] = counts.get(x, <i class="n">0</i>) + <i class="n">1</i></code><span>one more of x</span></div><div class="ln"><code>    buckets = [[] <b>for</b> _ <b>in</b> range(len(nums) + <i class="n">1</i>)]</code><span>bucket c holds numbers seen c times</span></div><div class="ln"><code>    <b>for</b> x, c <b>in</b> counts.items():</code><span>drop each number in its bucket</span></div><div class="ln"><code>        buckets[c].append(x)</code><span>no sorting needed</span></div><div class="ln"><code>    out = []</code><span>the answer</span></div><div class="ln"><code>    <b>for</b> c <b>in</b> range(len(nums), <i class="n">0</i>, -<i class="n">1</i>):</code><span>walk the buckets, most frequent first</span></div><div class="ln"><code>        <b>for</b> x <b>in</b> buckets[c]:</code><span>each number in this bucket</span></div><div class="ln"><code>            out.append(x)</code><span>take it</span></div><div class="ln"><code>            <b>if</b> len(out) == k:</code><span>got k?</span></div><div class="ln"><code>                <b>return</b> out</code><span>done</span></div><div class="ln"><code>    <b>return</b> out</code><span>(fewer than k different numbers)</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          
+          <li><a href="/algorithms/hyperloglog/">HyperLogLog: How Reddit counts views without remembering every viewer</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=topk&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with heaps</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/last-stone-weight/"><b>Last Stone Weight</b><span>Smash the two heaviest stones until one is left.</span></a><a class="pg-card" href="/algorithms/kth-largest-element/"><b>Kth Largest Element</b><span>Find the k-th biggest number.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

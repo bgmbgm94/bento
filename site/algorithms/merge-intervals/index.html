@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Merge Intervals, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Merge overlapping time ranges into one. Merge all overlapping intervals (ones that touch, like [1, 4] and [4, 5], count as overlapping) and return the…" />
+    <meta property="og:title" content="Merge Intervals, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Merge overlapping time ranges into one. Merge all overlapping intervals (ones that touch, like [1, 4] and [4, 5], count as overlapping) and return the…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/merge-intervals/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/merge-intervals/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Merge Intervals",
+      "description": "Merge overlapping time ranges into one. Merge all overlapping intervals (ones that touch, like [1, 4] and [4, 5], count as overlapping) and return the result in order.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Sort, then sweep",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/merge-intervals/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Merge Intervals",
+            "item": "https://takeitapart.app/algorithms/merge-intervals/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Merge Intervals</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Sort, then sweep</p>
+        <h1 class="pg-h1">Merge Intervals</h1>
+        <p class="sub">Merge overlapping time ranges into one.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Merge all overlapping intervals (ones that touch, like <code>[1, 4]</code> and <code>[4, 5]</code>, count as overlapping) and return the result in order.</p>
+            <div class="pg-eg"><code>merge([[1, 3], [2, 6], [8, 10], [15, 18]])</code><i aria-hidden="true">→</i><code>[[1, 6], [8, 10], [15, 18]]</code></div>
+            <div class="pg-eg"><code>merge([[1, 4], [4, 5]])</code><i aria-hidden="true">→</i><code>[[1, 5]]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Sort, then sweep: Put things in order first">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect y="14" width="40" height="8" rx="4" fill="var(--accent)"><animate attributeName="x" values="10;18;18;10" keyTimes="0;.4;.8;1" dur="3s" repeatCount="indefinite"></animate></rect><rect y="28" width="44" height="8" rx="4" fill="var(--violet)"><animate attributeName="y" values="28;14;14;28" keyTimes="0;.4;.8;1" dur="3s" repeatCount="indefinite"></animate><animate attributeName="x" values="40;48;48;40" keyTimes="0;.4;.8;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="20" y="44" width="80" height="4" rx="2" fill="var(--ink-4)"></rect><rect x="19.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect><rect x="39.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect><rect x="59.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect><rect x="79.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect><rect x="99.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect></svg>
+            <figcaption><b>Sort, then sweep.</b> Put things in order first. Tidying a messy calendar by laying the meetings out from morning to night.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> merge(intervals):</code><span>take [start, end] pairs</span></div><div class="ln"><code>    result = []</code><span>merged intervals so far</span></div><div class="ln"><code>    <b>for</b> start, end <b>in</b> intervals:</code><span>for each interval</span></div><div class="ln"><code>        i = <i class="n">0</i></code><span>look through everything we have</span></div><div class="ln"><code>        <b>while</b> i &lt; len(result):</code><span>each merged interval</span></div><div class="ln"><code>            s, e = result[i]</code><span>its start and end</span></div><div class="ln"><code>            <b>if</b> start &lt;= e <b>and</b> s &lt;= end:</code><span>they overlap (or touch)?</span></div><div class="ln"><code>                start, end = min(s, start), max(e, end)</code><span>grow into one interval</span></div><div class="ln"><code>                result.pop(i)</code><span>remove the old one</span></div><div class="ln"><code>            <b>else</b>:</code><span>no overlap</span></div><div class="ln"><code>                i += <i class="n">1</i></code><span>check the next one</span></div><div class="ln"><code>        result.append([start, end])</code><span>add the (maybe grown) interval</span></div><div class="ln"><code>    <b>return</b> sorted(result)</code><span>in order</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Calendar apps merge everyone’s busy times like this to find a free slot for 20 people at once. Genome tools merge billions of DNA ranges the same way: sort, then sweep.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n log n)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>Sorted by start, which interval can the next one merge with?</b></p>
+          <ul><li>Any of them</li><li>Only the last merged one</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Only the last merged one.</b> Sorted order means everything earlier is already finished. So you either stretch the last merged interval or start a new one.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>[1, 4] and [2, 3]: merging them gives…</b></p>
+          <ul><li>[1, 3]</li><li>[1, 4]</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>[1, 4].</b> Stretch to the <b>bigger</b> end, not the newest one: <code>max(last end, this end)</code>. The classic bug in this puzzle.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>If the intervals were sorted by start, an interval could only merge with the one you just finished.</li><li>Sort them. Walk through, and either stretch the last merged interval or start a new one.</li><li><code>for start, end in sorted(intervals)</code>: if <code>start &lt;= out[-1][1]</code>, stretch <code>out[-1][1]</code>; else append.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> merge(intervals):</code><span>take [start, end] pairs</span></div><div class="ln"><code>    out = []</code><span>merged intervals, in order</span></div><div class="ln"><code>    <b>for</b> start, end <b>in</b> sorted(intervals):</code><span>walk through them from earliest start</span></div><div class="ln"><code>        <b>if</b> out <b>and</b> start &lt;= out[-<i class="n">1</i>][<i class="n">1</i>]:</code><span>overlaps the last merged one?</span></div><div class="ln"><code>            out[-<i class="n">1</i>][<i class="n">1</i>] = max(out[-<i class="n">1</i>][<i class="n">1</i>], end)</code><span>stretch it</span></div><div class="ln"><code>        <b>else</b>:</code><span>a gap</span></div><div class="ln"><code>            out.append([start, end])</code><span>start a new interval</span></div><div class="ln"><code>    <b>return</b> out</code><span>the merged list</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=merge&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with sort, then sweep</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/meeting-rooms/"><b>Meeting Rooms</b><span>Can one person attend every meeting?</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

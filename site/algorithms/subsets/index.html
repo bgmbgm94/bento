@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Subsets, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="List every way to pick some of the items. Return every subset of nums (every way to pick some of the numbers, including none and all). The numbers are…" />
+    <meta property="og:title" content="Subsets, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="List every way to pick some of the items. Return every subset of nums (every way to pick some of the numbers, including none and all). The numbers are…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/subsets/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/subsets/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Subsets",
+      "description": "List every way to pick some of the items. Return every subset of nums (every way to pick some of the numbers, including none and all). The numbers are all different; the order doesn’t matter.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Backtracking",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/subsets/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Subsets",
+            "item": "https://takeitapart.app/algorithms/subsets/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Subsets</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Backtracking</p>
+        <h1 class="pg-h1">Subsets</h1>
+        <p class="sub">List every way to pick some of the items.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Return every subset of <code>nums</code> (every way to pick some of the numbers, including none and all). The numbers are all different; the order doesn’t matter.</p>
+            <div class="pg-eg"><code>check([1, 2, 3])</code><i aria-hidden="true">→</i><code>[[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]</code></div>
+            <div class="pg-eg"><code>check([0])</code><i aria-hidden="true">→</i><code>[[], [0]]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Backtracking: Try, undo, try again">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><path d="M60 8 L34 30 L22 54 M34 30 L46 54 M60 8 L86 30 L74 54 M86 30 L98 54" stroke="var(--ink-4)" stroke-width="1.6" fill="none"></path><text x="22" y="62" text-anchor="middle" font-size="9" fill="var(--rose-ink)">✕</text><text x="46" y="62" text-anchor="middle" font-size="9" fill="var(--rose-ink)">✕</text><text x="74" y="62" text-anchor="middle" font-size="9" fill="var(--mint)">✓</text><circle r="3.6" fill="var(--accent)"><animateMotion dur="4s" repeatCount="indefinite" path="M60,8 L34,30 L22,54 L34,30 L46,54 L34,30 L60,8 L86,30 L74,54"></animateMotion></circle></svg>
+            <figcaption><b>Backtracking.</b> Try, undo, try again. A maze: walk until you hit a dead end, step back, try the next turn.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">At 64 items there are more subsets than grains of sand on Earth. When a problem’s answer explodes like this, real systems stop listing everything and search smartly instead: pruning, good-enough answers, or a SAT solver.</p>
+        <p class="pg-chips"><span>Aim for <b>O(2ⁿ)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>For each number, how many choices are there?</b></p>
+          <ul><li>Two: in or out</li><li>As many as there are numbers</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Two: in or out.</b> Two choices per number, so n numbers give 2 × 2 × … = 2ⁿ subsets. No trick makes that smaller: you must list them all.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>After exploring “with this number”, what must you do before going back up?</b></p>
+          <ul><li>Nothing</li><li>Take the number out again</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Take the number out again.</b> Choose, explore, <b>un-choose</b>. That last step is what makes it <i>backtracking</i>: one list is shared by every branch, so each branch must tidy up after itself.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>For each number there are exactly two choices: leave it out, or put it in.</li><li>Explore “out” first, then add the number, explore “in”, and remove it again before going back up.</li><li>In <code>explore</code>: <code>explore(i + 1, chosen)</code>, <code>chosen.append(nums[i])</code>, <code>explore(i + 1, chosen)</code>, <code>chosen.pop()</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. </p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> subsets(nums):</code><span>take a list of different numbers</span></div><div class="ln"><code>    out = []</code><span>every subset we find</span></div><div class="ln"><code>    <b>def</b> explore(i, chosen):</code><span>decide about nums[i]; chosen = picked so far</span></div><div class="ln"><code>        <b>if</b> i == len(nums):</code><span>decided about every number</span></div><div class="ln"><code>            out.append(chosen[:])</code><span>save a copy of this subset</span></div><div class="ln"><code>            <b>return</b></code><span>go back</span></div><div class="ln"><code>        explore(i + <i class="n">1</i>, chosen)</code><span>choice 1: leave nums[i] out</span></div><div class="ln"><code>        chosen.append(nums[i])</code><span>choice 2: put it in…</span></div><div class="ln"><code>        explore(i + <i class="n">1</i>, chosen)</code><span>…and explore from there</span></div><div class="ln"><code>        chosen.pop()</code><span>undo, before going back</span></div><div class="ln"><code>    explore(<i class="n">0</i>, [])</code><span>start with nothing chosen</span></div><div class="ln"><code>    <b>return</b> out</code><span>all the subsets</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=subsets&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with backtracking</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/n-queens/"><b>N-Queens</b><span>Place n queens so none attack each other.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

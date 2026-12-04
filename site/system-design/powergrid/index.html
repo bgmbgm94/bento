@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>System design: Power grid control, broken 4 ways and fixed · Bento</title>
+    <meta name="description" content="Design the system that watches a power grid’s sensors and sends commands to keep it safe. Start with the simplest version, then fix it as it breaks: a…" />
+    <meta property="og:title" content="System design: Power grid control, broken 4 ways and fixed · Bento" />
+    <meta property="og:description" content="Design the system that watches a power grid’s sensors and sends commands to keep it safe. Start with the simplest version, then fix it as it breaks: a…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/system-design/powergrid/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/system-design/powergrid/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "System design: Power grid control",
+      "description": "Design the system that watches a power grid’s sensors and sends commands to keep it safe. Watch a million sensors and keep the lights on, even when the control room can’t see.",
+      "learningResourceType": "Tutorial",
+      "teaches": "System design",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/system-design/powergrid/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "System design",
+            "item": "https://takeitapart.app/system-design/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Power grid control",
+            "item": "https://takeitapart.app/system-design/powergrid/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/system-design/">System design</a><i aria-hidden="true">/</i><span>Power grid control</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">System design · like a utility’s control room</p>
+        <h1 class="pg-h1">Design a power grid control system</h1>
+        <p class="sub">Watch a million sensors and keep the lights on, even when the control room can’t see.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The interview question</h2>
+        <p class="pg-big">Design the system that watches a power grid’s sensors and sends commands to keep it safe.</p>
+        <p>Here is the simplest version that works. An interviewer doesn’t want the finished drawing. They want to watch you keep it standing while it breaks, one problem at a time.</p>
+        <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Power grid control, the simplest version: Sensors, Collector, Control, Breakers"><line x1="12" y1="28" x2="36" y2="28"/><line x1="36" y1="28" x2="62" y2="28"/><line x1="62" y1="28" x2="88" y2="28"/><g transform="translate(12 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📡</text><text y="4.1" text-anchor="middle" class="lab">Sensors</text></g><g transform="translate(36 28)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Collector</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Control</text></g><g transform="translate(88 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚡</text><text y="4.1" text-anchor="middle" class="lab">Breakers</text></g></svg>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 1 of 4 · 🗄️ Too much data</p>
+        <h2>A million readings a second</h2>
+        <p>Every sensor reports ten times a second. The collector writes each reading to a database, and falls behind.</p>
+        <p class="pg-bad">Faults caught in time: <b>Readings arrive 4 minutes late</b></p>
+        <p class="pg-ask"><b>How do you take in a million readings a second?</b></p>
+        <ul class="pg-opts"><li>Append them to a log that many readers can follow at their own pace</li><li>Keep only 1 reading in 100</li><li>Write each one to the database, but faster</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Append them to a log that many readers can follow at their own pace.</b> Appending to the end of a log is the fastest write there is. Control, dashboards and history each read it at their own pace.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Power grid control after fix 1: Sensors, Collector, Control, Breakers, Log"><line x1="12" y1="28" x2="36" y2="28"/><line x1="62" y1="28" x2="88" y2="28"/><line x1="36" y1="28" x2="36" y2="8"/><line x1="36" y1="8" x2="62" y2="28"/><g transform="translate(12 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📡</text><text y="4.1" text-anchor="middle" class="lab">Sensors</text></g><g transform="translate(36 28)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Collector</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Control</text></g><g transform="translate(88 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚡</text><text y="4.1" text-anchor="middle" class="lab">Breakers</text></g><g transform="translate(36 8)" class="new"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📜</text><text y="4.1" text-anchor="middle" class="lab">Log</text></g></svg>
+          <p class="pg-good">Faults caught in time: <b>Readings reach Control in 50 ms</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>Keep only 1 reading in 100.</b> A fault can start and finish between the readings you kept.</li><li><b>Write each one to the database, but faster.</b> A database that updates and indexes every row can’t keep up with a firehose. The shape of the work is wrong, not the speed.</li></ul>
+          <p>The idea behind it: <a href="/algorithms/append-only-log/">The append-only log</a>.</p></details>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 2 of 4 · 💥 Things break</p>
+        <h2>The control server dies</h2>
+        <p>The one Control server crashes at 3 a.m. Nobody is sending commands to the grid.</p>
+        <p class="pg-bad">Faults caught in time: <b>9 minutes with nobody in charge</b></p>
+        <p class="pg-ask"><b>How does control survive a crash?</b></p>
+        <ul class="pg-opts"><li>Three copies that elect a leader; if it dies, the others pick a new one</li><li>Two copies, both giving orders</li><li>A spare that someone switches on</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Three copies that elect a leader; if it dies, the others pick a new one.</b> The copies vote. A majority agrees on one leader in about a second, and only the leader gives orders.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Power grid control after fix 2: Sensors, Collector, Leader, Breakers, Log, Copy, Copy"><line x1="12" y1="28" x2="36" y2="28"/><line x1="62" y1="28" x2="88" y2="28"/><line x1="36" y1="28" x2="36" y2="8"/><line x1="36" y1="8" x2="62" y2="28"/><line x1="62" y1="28" x2="62" y2="10"/><line x1="62" y1="28" x2="62" y2="46"/><g transform="translate(12 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📡</text><text y="4.1" text-anchor="middle" class="lab">Sensors</text></g><g transform="translate(36 28)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Collector</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Leader</text></g><g transform="translate(88 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚡</text><text y="4.1" text-anchor="middle" class="lab">Breakers</text></g><g transform="translate(36 8)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📜</text><text y="4.1" text-anchor="middle" class="lab">Log</text></g><g transform="translate(62 10)" class="new"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Copy</text></g><g transform="translate(62 46)" class="new"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Copy</text></g></svg>
+          <p class="pg-good">Faults caught in time: <b>A new leader in 1 second</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>Two copies, both giving orders.</b> When they disagree, one opens a breaker while the other closes it. That’s called split brain.</li><li><b>A spare that someone switches on.</b> At 3 a.m. that’s minutes of nobody in charge, at the worst moment.</li></ul>
+          <p>The idea behind it: <a href="/algorithms/raft-consensus/">Raft leader election</a>.</p></details>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 3 of 4 · 💥 Things break</p>
+        <h2>The network splits</h2>
+        <p>A storm cuts the link to one region. Control can’t see it, and the region can’t hear Control.</p>
+        <p class="pg-bad">Faults caught in time: <b>A region with no orders</b></p>
+        <p class="pg-ask"><b>What should that region do on its own?</b></p>
+        <ul class="pg-opts"><li>Simple safety rules that run locally, without Control</li><li>Wait for Control to come back</li><li>Shut the region down to be safe</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Simple safety rules that run locally, without Control.</b> Each substation knows the basics (trip on overload) and acts in milliseconds. Control coordinates; it isn’t needed to stay safe.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Power grid control after fix 3: Sensors, Collector, Leader, Breakers, Log, Copy, Copy, Local rules"><line x1="12" y1="28" x2="36" y2="28"/><line x1="62" y1="28" x2="88" y2="28"/><line x1="36" y1="28" x2="36" y2="8"/><line x1="36" y1="8" x2="62" y2="28"/><line x1="62" y1="28" x2="62" y2="10"/><line x1="62" y1="28" x2="62" y2="46"/><line x1="88" y1="46" x2="88" y2="28"/><g transform="translate(12 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📡</text><text y="4.1" text-anchor="middle" class="lab">Sensors</text></g><g transform="translate(36 28)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Collector</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Leader</text></g><g transform="translate(88 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚡</text><text y="4.1" text-anchor="middle" class="lab">Breakers</text></g><g transform="translate(36 8)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📜</text><text y="4.1" text-anchor="middle" class="lab">Log</text></g><g transform="translate(62 10)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Copy</text></g><g transform="translate(62 46)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Copy</text></g><g transform="translate(88 46)" class="new"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🛡️</text><text y="4.1" text-anchor="middle" class="lab">Local rules</text></g></svg>
+          <p class="pg-good">Faults caught in time: <b>The region stays safe on its own</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>Wait for Control to come back.</b> A fault during the storm would go unhandled until the link returns.</li><li><b>Shut the region down to be safe.</b> You’d black out a whole region because a cable broke.</li></ul>
+          </details>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 4 of 4 · 🔁 Messages repeat</p>
+        <h2>Clocks disagree</h2>
+        <p>One substation’s clock runs 2 seconds fast. Its readings look like they came from the future, and Control acts on them in the wrong order.</p>
+        <p class="pg-bad">Faults caught in time: <b>A breaker tripped for an old fault</b></p>
+        <p class="pg-ask"><b>How do you order events from many clocks?</b></p>
+        <ul class="pg-opts"><li>Stamp each reading with its time and how unsure that time is, and order carefully</li><li>Trust every clock</li><li>Use the time each reading arrived</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Stamp each reading with its time and how unsure that time is, and order carefully.</b> No clock is exact. Knowing how wrong it might be lets you wait out the doubt, or flag readings too close to call.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="Power grid control after fix 4: Sensors ±time, Collector, Leader, Breakers, Log, Copy, Copy, Local rules"><line x1="12" y1="28" x2="36" y2="28"/><line x1="62" y1="28" x2="88" y2="28"/><line x1="36" y1="28" x2="36" y2="8"/><line x1="36" y1="8" x2="62" y2="28"/><line x1="62" y1="28" x2="62" y2="10"/><line x1="62" y1="28" x2="62" y2="46"/><line x1="88" y1="46" x2="88" y2="28"/><g transform="translate(12 28)"><rect x="-10.125" y="-6" width="20.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📡</text><text y="4.1" text-anchor="middle" class="lab">Sensors ±time</text></g><g transform="translate(36 28)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Collector</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Leader</text></g><g transform="translate(88 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚡</text><text y="4.1" text-anchor="middle" class="lab">Breakers</text></g><g transform="translate(36 8)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">📜</text><text y="4.1" text-anchor="middle" class="lab">Log</text></g><g transform="translate(62 10)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Copy</text></g><g transform="translate(62 46)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Copy</text></g><g transform="translate(88 46)"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🛡️</text><text y="4.1" text-anchor="middle" class="lab">Local rules</text></g></svg>
+          <p class="pg-good">Faults caught in time: <b>Events in the order they happened</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>Trust every clock.</b> That’s the bug: one fast clock reorders the whole story.</li><li><b>Use the time each reading arrived.</b> Networks delay some messages more than others, so arrival order isn’t what happened.</li></ul>
+          <p>The idea behind it: <a href="/algorithms/truetime/">TrueTime and clock uncertainty</a>.</p></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Say it in the interview</h2>
+        <ol class="pg-say"><li>Sensors stream into an append-only log, which control and dashboards read at their own pace.</li><li>Control is three copies with an elected leader, so a crash costs a second.</li><li>Substations keep local safety rules, so a network split is safe.</li><li>Every reading carries its time and how unsure that time is.</li><li>Under it all: assume failure, and design so it’s survivable.</li></ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The six forces behind every design</h2>
+        <p>Every break above is one of these. Learn the forces and the moves that answer them, and a design you have never seen stops being new.</p>
+        <div class="pg-forces"><div><b>👥 More people</b><span>One computer can only do so much.</span><ul><li>Many copies behind a load balancer</li><li><a href="/algorithms/lru-eviction/">A cache for what’s asked again and again</a></li><li><a href="/algorithms/token-bucket/">A waiting line, and a fair limit each</a></li></ul></div><div><b>🐢 Slow parts</b><span>Don’t make people wait on the slowest thing.</span><ul><li><a href="/algorithms/append-only-log/">Do it later, from a queue</a></li><li>Send results as they’re made</li><li><a href="/algorithms/hedged-requests/">Ask twice, take the faster</a></li></ul></div><div><b>💥 Things break</b><span>Servers die and networks drop. Plan for it.</span><ul><li><a href="/algorithms/raft-consensus/">Copies that take over</a></li><li><a href="/algorithms/exponential-backoff-jitter/">Try again, a little later each time</a></li><li><a href="/algorithms/chaos-engineering/">Break things on purpose to practise</a></li></ul></div><div><b>🔁 Messages repeat</b><span>A message can arrive twice, late, or never.</span><ul><li><a href="/algorithms/idempotency-keys/">A key that makes repeats harmless</a></li><li><a href="/algorithms/append-only-log/">Write events down, never change them</a></li><li><a href="/algorithms/truetime/">Order by when it happened, not when it arrived</a></li></ul></div><div><b>🗄️ Too much data</b><span>More than one machine can hold.</span><ul><li><a href="/algorithms/consistent-hashing/">Split it across machines by key</a></li><li><a href="/algorithms/lsm-tree/">Tidy later, write fast now</a></li><li><a href="/algorithms/hyperloglog/">Count roughly when exact is too big</a></li></ul></div><div><b>🤝 Must agree</b><span>Money and safety can’t be “probably right”.</span><ul><li><a href="/algorithms/raft-consensus/">One leader, elected by the others</a></li><li><a href="/algorithms/append-only-log/">A ledger: add entries, never edit</a></li><li><a href="/algorithms/truetime/">Know how wrong your clock might be</a></li></ul></div></div>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Break it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?design=powergrid&from=page">Open this design in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The diagram is live: press Break it, watch what goes wrong, and pick the fix. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More designs</h2>
+        <div class="pg-cards"><a class="pg-card" href="/system-design/payments/"><b>Payments</b><span>Take people’s money. Exactly once, even when everything goes wrong.</span></a><a class="pg-card" href="/system-design/chatgpt/"><b>ChatGPT</b><span>Answer millions of people at once, on very expensive computers.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Merkle trees and content addressing, explained with code you can run · Bento</title>
+    <meta name="description" content="Git’s secret: every file is named by its fingerprint. Change one letter and you can tell exactly which folders changed, by comparing a few hashes. Git…" />
+    <meta property="og:title" content="Merkle trees and content addressing, explained with code you can run · Bento" />
+    <meta property="og:description" content="Git’s secret: every file is named by its fingerprint. Change one letter and you can tell exactly which folders changed, by comparing a few hashes. Git…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/merkle-tree/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/merkle-tree/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Merkle trees and content addressing: Git’s secret: every file is named by its fingerprint",
+      "description": "Change one letter and you can tell exactly which folders changed, by comparing a few hashes. Git (Linus Torvalds, 2005) is a content-addressed store: each file (blob) is stored under the SHA-1 hash of its contents; each folder (tree) lists its children’s hashes, so its own hash depends on…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "hashing",
+        "trees",
+        "content addressing"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/merkle-tree/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Merkle trees and content addressing",
+            "item": "https://takeitapart.app/algorithms/merkle-tree/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Merkle trees and content addressing</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Working together</p>
+        <h1 class="pg-h1">Merkle trees and content addressing</h1>
+        <p class="sub"><b>Git’s secret: every file is named by its fingerprint.</b> Change one letter and you can tell exactly which folders changed, by comparing a few hashes.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g><rect x="86" y="10" width="28" height="16" rx="4" fill="#ff8a5b"></rect></g><g><line x1="60" y1="52" x2="100" y2="18" stroke="var(--line-2)" stroke-width="1.4"></line><rect x="46" y="44" width="28" height="16" rx="4" fill="var(--bg-3)"></rect></g><g><line x1="140" y1="52" x2="100" y2="18" stroke="var(--line-2)" stroke-width="1.4"></line><rect x="126" y="44" width="28" height="16" rx="4" fill="#ff8a5b"></rect></g><g><line x1="40" y1="88" x2="60" y2="52" stroke="var(--line-2)" stroke-width="1.4"></line><rect x="26" y="80" width="28" height="16" rx="4" fill="var(--bg-3)"></rect></g><g><line x1="80" y1="88" x2="60" y2="52" stroke="var(--line-2)" stroke-width="1.4"></line><rect x="66" y="80" width="28" height="16" rx="4" fill="var(--bg-3)"></rect></g><g><line x1="120" y1="88" x2="140" y2="52" stroke="var(--line-2)" stroke-width="1.4"></line><rect x="106" y="80" width="28" height="16" rx="4" fill="#ff8a5b"></rect></g><g><line x1="160" y1="88" x2="140" y2="52" stroke="var(--line-2)" stroke-width="1.4"></line><rect x="146" y="80" width="28" height="16" rx="4" fill="var(--bg-3)"></rect></g></svg></figure>
+        <h2>The problem</h2>
+        <p>Git (Linus Torvalds, 2005) has to track whole projects: thousands of files in nested folders, snapshotted again and again. Every time you commit, Git must answer: <b>what changed since last time?</b></p>
+        <p>It also must not waste space. If a thousand snapshots contain the same unchanged file, Git shouldn't keep a thousand copies.</p>
+        <h2>The obvious way</h2>
+        <p>Compare the two snapshots file by file, byte by byte. It works, but the cost grows with the <i>size of the whole project</i>, even if you edited a single comma. A project with 120 files means 120 comparisons to find one edit. A huge project means a huge wait for a tiny change.</p>
+        <h2>The clever idea</h2>
+        <p>Imagine every file wears a name tag that is a <b>fingerprint</b> of its contents. Change one letter and the tag changes completely. Now a folder gets a tag too, made from the tags of everything inside it. Two folders with the same tag must hold identical stuff, so you can skip them without opening anything.</p>
+        <p>That's Git. Each file (a <b>blob</b>) is stored under the SHA-1 hash of its contents. Each folder (a <b>tree</b>) lists its children's hashes, so its own hash depends on everything inside. A commit points to the top tree. Identical files get the same name, so they're stored only once.</p>
+        <aside class="pg-term"><b>hash</b><span>A function that turns any data into a short, fixed-size code; change the data even slightly and the code changes.</span><i>Like: A fingerprint: tiny, but unique to its owner.</i></aside>
+        <aside class="pg-term"><b>content-addressed</b><span>Stored and looked up by a name computed from the contents, not by a name someone chose.</span><i>Like: Finding a book by a code computed from its text.</i></aside>
+        <aside class="pg-term"><b>Merkle tree</b><span>A tree where each node's hash is built from its children's hashes, so the top hash summarizes everything below.</span><i>Like: A company report where each boss signs a summary of their team's reports.</i></aside>
+        <h2>How the code does it</h2>
+        <p>build works bottom-up. A file's hash comes straight from its text (this line). A folder first hashes its children, then hashes their names and fingerprints glued together. That's why editing one file changes its folder's hash and the root's hash, and nothing else.</p>
+        <p>walk compares two snapshots top-down. At every node it asks one question: do the hashes match? If yes, the whole subtree is skipped. Here that means the root, then <code>dir3</code>, then only its 20 files: 27 comparisons, against 120 for the brute-force loop. Both ways report the same changed file, but one never looked at five of the six folders.</p>
+        <h2>Trade-offs</h2>
+        <p>Hashing isn't free: you must read every byte once to compute a fingerprint, and any change forces re-hashing the path from that file up to the root. It also assumes two different contents never share a hash, which is why Git is moving to SHA-256 as an option. If you compare just once and never again, or the data is tiny, simply comparing directly is simpler and just as fast.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Merkle trees also appear in file-sync tools, databases that compare replicas, and blockchains. To see the real thing, browse the source at github.com/git/git.</p>
+        <div class="pg-q">
+          <p><b>You edit one file inside dir3. Which hashes change?</b></p>
+          <ul><li>Only that file's hash</li><li>That file, dir3, and the root</li><li>Every file in the project</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>That file, dir3, and the root.</b> A folder's hash is built from its children's hashes, so the change ripples up the path to the root. Siblings and other folders keep their hashes.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change range(6) to range(30)</li><li>Edit two files in different folders</li><li>Remove [:7] to see full hashes</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with comparing every file byte by byte.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> copy, hashlib</code><span>Bring in tools for copying and hashing</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> sha(text):</code><span>Define a fingerprint maker for text</span></div><div class="ln"><code>    <b>return</b> hashlib.sha1(text.encode()).hexdigest()[:<i class="n">7</i>]</code><span>Hash the text, keep first seven characters</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> build(node):</code><span>Define a function that fingerprints a whole tree</span></div><div class="ln"><code>    <b>if</b> isinstance(node, str):</code><span>If this is a file's text...</span></div><div class="ln"><code>        <b>return</b> {<i class="s">&quot;hash&quot;</i>: sha(node), <i class="s">&quot;kids&quot;</i>: {}}</code><span>Fingerprint its contents, no children</span></div><div class="ln"><code>    kids = {n: build(c) <b>for</b> n, c <b>in</b> sorted(node.items())}</code><span>Otherwise fingerprint each child first, in sorted order</span></div><div class="ln"><code>    joined = <i class="s">&quot;&quot;</i>.join(n + k[<i class="s">&quot;hash&quot;</i>] <b>for</b> n, k <b>in</b> kids.items())</code><span>Glue child names and fingerprints together</span></div><div class="ln"><code>    <b>return</b> {<i class="s">&quot;hash&quot;</i>: sha(joined), <i class="s">&quot;kids&quot;</i>: kids}</code><span>Fingerprint that glue; this is the folder's hash</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> walk(a, b, path, count):</code><span>Define a function comparing two snapshots</span></div><div class="ln"><code>    count[<i class="n">0</i>] += <i class="n">1</i></code><span>Count this visit</span></div><div class="ln"><code>    <b>if</b> a[<i class="s">&quot;hash&quot;</i>] == b[<i class="s">&quot;hash&quot;</i>]:</code><span>If fingerprints match...</span></div><div class="ln"><code>        <b>return</b> []</code><span>Nothing changed here; skip everything below</span></div><div class="ln"><code>    <b>if</b> <b>not</b> a[<i class="s">&quot;kids&quot;</i>]:</code><span>If this is a file...</span></div><div class="ln"><code>        <b>return</b> [path]</code><span>Report this path as changed</span></div><div class="ln"><code>    found = []</code><span>Start an empty list of changes</span></div><div class="ln"><code>    <b>for</b> name <b>in</b> a[<i class="s">&quot;kids&quot;</i>]:</code><span>For each child in this folder</span></div><div class="ln"><code>        found += walk(a[<i class="s">&quot;kids&quot;</i>][name], b[<i class="s">&quot;kids&quot;</i>][name], path + <i class="s">&quot;/&quot;</i> + name, count)</code><span>Compare old and new child, collect changes</span></div><div class="ln"><code>    <b>return</b> found</code><span>Hand back all changes found</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> flat(node, path=<i class="s">&quot;&quot;</i>):</code><span>Define the obvious way: list every file</span></div><div class="ln"><code>    <b>if</b> isinstance(node, str):</code><span>If this is file text...</span></div><div class="ln"><code>        <b>return</b> {path: node}</code><span>Return its path paired with contents</span></div><div class="ln"><code>    <b>return</b> {k: v <b>for</b> n, c <b>in</b> node.items() <b>for</b> k, v <b>in</b> flat(c, path + <i class="s">&quot;/&quot;</i> + n).items()}</code><span>Otherwise merge the lists from every child</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>project = {f<i class="s">&quot;dir{d}&quot;</i>: {f<i class="s">&quot;f{i}.txt&quot;</i>: f<i class="s">&quot;data {d}-{i}&quot;</i> <b>for</b> i <b>in</b> range(<i class="n">20</i>)} <b>for</b> d <b>in</b> range(<i class="n">6</i>)}</code><span>Make a project: six folders, twenty files each</span></div><div class="ln"><code>edited = copy.deepcopy(project)</code><span>Copy the whole project</span></div><div class="ln"><code>edited[<i class="s">&quot;dir3&quot;</i>][<i class="s">&quot;f7.txt&quot;</i>] = <i class="s">&quot;data 3-7 EDITED&quot;</i></code><span>Edit exactly one file in the copy</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>old, new = build(project), build(edited)</code><span>Fingerprint both versions</span></div><div class="ln"><code>show({n: k[<i class="s">&quot;hash&quot;</i>] <b>for</b> n, k <b>in</b> old[<i class="s">&quot;kids&quot;</i>].items()}, <i class="s">&quot;before: folder fingerprints&quot;</i>)</code><span>Show folder fingerprints before the edit</span></div><div class="ln"><code>show({n: k[<i class="s">&quot;hash&quot;</i>] <b>for</b> n, k <b>in</b> new[<i class="s">&quot;kids&quot;</i>].items()}, <i class="s">&quot;after: dir3 changed&quot;</i>)</code><span>Show them after; one folder differs</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>a, b = flat(project), flat(edited)</code><span>Flatten both versions into path-to-text tables</span></div><div class="ln"><code>slow = [p <b>for</b> p <b>in</b> a <b>if</b> a[p] != b[p]]</code><span>Obvious way: compare all 120 files</span></div><div class="ln"><code>count = [<i class="n">0</i>]</code><span>Start a comparison counter</span></div><div class="ln"><code>fast = walk(old, new, <i class="s">&quot;&quot;</i>, count)</code><span>Clever way: walk down only where hashes differ</span></div><div class="ln"><code>show({<i class="s">&quot;obvious way&quot;</i>: len(a), <i class="s">&quot;clever way&quot;</i>: count[<i class="n">0</i>]}, <i class="s">&quot;comparisons&quot;</i>)</code><span>Show how many comparisons each way needed</span></div><div class="ln"><code>print(slow == fast, fast)</code><span>Confirm both found the same file</span></div></div>
+        <ul class="pg-notes"><li><b>folder hash</b> <small>lines 9–11</small><span>A folder's hash is computed from its children's hashes, so any change deep inside ripples up to the top.</span></li><li><b>the shortcut</b> <small>lines 15–16</small><span>Equal hashes mean identical contents, so we return immediately and never open that folder. This is the whole speedup.</span></li><li><b>one tiny edit</b> <small>lines 29–31</small><span>120 files, one changed. Everything else stays byte-for-byte identical, which is the typical case in real commits.</span></li><li><b>brute force</b> <small>lines 37–38</small><span>Touches every single file, so cost grows with project size, no matter how small the edit.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://git-scm.com/book/en/v2/Git-Internals-Git-Objects">git-scm.com: Merkle trees and content addressing</a></li>
+          <li><a href="https://github.com/git/git/blob/HEAD/object-file.c">The real code: git/git</a></li>
+          <li class="ask">Ask Bento: How does Git store a commit?</li>
+          <li class="ask">Ask Bento: What is a hash collision?</li>
+          <li class="ask">Ask Bento: How does git diff use this?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=merkle&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on working together</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/last-writer-wins/"><b>Last-writer-wins sync</b><span>Figma multiplayer: last writer wins, per property</span></a><a class="pg-card" href="/algorithms/diff-algorithm/"><b>The diff algorithm</b><span>How GitHub knows exactly which lines you changed</span></a><a class="pg-card" href="/algorithms/operational-transformation/"><b>Operational transformation</b><span>How Google Docs lets two people type in the same sentence</span></a><a class="pg-card" href="/algorithms/vector-clocks/"><b>Vector clocks</b><span>How Amazon’s cart never loses the thing you added</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

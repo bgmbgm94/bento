@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Meeting Rooms, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Can one person attend every meeting? Each meeting is [start, end]. Return True if no two meetings overlap, so one person could attend them all. A meeting…" />
+    <meta property="og:title" content="Meeting Rooms, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Can one person attend every meeting? Each meeting is [start, end]. Return True if no two meetings overlap, so one person could attend them all. A meeting…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/meeting-rooms/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/meeting-rooms/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Meeting Rooms",
+      "description": "Can one person attend every meeting? Each meeting is [start, end]. Return True if no two meetings overlap, so one person could attend them all. A meeting that ends at 5 doesn’t clash with one that starts at 5.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Sort, then sweep",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/meeting-rooms/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Meeting Rooms",
+            "item": "https://takeitapart.app/algorithms/meeting-rooms/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Meeting Rooms</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Sort, then sweep</p>
+        <h1 class="pg-h1">Meeting Rooms</h1>
+        <p class="sub">Can one person attend every meeting?</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Each meeting is <code>[start, end]</code>. Return <code>True</code> if no two meetings overlap, so one person could attend them all. A meeting that ends at 5 doesn’t clash with one that starts at 5.</p>
+            <div class="pg-eg"><code>no_clashes([[0, 30], [5, 10], [15, 20]])</code><i aria-hidden="true">→</i><code>False</code></div>
+            <div class="pg-eg"><code>no_clashes([[7, 10], [2, 4]])</code><i aria-hidden="true">→</i><code>True</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Sort, then sweep: Put things in order first">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect y="14" width="40" height="8" rx="4" fill="var(--accent)"><animate attributeName="x" values="10;18;18;10" keyTimes="0;.4;.8;1" dur="3s" repeatCount="indefinite"></animate></rect><rect y="28" width="44" height="8" rx="4" fill="var(--violet)"><animate attributeName="y" values="28;14;14;28" keyTimes="0;.4;.8;1" dur="3s" repeatCount="indefinite"></animate><animate attributeName="x" values="40;48;48;40" keyTimes="0;.4;.8;1" dur="3s" repeatCount="indefinite"></animate></rect><rect x="20" y="44" width="80" height="4" rx="2" fill="var(--ink-4)"></rect><rect x="19.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect><rect x="39.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect><rect x="59.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect><rect x="79.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect><rect x="99.4" y="42" width="1.2" height="8" fill="var(--ink-4)"></rect></svg>
+            <figcaption><b>Sort, then sweep.</b> Put things in order first. Tidying a messy calendar by laying the meetings out from morning to night.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> no_clashes(meetings):</code><span>take [start, end] for each meeting</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(len(meetings)):</code><span>pick a meeting</span></div><div class="ln"><code>        <b>for</b> j <b>in</b> range(i + <i class="n">1</i>, len(meetings)):</code><span>and every later one</span></div><div class="ln"><code>            a, b = meetings[i], meetings[j]</code><span>the two meetings</span></div><div class="ln"><code>            <b>if</b> a[<i class="n">0</i>] &lt; b[<i class="n">1</i>] <b>and</b> b[<i class="n">0</i>] &lt; a[<i class="n">1</i>]:</code><span>do they overlap?</span></div><div class="ln"><code>                <b>return</b> <b>False</b></code><span>a clash</span></div><div class="ln"><code>    <b>return</b> <b>True</b></code><span>no two overlap</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Google’s Spanner database treats time itself as an interval [earliest, latest], because clocks are never perfectly in sync. It waits out any overlap before it commits, so events across the world stay in order.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n log n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>If meetings were sorted by start time, which pairs could clash?</b></p>
+          <ul><li>Any pair</li><li>Only neighbours in the sorted order</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Only neighbours in the sorted order.</b> If a meeting doesn’t overlap the one just before it, it can’t overlap anything earlier either. Sorting turns every-pair into neighbour checks.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>One ends at 5 and the next starts at 5. Clash?</b></p>
+          <ul><li>Yes</li><li>No</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>No.</b> Read the rule for the edge carefully: here touching is fine, so the check is <code>start &lt; previous end</code>. Boundaries are where most interval bugs live.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>If the meetings were in order of start time, where could a clash possibly be?</li><li>Only between neighbours! Sort by start time, then compare each meeting with the one just before it.</li><li><code>meetings = sorted(meetings)</code>, then for each <code>i</code>, check <code>meetings[i][0] &lt; meetings[i - 1][1]</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> no_clashes(meetings):</code><span>take [start, end] for each meeting</span></div><div class="ln"><code>    meetings = sorted(meetings)</code><span>lay them out from earliest start to latest</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(<i class="n">1</i>, len(meetings)):</code><span>walk through them in order</span></div><div class="ln"><code>        <b>if</b> meetings[i][<i class="n">0</i>] &lt; meetings[i - <i class="n">1</i>][<i class="n">1</i>]:</code><span>starts before the previous one ends?</span></div><div class="ln"><code>            <b>return</b> <b>False</b></code><span>a clash</span></div><div class="ln"><code>    <b>return</b> <b>True</b></code><span>no two overlap</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          
+          <li><a href="/algorithms/truetime/">TrueTime and clock uncertainty: How Google keeps time honest across the planet</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=meetings&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with sort, then sweep</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/merge-intervals/"><b>Merge Intervals</b><span>Merge overlapping time ranges into one.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

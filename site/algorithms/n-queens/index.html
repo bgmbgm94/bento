@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>N-Queens, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Place n queens so none attack each other. Place n chess queens on an n×n board so that no two share a row, a column or a diagonal. Return how many ways…" />
+    <meta property="og:title" content="N-Queens, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Place n queens so none attack each other. Place n chess queens on an n×n board so that no two share a row, a column or a diagonal. Return how many ways…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/n-queens/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/n-queens/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "N-Queens",
+      "description": "Place n queens so none attack each other. Place n chess queens on an n×n board so that no two share a row, a column or a diagonal. Return how many ways there are.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Backtracking",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/n-queens/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "N-Queens",
+            "item": "https://takeitapart.app/algorithms/n-queens/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>N-Queens</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Backtracking</p>
+        <h1 class="pg-h1">N-Queens</h1>
+        <p class="sub">Place n queens so none attack each other.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Place <code>n</code> chess queens on an n×n board so that no two share a row, a column or a diagonal. Return how many ways there are.</p>
+            <div class="pg-eg"><code>queens(1)</code><i aria-hidden="true">→</i><code>1</code></div>
+            <div class="pg-eg"><code>queens(4)</code><i aria-hidden="true">→</i><code>2</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Backtracking: Try, undo, try again">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><path d="M60 8 L34 30 L22 54 M34 30 L46 54 M60 8 L86 30 L74 54 M86 30 L98 54" stroke="var(--ink-4)" stroke-width="1.6" fill="none"></path><text x="22" y="62" text-anchor="middle" font-size="9" fill="var(--rose-ink)">✕</text><text x="46" y="62" text-anchor="middle" font-size="9" fill="var(--rose-ink)">✕</text><text x="74" y="62" text-anchor="middle" font-size="9" fill="var(--mint)">✓</text><circle r="3.6" fill="var(--accent)"><animateMotion dur="4s" repeatCount="indefinite" path="M60,8 L34,30 L22,54 L34,30 L46,54 L34,30 L60,8 L86,30 L74,54"></animateMotion></circle></svg>
+            <figcaption><b>Backtracking.</b> Try, undo, try again. A maze: walk until you hit a dead end, step back, try the next turn.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Chip designers, timetable makers and airline schedulers face puzzles like this with thousands of pieces. Trying everything is hopeless, so they use SAT solvers: backtracking with very clever pruning.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n!)</b></span><span>🔥 boss</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>How many queens can each row hold?</b></p>
+          <ul><li>Exactly one</li><li>Up to two</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Exactly one.</b> Two in a row attack each other, and n queens fill n rows, so it’s one per row. Go row by row and choose a column.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>How do you know a square is on an attacked diagonal, without walking the diagonal?</b></p>
+          <ul><li><code>row - col</code> or <code>row + col</code> is already taken</li><li>Check every queen placed so far</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b><code>row - col</code> or <code>row + col</code> is already taken.</b> Every square on one diagonal shares <code>row - col</code>; on the other, <code>row + col</code>. Keep three sets (columns, both diagonals) and checking is instant.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Every row must have exactly one queen, so go row by row and choose a column.</li><li>A square is attacked if its column, its <code>row - col</code> diagonal or its <code>row + col</code> diagonal is already taken.</li><li>Skip attacked columns. Otherwise add to <code>cols</code>, <code>d1</code>, <code>d2</code>, call <code>place(row + 1)</code>, then remove them again.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. </p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> queens(n):</code><span>take the board size</span></div><div class="ln"><code>    count = <i class="n">0</i></code><span>solutions found</span></div><div class="ln"><code>    cols, d1, d2 = set(), set(), set()</code><span>columns and diagonals already under attack</span></div><div class="ln"><code>    <b>def</b> place(row):</code><span>put a queen somewhere in this row</span></div><div class="ln"><code>        <b>nonlocal</b> count</code><span>we'll update the outer count</span></div><div class="ln"><code>        <b>if</b> row == n:</code><span>every row has a queen</span></div><div class="ln"><code>            count += <i class="n">1</i></code><span>one more solution</span></div><div class="ln"><code>            <b>return</b></code><span>go back and try other spots</span></div><div class="ln"><code>        <b>for</b> col <b>in</b> range(n):</code><span>try each column in this row</span></div><div class="ln"><code>            <b>if</b> col <b>in</b> cols <b>or</b> row - col <b>in</b> d1 <b>or</b> row + col <b>in</b> d2:</code><span>under attack?</span></div><div class="ln"><code>                <b>continue</b></code><span>skip this square</span></div><div class="ln"><code>            cols.add(col); d1.add(row - col); d2.add(row + col)</code><span>place the queen: mark what it attacks</span></div><div class="ln"><code>            place(row + <i class="n">1</i>)</code><span>fill the rows below</span></div><div class="ln"><code>            cols.remove(col); d1.remove(row - col); d2.remove(row + col)</code><span>pick the queen back up</span></div><div class="ln"><code>    place(<i class="n">0</i>)</code><span>start at the top row</span></div><div class="ln"><code>    <b>return</b> count</code><span>how many ways</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/niklasso/minisat/blob/master/minisat/core/Solver.cc">MiniSat, a famous SAT solver</a></li>
+          
+          
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=queens&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with backtracking</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/subsets/"><b>Subsets</b><span>List every way to pick some of the items.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

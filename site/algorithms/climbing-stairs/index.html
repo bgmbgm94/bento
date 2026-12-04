@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Climbing Stairs, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="1 or 2 steps at a time: how many ways up? You can climb 1 or 2 steps at a time. How many different ways are there to climb n steps? Start from code that…" />
+    <meta property="og:title" content="Climbing Stairs, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="1 or 2 steps at a time: how many ways up? You can climb 1 or 2 steps at a time. How many different ways are there to climb n steps? Start from code that…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/climbing-stairs/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/climbing-stairs/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Climbing Stairs",
+      "description": "1 or 2 steps at a time: how many ways up? You can climb 1 or 2 steps at a time. How many different ways are there to climb n steps?",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Dynamic programming",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/climbing-stairs/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Climbing Stairs",
+            "item": "https://takeitapart.app/algorithms/climbing-stairs/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Climbing Stairs</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Dynamic programming</p>
+        <h1 class="pg-h1">Climbing Stairs</h1>
+        <p class="sub">1 or 2 steps at a time: how many ways up?</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>You can climb 1 or 2 steps at a time. How many different ways are there to climb <code>n</code> steps?</p>
+            <div class="pg-eg"><code>ways(2)</code><i aria-hidden="true">→</i><code>2</code></div>
+            <div class="pg-eg"><code>ways(3)</code><i aria-hidden="true">→</i><code>3</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Dynamic programming: Write the answer down">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><g><rect x="8" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="8" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.00;0.06;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="23.5" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="23.5" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.10;0.16;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="39" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="39" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.20;0.26;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="54.5" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="54.5" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.30;0.36;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="70" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="70" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.40;0.46;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="85.5" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="85.5" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.50;0.56;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="101" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="101" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.60;0.66;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><path d="M14 50 q8 8 16 0 M30 50 q8 8 16 0" stroke="var(--violet)" stroke-width="1.4" fill="none"></path></svg>
+            <figcaption><b>Dynamic programming.</b> Write the answer down. A sticky note for every sum you’ve worked out, so you never work it out twice.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> ways(n):</code><span>take the number of steps</span></div><div class="ln"><code>    <b>if</b> n &lt;= <i class="n">1</i>:</code><span>zero or one step left…</span></div><div class="ln"><code>        <b>return</b> <i class="n">1</i></code><span>…only one way to do it</span></div><div class="ln"><code>    <b>return</b> ways(n - <i class="n">1</i>) + ways(n - <i class="n">2</i>)</code><span>the last move was 1 step, or 2 steps</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Writing answers down to reuse them is how GitHub can show you a diff between two huge files: a table of small answers (“how similar are these two beginnings?”) built up one cell at a time.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>To reach step n, your last move was 1 step or 2 steps. So the ways to reach n are…</b></p>
+          <ul><li>ways(n − 1) + ways(n − 2)</li><li>ways(n − 1) × 2</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>ways(n − 1) + ways(n − 2).</b> Every way to reach n ends with a 1-step from n − 1 or a 2-step from n − 2. Add them. (It’s Fibonacci!)</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>The obvious recursion works out ways(2) how many times for n = 30?</b></p>
+          <ul><li>Once</li><li>Hundreds of thousands of times</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Hundreds of thousands of times.</b> The same small answers are worked out again and again. Write each down once, or just count upwards with two variables. That’s <b>dynamic programming</b>.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Draw the calls for <code>ways(5)</code>. How many times does it work out <code>ways(2)</code> from scratch?</li><li>Write each answer down the first time you work it out. Every answer only needs the two below it.</li><li>Count upwards with two variables: <code>a, b = 1, 1</code>, then repeat <code>a, b = b, a + b</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> ways(n):</code><span>take the number of steps</span></div><div class="ln"><code>    a, b = <i class="n">1</i>, <i class="n">1</i></code><span>ways to climb 0 steps, and 1 step</span></div><div class="ln"><code>    <b>for</b> _ <b>in</b> range(n - <i class="n">1</i>):</code><span>work upwards one step at a time</span></div><div class="ln"><code>        a, b = b, a + b</code><span>the next answer is the sum of the last two</span></div><div class="ln"><code>    <b>return</b> b</code><span>ways to climb n steps</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/python/cpython/blob/main/Lib/difflib.py">Python’s difflib</a></li>
+          
+          <li><a href="/algorithms/diff-algorithm/">The diff algorithm: How GitHub knows exactly which lines you changed</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=stairs&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with dynamic programming</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/house-robber/"><b>House Robber</b><span>Biggest total, never taking two neighbours.</span></a><a class="pg-card" href="/algorithms/coin-change/"><b>Coin Change</b><span>Make an amount with the fewest coins.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

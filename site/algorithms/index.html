@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Algorithms explained in plain words, with code you can run · Bento</title>
+    <meta name="description" content="34 interview algorithms and 32 real-world ones (Bloom filters, consistent hashing, Raft), each explained from the slow way to the fast way, with code that runs in your browser." />
+    <meta property="og:title" content="Algorithms explained in plain words, with code you can run · Bento" />
+    <meta property="og:description" content="34 interview algorithms and 32 real-world ones (Bloom filters, consistent hashing, Raft), each explained from the slow way to the fast way, with code that runs in your browser." />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "name": "Algorithms, explained from the slow way up",
+      "description": "34 interview algorithms and 32 real-world ones (Bloom filters, consistent hashing, Raft), each explained from the slow way to the fast way, with code that runs in your browser.",
+      "inLanguage": "en",
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><span>Algorithms</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms</p>
+        <h1 class="pg-h1">Algorithms, explained from the slow way up</h1>
+        <p class="sub">34 interview classics and 32 ideas that run the internet. Each starts from code that already works, and every one runs in your browser.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The shape of every puzzle</h2>
+        <p>Something goes in, an answer comes out. A vending machine: coin in, snack out. Your function is the machine.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/fizzbuzz/"><b>FizzBuzz</b><span>Count to n, but say Fizz, Buzz or FizzBuzz on the right numbers.</span></a><a class="pg-card" href="/algorithms/find-the-maximum/"><b>Find the maximum</b><span>Find the biggest number in a list, without max().</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Hash maps</h2>
+        <p>Remember what you’ve seen. A coat check: hand over your ticket and get your coat back instantly, however many coats there are.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/contains-duplicate/"><b>Contains Duplicate</b><span>Does any number appear twice?</span></a><a class="pg-card" href="/algorithms/two-sum/"><b>Two Sum</b><span>Find the two numbers that add up to a target.</span></a><a class="pg-card" href="/algorithms/group-anagrams/"><b>Group Anagrams</b><span>Group words made of the same letters, like eat, tea and ate.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Two pointers</h2>
+        <p>Two fingers walking. Two friends reading a word from opposite ends, meeting in the middle.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/reverse-in-place/"><b>Reverse a list in place</b><span>Reverse a list of letters without making a second list.</span></a><a class="pg-card" href="/algorithms/two-sum-sorted/"><b>Two Sum II: the input is sorted</b><span>The list is sorted: find the pair that adds up to the target.</span></a><a class="pg-card" href="/algorithms/container-with-most-water/"><b>Container With Most Water</b><span>Pick two walls that hold the most water between them.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Sliding window</h2>
+        <p>Update, don’t recount. A train window: one tree leaves on the left as another arrives on the right.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/sliding-window/"><b>The sliding window</b><span>Find the biggest total of k numbers in a row.</span></a><a class="pg-card" href="/algorithms/best-time-to-buy-and-sell-stock/"><b>Best Time to Buy and Sell Stock</b><span>Buy one day, sell a later day: the most profit.</span></a><a class="pg-card" href="/algorithms/longest-substring-without-repeating-characters/"><b>Longest Substring Without Repeating Characters</b><span>The longest piece of text with no letter repeated.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Stacks</h2>
+        <p>Last in, first out. A pile of plates: you only ever touch the top one.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/valid-parentheses/"><b>Valid Parentheses</b><span>Is every bracket closed by the right kind, in the right order?</span></a><a class="pg-card" href="/algorithms/daily-temperatures/"><b>Daily Temperatures</b><span>For each day, how long until a warmer one?</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Binary search</h2>
+        <p>Throw away half. Guess my number from 1 to 100. “Higher!” “Lower!” Seven guesses are always enough.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/binary-search/"><b>Binary search</b><span>Find a number in a sorted list by halving.</span></a><a class="pg-card" href="/algorithms/first-bad-version/"><b>First Bad Version</b><span>A bug crept in at some version. Find the first broken one.</span></a><a class="pg-card" href="/algorithms/find-minimum-in-rotated-sorted-array/"><b>Find Minimum in Rotated Sorted Array</b><span>A sorted list was rotated. Find the smallest, fast.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Heaps</h2>
+        <p>Always know the biggest. A hospital waiting room: the most urgent patient is always seen next.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/last-stone-weight/"><b>Last Stone Weight</b><span>Smash the two heaviest stones until one is left.</span></a><a class="pg-card" href="/algorithms/kth-largest-element/"><b>Kth Largest Element</b><span>Find the k-th biggest number.</span></a><a class="pg-card" href="/algorithms/top-k-frequent-elements/"><b>Top K Frequent Elements</b><span>Which k numbers show up the most?</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Trees &amp; recursion</h2>
+        <p>Solve the small one first. Russian dolls: open one, and inside is a smaller doll of the same kind.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/maximum-depth-of-binary-tree/"><b>Maximum Depth of a Binary Tree</b><span>Count the levels of a tree.</span></a><a class="pg-card" href="/algorithms/invert-binary-tree/"><b>Invert a Binary Tree</b><span>Mirror a tree: every left becomes right.</span></a><a class="pg-card" href="/algorithms/lowest-common-ancestor/"><b>Lowest Common Ancestor of a Binary Search Tree</b><span>In a search tree, find where two values’ paths split.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Graphs &amp; grids</h2>
+        <p>Spread out in rings. Drop a stone in a pond: the ripple reaches everything one step away, then two steps…</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/flood-fill/"><b>Flood fill</b><span>Repaint a square and every connected square of its colour.</span></a><a class="pg-card" href="/algorithms/number-of-islands/"><b>Number of Islands</b><span>How many separate islands are on the map?</span></a><a class="pg-card" href="/algorithms/rotting-oranges/"><b>Rotting Oranges</b><span>Rot spreads each minute. How long until it’s everywhere?</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Dynamic programming</h2>
+        <p>Write the answer down. A sticky note for every sum you’ve worked out, so you never work it out twice.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/climbing-stairs/"><b>Climbing Stairs</b><span>1 or 2 steps at a time: how many ways up?</span></a><a class="pg-card" href="/algorithms/house-robber/"><b>House Robber</b><span>Biggest total, never taking two neighbours.</span></a><a class="pg-card" href="/algorithms/coin-change/"><b>Coin Change</b><span>Make an amount with the fewest coins.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Backtracking</h2>
+        <p>Try, undo, try again. A maze: walk until you hit a dead end, step back, try the next turn.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/subsets/"><b>Subsets</b><span>List every way to pick some of the items.</span></a><a class="pg-card" href="/algorithms/n-queens/"><b>N-Queens</b><span>Place n queens so none attack each other.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Sort, then sweep</h2>
+        <p>Put things in order first. Tidying a messy calendar by laying the meetings out from morning to night.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/meeting-rooms/"><b>Meeting Rooms</b><span>Can one person attend every meeting?</span></a><a class="pg-card" href="/algorithms/merge-intervals/"><b>Merge Intervals</b><span>Merge overlapping time ranges into one.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Design a tiny system</h2>
+        <p>Pick the right container. The books on your desk vs. the library: keep what you use close at hand.</p>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/min-stack/"><b>Min Stack</b><span>A stack that tells you its smallest item instantly.</span></a><a class="pg-card" href="/algorithms/lru-cache/"><b>LRU Cache</b><span>A cache that forgets whatever was used longest ago.</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>In the real world: maps &amp; places</h2>
+        
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/hexagonal-grid-h3/"><b>Hexagonal grids (H3)</b><span>Why Uber maps the world in hexagons</span></a><a class="pg-card" href="/algorithms/a-star-search/"><b>A* search</b><span>A: how a map app finds your route without trying them all</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>In the real world: huge scale</h2>
+        
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/snowflake-ids/"><b>Snowflake IDs</b><span>Snowflake: Twitter’s IDs that tell time</span></a><a class="pg-card" href="/algorithms/mapreduce/"><b>MapReduce</b><span>MapReduce: how Google counted the whole web</span></a><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a><a class="pg-card" href="/algorithms/fan-out-on-write/"><b>Fan-out on write</b><span>How Twitter builds your timeline before you open the app</span></a><a class="pg-card" href="/algorithms/append-only-log/"><b>The append-only log</b><span>LinkedIn’s big idea: the humble log</span></a><a class="pg-card" href="/algorithms/truetime/"><b>TrueTime and clock uncertainty</b><span>How Google keeps time honest across the planet</span></a><a class="pg-card" href="/algorithms/cache-stampede/"><b>Cache stampedes and leases</b><span>How Facebook stops a stampede on its cache</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>In the real world: counting &amp; data</h2>
+        
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/bloom-filter/"><b>Bloom filter</b><span>How Chrome checked millions of bad links without downloading them</span></a><a class="pg-card" href="/algorithms/pagerank/"><b>PageRank</b><span>PageRank: how Google decided which page matters</span></a><a class="pg-card" href="/algorithms/hyperloglog/"><b>HyperLogLog</b><span>How Reddit counts views without remembering every viewer</span></a><a class="pg-card" href="/algorithms/collaborative-filtering/"><b>Collaborative filtering</b><span>People like you also liked: the idea behind Netflix-style picks</span></a><a class="pg-card" href="/algorithms/audio-fingerprinting/"><b>Audio fingerprinting</b><span>How Shazam names a song from ten noisy seconds</span></a><a class="pg-card" href="/algorithms/shuffle-algorithm/"><b>Shuffle algorithms</b><span>Why Spotify made shuffle less random</span></a><a class="pg-card" href="/algorithms/file-deduplication/"><b>Chunking and deduplication</b><span>How Dropbox uploads a 1 GB file in a second</span></a><a class="pg-card" href="/algorithms/differential-privacy/"><b>Differential privacy</b><span>How Apple learns your favourite emoji without knowing it’s yours</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>In the real world: working together</h2>
+        
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/merkle-tree/"><b>Merkle trees and content addressing</b><span>Git’s secret: every file is named by its fingerprint</span></a><a class="pg-card" href="/algorithms/last-writer-wins/"><b>Last-writer-wins sync</b><span>Figma multiplayer: last writer wins, per property</span></a><a class="pg-card" href="/algorithms/diff-algorithm/"><b>The diff algorithm</b><span>How GitHub knows exactly which lines you changed</span></a><a class="pg-card" href="/algorithms/operational-transformation/"><b>Operational transformation</b><span>How Google Docs lets two people type in the same sentence</span></a><a class="pg-card" href="/algorithms/vector-clocks/"><b>Vector clocks</b><span>How Amazon’s cart never loses the thing you added</span></a></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>In the real world: safety nets</h2>
+        
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/token-bucket/"><b>Token bucket rate limiting</b><span>Stripe’s token bucket: saying “slow down” politely</span></a><a class="pg-card" href="/algorithms/idempotency-keys/"><b>Idempotency keys</b><span>Idempotency keys: how Stripe avoids charging you twice</span></a><a class="pg-card" href="/algorithms/diffie-hellman/"><b>Diffie–Hellman key exchange</b><span>How WhatsApp agrees on a secret in public</span></a><a class="pg-card" href="/algorithms/chaos-engineering/"><b>Chaos engineering</b><span>Why Netflix breaks its own servers on purpose</span></a><a class="pg-card" href="/algorithms/proof-of-work/"><b>Proof of work</b><span>Bitcoin’s puzzle: making cheating too expensive</span></a><a class="pg-card" href="/algorithms/exponential-backoff-jitter/"><b>Exponential backoff with jitter</b><span>Why AWS adds randomness to “try again”</span></a><a class="pg-card" href="/algorithms/raft-consensus/"><b>Raft leader election</b><span>How Kubernetes’ database picks a leader</span></a></div>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Or bring your own.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?from=page">Open Bento in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Paste any public GitHub link and see how it’s built. Free, nothing to install.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Operational transformation, explained with code you can run · Bento</title>
+    <meta name="description" content="How Google Docs lets two people type in the same sentence. You insert a word at position 5 while a friend deletes at position 2. Whose position 5?…" />
+    <meta property="og:title" content="Operational transformation, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Google Docs lets two people type in the same sentence. You insert a word at position 5 while a friend deletes at position 2. Whose position 5?…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/operational-transformation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/operational-transformation/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Operational transformation: How Google Docs lets two people type in the same sentence",
+      "description": "You insert a word at position 5 while a friend deletes at position 2. Whose position 5? Google’s 2010 Drive blog series \"What’s different about the new Google Docs\" explains that Docs uses operational transformation (OT): edits are sent as operations (insert/delete at a position), and when two…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "collaboration",
+        "conflicts",
+        "transforms"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/operational-transformation/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Operational transformation",
+            "item": "https://takeitapart.app/algorithms/operational-transformation/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Operational transformation</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Working together</p>
+        <h1 class="pg-h1">Operational transformation</h1>
+        <p class="sub"><b>How Google Docs lets two people type in the same sentence.</b> You insert a word at position 5 while a friend deletes at position 2. Whose position 5?</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><text x="100" y="34" font-size="16" text-anchor="middle" fill="var(--ink)" font-family="ui-monospace">the <tspan fill="#ff8a5b">big</tspan> cat sat</text><path d="M56 44 L56 60" stroke="#a78bfa" stroke-width="2"></path><path d="M100 44 L100 60" stroke="#4cc9a0" stroke-width="2"></path><text x="56" y="74" font-size="9" text-anchor="middle" fill="#a78bfa" font-family="ui-rounded">Ana</text><text x="100" y="74" font-size="9" text-anchor="middle" fill="#4cc9a0" font-family="ui-rounded">Ben</text><text x="100" y="96" font-size="9" text-anchor="middle" fill="var(--ink-3)" font-family="ui-rounded">same text on both screens</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Two people open the same Google Doc. The sentence says <code>the cat sat</code>. At the same instant, one of them adds a word in the middle and the other deletes the start. Neither waits for the other, and both screens must end up showing the <b>same</b> text.</p>
+        <p>Google's 2010 Drive blog series on the new Google Docs explained how it handles this. The hard part is that the edits cross paths on the network, so each person's copy changes before the other person's edit arrives.</p>
+        <h2>The obvious way</h2>
+        <p>Send each edit as &quot;insert this text at position 4&quot; or &quot;delete 4 characters at position 0&quot;, and have everyone apply every edit exactly as sent. It breaks because a position only means something for the text it was written against. Once a delete lands first, &quot;position 4&quot; points at different letters. Each machine applies the same edits in a different order, and the copies <b>diverge</b>.</p>
+        <aside class="pg-term"><b>diverge</b><span>Two copies of the same document stop matching because they applied edits in different ways.</span><i>Like: Two friends following the same directions from different starting corners.</i></aside>
+        <h2>The clever idea</h2>
+        <p>Imagine you tell a friend &quot;take the fourth door on the left&quot;, and before they arrive, someone removes the first four doors. Your directions are stale, so you have to rewrite them: &quot;now it's the first door&quot;. Docs does this with every edit. Each edit is sent as an <b>operation</b>, and when two operations happen at the same time, each one is rewritten to account for the other.</p>
+        <aside class="pg-term"><b>operation</b><span>A small description of one edit, such as insert this text at position 4 or delete 4 characters at position 0.</span><i>Like: One line in a recipe card: add two eggs at step 3.</i></aside>
+        <p>That rewriting is called <b>operational transformation</b> (OT). A central server decides the order in which operations count. Each copy then transforms the incoming operation against the ones it didn't know about, for example shifting an insert's position if text was deleted before it, so every copy ends up identical.</p>
+        <aside class="pg-term"><b>operational transformation</b><span>A technique that rewrites each simultaneous edit to fit around the other, so all copies end up the same.</span><i>Like: Updating your directions after someone removes the doors you were counting.</i></aside>
+        <h2>How the code does it</h2>
+        <p>The obvious way applies A and B as written, in both orders. A's &quot;position 4&quot; lands in different text once B has deleted the first four characters, so you get <code>big cat sat</code> one way and <code>cat big sat</code> the other. That is divergence.</p>
+        <p>The clever way sends the second edit through transform first. Here B removed 4 characters before A's position, so this line moves A from 4 to 0. In the other order, B's delete starts before A's insert, so it doesn't need to move. Both orders end at <code>big cat sat</code>.</p>
+        <h2>Trade-offs</h2>
+        <p>Transformation needs a rule for every pair of operation types, and every rule has edge cases, like the insert-inside-a-delete case this toy skips. It also leans on a central server to order operations. If you need simple data, such as a single settings value, or no server at all, a plain &quot;last write wins&quot; rule or a different approach may fit better.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Any shared editor faces the same question: what does &quot;position 4&quot; mean when the text under it has changed? Collaborative notes, code editors and whiteboards all have to answer it, whether they use OT or a different technique.</p>
+        <div class="pg-q">
+          <p><b>B deleted &quot;the &quot; (positions 0 to 3). Why does transform move A's insert from position 4 to 0?</b></p>
+          <ul><li>B's delete removed 4 characters before position 4</li><li>Inserts always go to the start</li><li>A and B have different site numbers</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>B's delete removed 4 characters before position 4.</b> Four characters before A's spot disappeared, so the same place in the text is now 4 positions earlier. Position 4 becomes 0.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change B.len to 2, predict results</li><li>Set A.pos to 8, rerun</li><li>Make B an insert at 4</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>javascript, with what each line means beside it. It compares the clever way with applying everyone’s edits exactly as sent.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code>const start = <i class="s">&quot;the cat sat&quot;</i>;</code><span>Start with the text 'the cat sat'</span></div><div class="ln"><code>const A = { type: <i class="s">&quot;ins&quot;</i>, pos: <i class="n">4</i>, text: <i class="s">&quot;big &quot;</i>, site: <i class="n">1</i> };</code><span>A inserts 'big ' at position 4</span></div><div class="ln"><code>const B = { type: <i class="s">&quot;del&quot;</i>, pos: <i class="n">0</i>, len: <i class="n">4</i>, site: <i class="n">2</i> };</code><span>B deletes 4 characters from position 0</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>function apply(s, op) {</code><span>Define how to apply one edit</span></div><div class="ln"><code>  <b>if</b> (op.type === <i class="s">&quot;ins&quot;</i>) <b>return</b> s.slice(<i class="n">0</i>, op.pos) + op.text + s.slice(op.pos);</code><span>If inserting, splice the text in</span></div><div class="ln"><code>  <b>return</b> s.slice(<i class="n">0</i>, op.pos) + s.slice(op.pos + op.len);</code><span>Otherwise, cut the characters out</span></div><div class="ln"><code>}</code><span></span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>function transform(a, b) {</code><span>Define transform: adjust a for b's effect</span></div><div class="ln"><code>  const t = { ...a };</code><span>Copy a so we can change it</span></div><div class="ln"><code>  <b>if</b> (a.type === <i class="s">&quot;ins&quot;</i> &amp;&amp; b.type === <i class="s">&quot;ins&quot;</i>) {</code><span>Insert versus insert:</span></div><div class="ln"><code>    <b>if</b> (b.pos &lt; a.pos || (b.pos === a.pos &amp;&amp; b.site &lt; a.site)) t.pos += b.text.length;</code><span>Slide right if b inserted earlier</span></div><div class="ln"><code>  } <b>else</b> <b>if</b> (a.type === <i class="s">&quot;ins&quot;</i> &amp;&amp; b.type === <i class="s">&quot;del&quot;</i>) {</code><span>Insert versus delete:</span></div><div class="ln"><code>    <b>if</b> (b.pos &lt; a.pos) t.pos -= Math.min(b.len, a.pos - b.pos);</code><span>Slide left by what b removed before</span></div><div class="ln"><code>  } <b>else</b> <b>if</b> (a.type === <i class="s">&quot;del&quot;</i> &amp;&amp; b.type === <i class="s">&quot;ins&quot;</i>) {</code><span>Delete versus insert:</span></div><div class="ln"><code>    <b>if</b> (b.pos &lt;= a.pos) t.pos += b.text.length;</code><span>Slide right if b inserted earlier</span></div><div class="ln"><code>  }</code><span></span></div><div class="ln"><code>  <b>return</b> t;</code><span>Hand back the adjusted edit</span></div><div class="ln"><code>}</code><span></span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>const naiveAB = apply(apply(start, A), B);</code><span>Obvious way: A, then B as sent</span></div><div class="ln"><code>const naiveBA = apply(apply(start, B), A);</code><span>Obvious way: B, then A as sent</span></div><div class="ln"><code>const smartAB = apply(apply(start, A), transform(B, A));</code><span>Clever way: A, then B adjusted</span></div><div class="ln"><code>const smartBA = apply(apply(start, B), transform(A, B));</code><span>Clever way: B, then A adjusted</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show([</code><span>Show a table of results</span></div><div class="ln"><code>  { how: <i class="s">&quot;obvious&quot;</i>, order: <i class="s">&quot;A then B&quot;</i>, result: naiveAB },</code><span>Row: obvious, A first</span></div><div class="ln"><code>  { how: <i class="s">&quot;obvious&quot;</i>, order: <i class="s">&quot;B then A&quot;</i>, result: naiveBA },</code><span>Row: obvious, B first</span></div><div class="ln"><code>  { how: <i class="s">&quot;transformed&quot;</i>, order: <i class="s">&quot;A then B&quot;</i>, result: smartAB },</code><span>Row: transformed, A first</span></div><div class="ln"><code>  { how: <i class="s">&quot;transformed&quot;</i>, order: <i class="s">&quot;B then A&quot;</i>, result: smartBA },</code><span>Row: transformed, B first</span></div><div class="ln"><code>], <i class="s">&quot;Do the copies agree?&quot;</i>);</code><span></span></div></div>
+        <ul class="pg-notes"><li><b>tie-break</b> <small>line 13</small><span>If both insert at the same spot, the site number decides who goes first, so both machines agree on the order.</span></li><li><b>clamp</b> <small>line 15</small><span>B may delete text on both sides of A's position. min() makes sure we only shift left by the part B removed before it.</span></li><li><b>the trick</b> <small>lines 24–25</small><span>Whichever edit arrives second is transformed against the first. Different order, same final text.</span></li><li><b>simplified</b> <small>lines 16–17</small><span>Real systems also handle an insert landing inside a deleted range. This toy skips that case.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs_22.html">drive.googleblog.com: Operational transformation</a></li>
+          
+          <li class="ask">Ask Bento: What if two people delete the same text?</li>
+          <li class="ask">Ask Bento: How does the server order operations?</li>
+          <li class="ask">Ask Bento: What is a CRDT?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=ot&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on working together</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/merkle-tree/"><b>Merkle trees and content addressing</b><span>Git’s secret: every file is named by its fingerprint</span></a><a class="pg-card" href="/algorithms/last-writer-wins/"><b>Last-writer-wins sync</b><span>Figma multiplayer: last writer wins, per property</span></a><a class="pg-card" href="/algorithms/diff-algorithm/"><b>The diff algorithm</b><span>How GitHub knows exactly which lines you changed</span></a><a class="pg-card" href="/algorithms/vector-clocks/"><b>Vector clocks</b><span>How Amazon’s cart never loses the thing you added</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The sliding window, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Find the biggest total of k numbers in a row. Return the biggest total of k numbers that sit next to each other in nums. (LeetCode asks for the average;…" />
+    <meta property="og:title" content="The sliding window, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Find the biggest total of k numbers in a row. Return the biggest total of k numbers that sit next to each other in nums. (LeetCode asks for the average;…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/sliding-window/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/sliding-window/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "The sliding window",
+      "description": "Find the biggest total of k numbers in a row. Return the biggest total of k numbers that sit next to each other in nums. (LeetCode asks for the average; it’s the same idea.)",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Sliding window",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/sliding-window/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "The sliding window",
+            "item": "https://takeitapart.app/algorithms/sliding-window/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>The sliding window</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Sliding window</p>
+        <h1 class="pg-h1">The sliding window</h1>
+        <p class="sub">Find the biggest total of k numbers in a row.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Return the biggest total of <code>k</code> numbers that sit next to each other in <code>nums</code>. (LeetCode asks for the average; it’s the same idea.)</p>
+            <div class="pg-eg"><code>best_window([1, 12, -5, -6, 50, 3], 4)</code><i aria-hidden="true">→</i><code>51</code></div>
+            <div class="pg-eg"><code>best_window([5], 1)</code><i aria-hidden="true">→</i><code>5</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Sliding window: Update, don’t recount">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="6" y="42" width="9" height="14" rx="2" fill="var(--ink-4)"></rect><rect x="18" y="34" width="9" height="22" rx="2" fill="var(--ink-4)"></rect><rect x="30" y="26" width="9" height="30" rx="2" fill="var(--ink-4)"></rect><rect x="42" y="38" width="9" height="18" rx="2" fill="var(--ink-4)"></rect><rect x="54" y="30" width="9" height="26" rx="2" fill="var(--ink-4)"></rect><rect x="66" y="44" width="9" height="12" rx="2" fill="var(--ink-4)"></rect><rect x="78" y="22" width="9" height="34" rx="2" fill="var(--ink-4)"></rect><rect x="90" y="36" width="9" height="20" rx="2" fill="var(--ink-4)"></rect><rect x="102" y="40" width="9" height="16" rx="2" fill="var(--ink-4)"></rect><rect y="12" width="34" height="46" rx="5" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="2"><animate attributeName="x" values="4;76;4" dur="4s" repeatCount="indefinite"></animate></rect></svg>
+            <figcaption><b>Sliding window.</b> Update, don’t recount. A train window: one tree leaves on the left as another arrives on the right.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> best_window(nums, k):</code><span>take the numbers and the window size k</span></div><div class="ln"><code>    best = <b>None</b></code><span>no best yet</span></div><div class="ln"><code>    <b>for</b> start <b>in</b> range(len(nums) - k + <i class="n">1</i>):</code><span>try every starting position</span></div><div class="ln"><code>        total = <i class="n">0</i></code><span>add up this window from scratch</span></div><div class="ln"><code>        <b>for</b> x <b>in</b> nums[start:start + k]:</code><span>each number inside the window</span></div><div class="ln"><code>            total += x</code><span>add it</span></div><div class="ln"><code>        <b>if</b> best <b>is</b> <b>None</b> <b>or</b> total &gt; best:</code><span>the best so far?</span></div><div class="ln"><code>            best = total</code><span>remember it</span></div><div class="ln"><code>    <b>return</b> best</code><span>the biggest window total</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">“How many requests did this customer make in the last minute?” is a sliding window. Stripe’s rate limiter answers it millions of times a second by updating running counts, not recounting.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>Two windows of k numbers, one step apart. How many numbers are different between them?</b></p>
+          <ul><li>All k</li><li>Two: one leaves, one arrives</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Two: one leaves, one arrives.</b> Neighbouring windows share almost everything. So don’t add the window up again: take away the number that left and add the one that arrived.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>So how long does each slide take?</b></p>
+          <ul><li>k steps</li><li>One step</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>One step.</b> <i>Update, don’t recount.</i> That turns n × k into n. It’s how rolling averages, rate limiters and live dashboards keep up.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Two windows next to each other share almost all their numbers. Why add them all up again?</li><li>When the window slides one step right, exactly one number enters and one number leaves.</li><li>Add up the first <code>k</code> numbers once. Then for each new <code>i</code>: <code>total += nums[i] - nums[i - k]</code>, and keep the best.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> best_window(nums, k):</code><span>take the numbers and the window size k</span></div><div class="ln"><code>    total = sum(nums[:k])</code><span>add up the first window once</span></div><div class="ln"><code>    best = total</code><span>it's the best so far</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(k, len(nums)):</code><span>slide the window one step right</span></div><div class="ln"><code>        total += nums[i] - nums[i - k]</code><span>one number comes in, one goes out</span></div><div class="ln"><code>        best = max(best, total)</code><span>keep the biggest</span></div><div class="ln"><code>    <b>return</b> best</code><span>the biggest window total</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          
+          <li><a href="/algorithms/token-bucket/">Token bucket rate limiting: Stripe’s token bucket: saying “slow down” politely</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=window&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with sliding window</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/best-time-to-buy-and-sell-stock/"><b>Best Time to Buy and Sell Stock</b><span>Buy one day, sell a later day: the most profit.</span></a><a class="pg-card" href="/algorithms/longest-substring-without-repeating-characters/"><b>Longest Substring Without Repeating Characters</b><span>The longest piece of text with no letter repeated.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

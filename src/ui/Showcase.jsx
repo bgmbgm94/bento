@@ -25,7 +25,7 @@ export const firstVisit = () => {
     const ask = new URLSearchParams(location.search);
     return (
       !localStorage.getItem(SEEN) &&
-      !['repo', 'code', 'error', 'daily', 'design'].some((k) => ask.has(k))
+      !['repo', 'code', 'error', 'daily', 'design', 'puzzle', 'idea'].some((k) => ask.has(k))
     );
   } catch {
     return true;

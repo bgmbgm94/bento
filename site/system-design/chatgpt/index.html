@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>System design: ChatGPT, broken 4 ways and fixed · Bento</title>
+    <meta name="description" content="Design ChatGPT: people send messages, a model writes the answers, and chats are saved. Start with the simplest version, then fix it as it breaks: an…" />
+    <meta property="og:title" content="System design: ChatGPT, broken 4 ways and fixed · Bento" />
+    <meta property="og:description" content="Design ChatGPT: people send messages, a model writes the answers, and chats are saved. Start with the simplest version, then fix it as it breaks: an…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/system-design/chatgpt/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/system-design/chatgpt/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "System design: ChatGPT",
+      "description": "Design ChatGPT: people send messages, a model writes the answers, and chats are saved. Answer millions of people at once, on very expensive computers.",
+      "learningResourceType": "Tutorial",
+      "teaches": "System design",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/system-design/chatgpt/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "System design",
+            "item": "https://takeitapart.app/system-design/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "ChatGPT",
+            "item": "https://takeitapart.app/system-design/chatgpt/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/system-design/">System design</a><i aria-hidden="true">/</i><span>ChatGPT</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">System design · a chat assistant</p>
+        <h1 class="pg-h1">Design ChatGPT</h1>
+        <p class="sub">Answer millions of people at once, on very expensive computers.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The interview question</h2>
+        <p class="pg-big">Design ChatGPT: people send messages, a model writes the answers, and chats are saved.</p>
+        <p>Here is the simplest version that works. An interviewer doesn’t want the finished drawing. They want to watch you keep it standing while it breaks, one problem at a time.</p>
+        <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="ChatGPT, the simplest version: People, Front door, Model, Saved chats"><line x1="10" y1="28" x2="36" y2="28"/><line x1="36" y1="28" x2="62" y2="28"/><line x1="36" y1="28" x2="62" y2="48"/><g transform="translate(10 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">💬</text><text y="4.1" text-anchor="middle" class="lab">People</text></g><g transform="translate(36 28)"><rect x="-8.25" y="-6" width="16.5" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Front door</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Model</text></g><g transform="translate(62 48)"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🗄️</text><text y="4.1" text-anchor="middle" class="lab">Saved chats</text></g></svg>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 1 of 4 · 🐢 Slow parts</p>
+        <h2>An answer takes 20 seconds</h2>
+        <p>The model writes word by word. People stare at a blank screen until the whole answer is done.</p>
+        <p class="pg-bad">People happy with the wait: <b>Most people leave before the answer</b></p>
+        <p class="pg-ask"><b>How do you make 20 seconds feel fast?</b></p>
+        <ul class="pg-opts"><li>Send each word as the model writes it</li><li>A nicer loading spinner</li><li>Always use a tiny model</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Send each word as the model writes it.</b> The first words arrive in under a second and people start reading. The total time is the same; the wait isn’t.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="ChatGPT after fix 1: People, Streams words, Model, Saved chats"><line x1="10" y1="28" x2="36" y2="28"/><line x1="36" y1="28" x2="62" y2="28"/><line x1="36" y1="28" x2="62" y2="48"/><g transform="translate(10 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">💬</text><text y="4.1" text-anchor="middle" class="lab">People</text></g><g transform="translate(36 28)"><rect x="-10.125" y="-6" width="20.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Streams words</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Model</text></g><g transform="translate(62 48)"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🗄️</text><text y="4.1" text-anchor="middle" class="lab">Saved chats</text></g></svg>
+          <p class="pg-good">People happy with the wait: <b>First words in 0.4 s</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>A nicer loading spinner.</b> A spinner for 20 seconds is still 20 seconds of nothing.</li><li><b>Always use a tiny model.</b> Faster, but worse answers for everyone, even people asking for something hard.</li></ul>
+          </details>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 2 of 4 · 👥 More people</p>
+        <h2>Launch day: the GPUs are full</h2>
+        <p>Ten times more people show up. Every GPU is busy, and new requests pile on until they all time out.</p>
+        <p class="pg-bad">People happy with the wait: <b>Everyone times out</b></p>
+        <p class="pg-ask"><b>What do you do when demand is bigger than your GPUs?</b></p>
+        <ul class="pg-opts"><li>A waiting line, with a fair limit for each person</li><li>Let everyone in</li><li>Buy more GPUs right now</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>A waiting line, with a fair limit for each person.</b> Each person gets a bucket of requests that refills over time. GPUs stay busy but never drown, and one heavy user can’t crowd out everyone.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="ChatGPT after fix 2: People, Streams words, Model, Saved chats, Fair line"><line x1="10" y1="28" x2="36" y2="28"/><line x1="36" y1="28" x2="62" y2="48"/><line x1="36" y1="28" x2="50" y2="10"/><line x1="50" y1="10" x2="62" y2="28"/><g transform="translate(10 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">💬</text><text y="4.1" text-anchor="middle" class="lab">People</text></g><g transform="translate(36 28)"><rect x="-10.125" y="-6" width="20.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Streams words</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Model</text></g><g transform="translate(62 48)"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🗄️</text><text y="4.1" text-anchor="middle" class="lab">Saved chats</text></g><g transform="translate(50 10)" class="new"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🎟️</text><text y="4.1" text-anchor="middle" class="lab">Fair line</text></g></svg>
+          <p class="pg-good">People happy with the wait: <b>Busy, but nobody times out</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>Let everyone in.</b> Overloaded GPUs get slower for everyone, so every request times out instead of some.</li><li><b>Buy more GPUs right now.</b> GPUs take weeks or months to arrive. You need an answer today.</li></ul>
+          <p>The idea behind it: <a href="/algorithms/token-bucket/">Token bucket rate limiting</a>.</p></details>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 3 of 4 · 👥 More people</p>
+        <h2>The same start, a million times</h2>
+        <p>Every chat starts with the same long instructions before the person’s message. The GPUs re-read them every time.</p>
+        <p class="pg-bad">People happy with the wait: <b>40% of GPU time spent re-reading</b></p>
+        <p class="pg-ask"><b>How do you stop doing the same work over and over?</b></p>
+        <ul class="pg-opts"><li>Keep the model’s work on the shared start, and reuse it</li><li>Save whole answers and hand them out again</li><li>Shorter instructions</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Keep the model’s work on the shared start, and reuse it.</b> The model’s reading of the shared instructions is kept in memory, and every chat that starts the same way skips straight to the new part. A cache, of work rather than answers.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="ChatGPT after fix 3: People, Streams words, Model, Saved chats, Fair line, Reused work"><line x1="10" y1="28" x2="36" y2="28"/><line x1="36" y1="28" x2="62" y2="48"/><line x1="36" y1="28" x2="50" y2="10"/><line x1="50" y1="10" x2="62" y2="28"/><line x1="62" y1="28" x2="86" y2="28"/><g transform="translate(10 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">💬</text><text y="4.1" text-anchor="middle" class="lab">People</text></g><g transform="translate(36 28)"><rect x="-10.125" y="-6" width="20.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Streams words</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Model</text></g><g transform="translate(62 48)"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🗄️</text><text y="4.1" text-anchor="middle" class="lab">Saved chats</text></g><g transform="translate(50 10)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🎟️</text><text y="4.1" text-anchor="middle" class="lab">Fair line</text></g><g transform="translate(86 28)" class="new"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">♻️</text><text y="4.1" text-anchor="middle" class="lab">Reused work</text></g></svg>
+          <p class="pg-good">People happy with the wait: <b>GPUs freed for new work</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>Save whole answers and hand them out again.</b> Two people rarely ask exactly the same thing, and answers should fit each person. Reusing whole answers is mostly wrong.</li><li><b>Shorter instructions.</b> Helps a little, but the instructions are there for a reason.</li></ul>
+          <p>The idea behind it: <a href="/algorithms/lru-eviction/">Approximate LRU eviction</a>.</p></details>
+      </section>
+
+      <section class="pg-sec pg-break">
+        <p class="eyebrow">Break 4 of 4 · 🗄️ Too much data</p>
+        <h2>A billion saved chats</h2>
+        <p>Every chat is saved so people can come back to it. One database can’t hold them all.</p>
+        <p class="pg-bad">People happy with the wait: <b>The database is full and slowing down</b></p>
+        <p class="pg-ask"><b>Where do a billion chats live?</b></p>
+        <ul class="pg-opts"><li>Split them across many databases by who they belong to</li><li>A bigger database</li><li>Delete chats after a month</li></ul>
+        <details class="pg-more"><summary>Show the fix</summary><p><b>Split them across many databases by who they belong to.</b> Each person’s chats live on one database, picked from their id. Adding a database only moves a slice of people, not everyone.</p>
+          <svg class="pg-dia" viewBox="0 0 100 56" role="img" aria-label="ChatGPT after fix 4: People, Streams words, Model, Chats A–M, Fair line, Reused work, Chats N–Z"><line x1="10" y1="28" x2="36" y2="28"/><line x1="36" y1="28" x2="62" y2="48"/><line x1="36" y1="28" x2="50" y2="10"/><line x1="50" y1="10" x2="62" y2="28"/><line x1="62" y1="28" x2="86" y2="28"/><line x1="36" y1="28" x2="86" y2="48"/><g transform="translate(10 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">💬</text><text y="4.1" text-anchor="middle" class="lab">People</text></g><g transform="translate(36 28)"><rect x="-10.125" y="-6" width="20.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">⚙️</text><text y="4.1" text-anchor="middle" class="lab">Streams words</text></g><g transform="translate(62 28)"><rect x="-7.5" y="-6" width="15" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🧠</text><text y="4.1" text-anchor="middle" class="lab">Model</text></g><g transform="translate(62 48)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🗄️</text><text y="4.1" text-anchor="middle" class="lab">Chats A–M</text></g><g transform="translate(50 10)"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🎟️</text><text y="4.1" text-anchor="middle" class="lab">Fair line</text></g><g transform="translate(86 28)"><rect x="-8.875" y="-6" width="17.75" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">♻️</text><text y="4.1" text-anchor="middle" class="lab">Reused work</text></g><g transform="translate(86 48)" class="new"><rect x="-7.625" y="-6" width="15.25" height="12" rx="3"/><text y="-0.4" text-anchor="middle" class="ico">🗄️</text><text y="4.1" text-anchor="middle" class="lab">Chats N–Z</text></g></svg>
+          <p class="pg-good">People happy with the wait: <b>Room for every chat, and fast</b></p>
+          <p><b>Why not the others?</b></p>
+          <ul><li><b>A bigger database.</b> Buys a few months, then you’re here again with a bigger bill.</li><li><b>Delete chats after a month.</b> People expect to find their chats. Fixing storage by losing data isn’t a design.</li></ul>
+          <p>The idea behind it: <a href="/algorithms/consistent-hashing/">Consistent hashing</a>.</p></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Say it in the interview</h2>
+        <ol class="pg-say"><li>Answers stream word by word, so people read while the model writes.</li><li>A fair line with a limit per person keeps the GPUs busy but never drowning.</li><li>Work on shared prompt starts is cached and reused.</li><li>Chats are split across databases by user, with consistent hashing.</li><li>The scarce thing is GPU time: every choice protects it.</li></ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The six forces behind every design</h2>
+        <p>Every break above is one of these. Learn the forces and the moves that answer them, and a design you have never seen stops being new.</p>
+        <div class="pg-forces"><div><b>👥 More people</b><span>One computer can only do so much.</span><ul><li>Many copies behind a load balancer</li><li><a href="/algorithms/lru-eviction/">A cache for what’s asked again and again</a></li><li><a href="/algorithms/token-bucket/">A waiting line, and a fair limit each</a></li></ul></div><div><b>🐢 Slow parts</b><span>Don’t make people wait on the slowest thing.</span><ul><li><a href="/algorithms/append-only-log/">Do it later, from a queue</a></li><li>Send results as they’re made</li><li><a href="/algorithms/hedged-requests/">Ask twice, take the faster</a></li></ul></div><div><b>💥 Things break</b><span>Servers die and networks drop. Plan for it.</span><ul><li><a href="/algorithms/raft-consensus/">Copies that take over</a></li><li><a href="/algorithms/exponential-backoff-jitter/">Try again, a little later each time</a></li><li><a href="/algorithms/chaos-engineering/">Break things on purpose to practise</a></li></ul></div><div><b>🔁 Messages repeat</b><span>A message can arrive twice, late, or never.</span><ul><li><a href="/algorithms/idempotency-keys/">A key that makes repeats harmless</a></li><li><a href="/algorithms/append-only-log/">Write events down, never change them</a></li><li><a href="/algorithms/truetime/">Order by when it happened, not when it arrived</a></li></ul></div><div><b>🗄️ Too much data</b><span>More than one machine can hold.</span><ul><li><a href="/algorithms/consistent-hashing/">Split it across machines by key</a></li><li><a href="/algorithms/lsm-tree/">Tidy later, write fast now</a></li><li><a href="/algorithms/hyperloglog/">Count roughly when exact is too big</a></li></ul></div><div><b>🤝 Must agree</b><span>Money and safety can’t be “probably right”.</span><ul><li><a href="/algorithms/raft-consensus/">One leader, elected by the others</a></li><li><a href="/algorithms/append-only-log/">A ledger: add entries, never edit</a></li><li><a href="/algorithms/truetime/">Know how wrong your clock might be</a></li></ul></div></div>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Break it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?design=chatgpt&from=page">Open this design in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The diagram is live: press Break it, watch what goes wrong, and pick the fix. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More designs</h2>
+        <div class="pg-cards"><a class="pg-card" href="/system-design/payments/"><b>Payments</b><span>Take people’s money. Exactly once, even when everything goes wrong.</span></a><a class="pg-card" href="/system-design/powergrid/"><b>Power grid control</b><span>Watch a million sensors and keep the lights on, even when the control room can’t see.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

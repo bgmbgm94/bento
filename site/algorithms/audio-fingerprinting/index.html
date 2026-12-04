@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Audio fingerprinting, explained with code you can run · Bento</title>
+    <meta name="description" content="How Shazam names a song from ten noisy seconds. Forget the whole song. Remember a few loud peaks, and how far apart they are. Avery Li-Chun Wang’s 2003…" />
+    <meta property="og:title" content="Audio fingerprinting, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Shazam names a song from ten noisy seconds. Forget the whole song. Remember a few loud peaks, and how far apart they are. Avery Li-Chun Wang’s 2003…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/audio-fingerprinting/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/audio-fingerprinting/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Audio fingerprinting: How Shazam names a song from ten noisy seconds",
+      "description": "Forget the whole song. Remember a few loud peaks, and how far apart they are. Avery Li-Chun Wang’s 2003 paper \"An Industrial-Strength Audio Search Algorithm\" describes Shazam’s method: turn audio into a spectrogram, keep only the strongest peaks (a \"constellation map\"), then pair nearby peaks and…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "fingerprints",
+        "hashing",
+        "signals"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/audio-fingerprinting/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Audio fingerprinting",
+            "item": "https://takeitapart.app/algorithms/audio-fingerprinting/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Audio fingerprinting</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Counting &amp; data</p>
+        <h1 class="pg-h1">Audio fingerprinting</h1>
+        <p class="sub"><b>How Shazam names a song from ten noisy seconds.</b> Forget the whole song. Remember a few loud peaks, and how far apart they are.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M10,55 L12,60.589890304333345 L14,55.925901240043224 L16,54.24970214357585 L18,62.11823467050929 L20,62.7462005222441 L22,52.538903223137865 L24,48.97900364784458 L26,52.29624379290358 L28,47.17681598686373 L30,39.93780808474587 L32,46.333627050790874 L34,56.75087635296494 L36,57.01271239758473 L38,58.02110868065348 L40,68.01600425255874 L42,71.05679498565593 L44,61.22795179689439 L46,55.89531384605043 L48,58.083671862864456 L50,52.367344089528196 L52,42.65046892436516 L54,45.599745209570315 L56,53.89607842288272 L58,52.10750956396862 L60,49.71581771074781 L62,57.48103840325528 L64,61.34911674572867 L66,53.440079510618396 L68,50.34552490193654 L70,57.120184598354896 L72,57.59101174293796 L74,52.08822304158737 L76,56.83897966794339 L78,66.24599655993053 L80,63.5627747441392 L82,56.58849114100866 L84,58.63102523039427 L86,58.3533425876038 L88,46.76824979325805 L90,40.08523446927361 L92,46.043032941480966 L94,48.781151764322665 L96,45.60677185549394 L98,52.289474404351786 L100,65.14189526143332 L102,66.2138571948375 L104,60.85516360576089 L106,63.756275383918826 L108,65.5228161537489 L110,55.240175862502596 L112,47.54618701209323 L114,52.2234942113521 L116,54.07846463570358 L118,47.94092088465782 L120,49.66099169625665 L122,58.67407799820976 L124,57.3857620212937 L126,49.55102263442584 L128,51.53659898079208 L130,56.2803813244213 L132,50.92280251005781 L134,47.581715034169754 L136,57.01714826334186 L138,64.11884895894742 L140,60.49607300775182 L142,61.0354106032559 L144,67.84911661383036 L146,63.89182776424874 L148,51.301557645974064 L150,48.06558134529654 L152,50.144091559905405 L154,43.73363104805622 L156,38.992277616092885 L158,48.27062993263568 L160,57.634930305213125 L162,56.1880748284534 L164,57.702643587629936 L166,66.68727932286181 L168,66.37947245640285 L170,56.277787944957026 L172,54.44620045658337 L174,58.853988023894026 L176,54.206113903737794 L178,48.02996433673983 L180,54.04070058139549 L182,60.31792043282493 L184,54.5919504792091 L186,50.292642184377414 L188,55.291681883857244" stroke="var(--line-2)" fill="none" stroke-width="1.4"></path><g><line x1="34" y1="30" x2="62" y2="74" stroke="#ff8a5b" stroke-width="1.3" stroke-dasharray="3 2"></line><circle cx="34" cy="30" r="4" fill="#ff8a5b"></circle></g><g><circle cx="62" cy="74" r="4" fill="#ff8a5b"></circle></g><g><line x1="88" y1="26" x2="120" y2="70" stroke="#ff8a5b" stroke-width="1.3" stroke-dasharray="3 2"></line><circle cx="88" cy="26" r="4" fill="#ff8a5b"></circle></g><g><circle cx="120" cy="70" r="4" fill="#ff8a5b"></circle></g><g><line x1="150" y1="34" x2="170" y2="64" stroke="#ff8a5b" stroke-width="1.3" stroke-dasharray="3 2"></line><circle cx="150" cy="34" r="4" fill="#ff8a5b"></circle></g><g><circle cx="170" cy="64" r="4" fill="#ff8a5b"></circle></g></svg></figure>
+        <h2>The problem</h2>
+        <p>You're in a loud bar. A song comes on, you hold up your phone, and ten seconds later Shazam names it. The clip has chatter, clinking glasses and a cheap phone microphone mixed in with the music.</p>
+        <p>Shazam has to match that messy clip against a huge catalogue of clean recordings, and it has to do it fast. Avery Li-Chun Wang's 2003 paper, <i>An Industrial-Strength Audio Search Algorithm</i>, describes the method.</p>
+        <h2>The obvious way</h2>
+        <p>Compare the recording's raw samples against every song, sliding along until they line up. It breaks the moment anything differs. Noise changes nearly every sample, so the clip never equals any stretch of the original, and even a tiny mismatch ruins an exact comparison. Sliding over a whole catalogue would be slow too.</p>
+        <h2>The clever idea</h2>
+        <p>Think of recognising a friend in a crowd photo. You don't compare every pixel. You spot a few landmarks, like the tall hat next to the red scarf. Shazam turns audio into a <b>spectrogram</b>, a picture of which pitches are loud at each moment, and keeps only the strongest peaks. That sparse dot pattern is a <b>constellation map</b>. Noise rarely erases the loudest peaks, so many survive.</p>
+        <aside class="pg-term"><b>spectrogram</b><span>A picture of audio showing how loud each pitch is at each moment in time.</span><i>Like: Sheet music drawn automatically from a recording.</i></aside>
+        <aside class="pg-term"><b>constellation map</b><span>The few strongest peaks of a spectrogram, kept as (time, frequency) dots, with everything else thrown away.</span><i>Like: Stars on a night map, minus the clouds.</i></aside>
+        <p>Next, <b>pair</b> nearby peaks and <b>hash</b> each pair as (frequency1, frequency2, time gap). To match a clip, look up its hashes in an index. The real song gets many hits that all agree on the same time offset, while accidental hits scatter. So the app counts votes per (song, offset).</p>
+        <aside class="pg-term"><b>hash</b><span>A compact fingerprint made from some values, so equal inputs always give the same lookup key.</span><i>Like: A library call number that takes you straight to the shelf.</i></aside>
+        <h2>How the code does it</h2>
+        <p>The hash function pairs every peak with peaks 1 to 3 steps later, and the index files each hash under the song and time it came from. The clip is then damaged on purpose: some peaks dropped, some noise added. Fewer than half the original pairs survive, but some do.</p>
+        <p>The obvious approach finds the clean clip but returns &quot;no match&quot; for the noisy one. The clever approach looks up each surviving hash, and the vote key is (song, offset). Blues collects many votes on a single offset of 20, while the other songs only get stray collisions. The bar chart shows the gap.</p>
+        <h2>Trade-offs</h2>
+        <p>You pay up front: every song must be analysed and indexed, and the index takes memory. Matching also needs enough surviving peaks, so a clip that is mostly noise, or a heavily changed version like a remix at a new tempo, may not match. Don't use it to find songs that merely sound similar. It finds the same recording.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Hash an index, then vote on agreement. The same pattern shows up in near-duplicate image search and in DNA sequence matching, where messy fragments are matched against a big reference.</p>
+        <div class="pg-q">
+          <p><b>Why does Shazam vote on (song, offset) instead of just counting hash matches per song?</b></p>
+          <ul><li>Offsets make lookups faster</li><li>Real matches agree on one offset; accidental matches scatter</li><li>Offsets remove the need for hashes</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Real matches agree on one offset; accidental matches scatter.</b> Any song can share a few random hashes with the clip. Only the true song has many matches that all line up at the same time offset.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change 0.3 to 0.7</li><li>Raise noise range(8) to range(60)</li><li>Change <code>&lt;= 3</code> to <code>&lt;= 1</code></li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with comparing raw audio samples.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Bring in the random tools</span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the dice so results repeat</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>songs = {n: [(t, random.randint(<i class="n">1</i>, <i class="n">40</i>)) <b>for</b> t <b>in</b> range(<i class="n">60</i>)]</code><span>Build each song as (time, pitch) peaks</span></div><div class="ln"><code>         <b>for</b> n <b>in</b> [<i class="s">&quot;Aria&quot;</i>, <i class="s">&quot;Blues&quot;</i>, <i class="s">&quot;Cumbia&quot;</i>]}</code><span>Name them Aria, Blues and Cumbia</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> hashes(peaks):</code><span>Define a function that hashes peak pairs</span></div><div class="ln"><code>    <b>return</b> [((f1, f2, t2 - t1), t1)</code><span>Each pair becomes pitch, pitch, time gap</span></div><div class="ln"><code>            <b>for</b> t1, f1 <b>in</b> peaks <b>for</b> t2, f2 <b>in</b> peaks <b>if</b> <i class="n">0</i> &lt; t2 - t1 &lt;= <i class="n">3</i>]</code><span>Only pair peaks up to 3 steps apart</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>index = {}</code><span>Start an empty index</span></div><div class="ln"><code><b>for</b> name, peaks <b>in</b> songs.items():</code><span>Visit every song</span></div><div class="ln"><code>    <b>for</b> h, t <b>in</b> hashes(peaks):</code><span>Visit every hash in it</span></div><div class="ln"><code>        index.setdefault(h, []).append((name, t))</code><span>File the hash under song and time</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>clip = [(t - <i class="n">20</i>, f) <b>for</b> t, f <b>in</b> songs[<i class="s">&quot;Blues&quot;</i>] <b>if</b> <i class="n">20</i> &lt;= t &lt; <i class="n">30</i>]</code><span>Cut a 10-step clip from Blues</span></div><div class="ln"><code>heard = [p <b>for</b> p <b>in</b> clip <b>if</b> random.random() &gt; <i class="n">0.3</i>]</code><span>Randomly drop about 30% of peaks</span></div><div class="ln"><code>heard += [(random.randint(<i class="n">0</i>, <i class="n">9</i>), random.randint(<i class="n">1</i>, <i class="n">40</i>)) <b>for</b> _ <b>in</b> range(<i class="n">8</i>)]</code><span>Sprinkle in 8 random noise peaks</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> naive(sample):</code><span>Define the obvious exact-match search</span></div><div class="ln"><code>    <b>for</b> name, peaks <b>in</b> songs.items():</code><span>Try each song</span></div><div class="ln"><code>        <b>for</b> s <b>in</b> range(<i class="n">50</i>):</code><span>Try each possible start time</span></div><div class="ln"><code>            window = [(t - s, f) <b>for</b> t, f <b>in</b> peaks <b>if</b> s &lt;= t &lt; s + <i class="n">10</i>]</code><span>Cut a window of that song</span></div><div class="ln"><code>            <b>if</b> sorted(window) == sorted(sample):</code><span>If the window equals the sample exactly</span></div><div class="ln"><code>                <b>return</b> name</code><span>Report that song</span></div><div class="ln"><code>    <b>return</b> <i class="s">&quot;no match&quot;</i></code><span>Otherwise give up</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show({<i class="s">&quot;clean clip&quot;</i>: naive(clip), <i class="s">&quot;noisy clip&quot;</i>: naive(heard)}, <i class="s">&quot;Obvious way&quot;</i>)</code><span>Show what exact matching finds</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>votes = {}</code><span>Start empty vote counts</span></div><div class="ln"><code><b>for</b> h, t <b>in</b> hashes(heard):</code><span>For each hash heard in the clip</span></div><div class="ln"><code>    <b>for</b> name, song_t <b>in</b> index.get(h, []):</code><span>Look up every song that has it</span></div><div class="ln"><code>        key = (name, song_t - t)</code><span>Compute the time offset it implies</span></div><div class="ln"><code>        votes[key] = votes.get(key, <i class="n">0</i>) + <i class="n">1</i></code><span>Add one vote for that song and offset</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>best = {n: max([v <b>for</b> (s, _), v <b>in</b> votes.items() <b>if</b> s == n], default=<i class="n">0</i>) <b>for</b> n <b>in</b> songs}</code><span>Keep each song's biggest offset tally</span></div><div class="ln"><code>show(list(best.values()), <i class="s">&quot;Votes at best offset: Aria, Blues, Cumbia&quot;</i>)</code><span>Draw those tallies as bars</span></div><div class="ln"><code>print(best)</code><span>Print the numbers</span></div></div>
+        <ul class="pg-notes"><li><b>pair hash</b> <small>lines 7–9</small><span>Each key stores two pitches and the gap between them. It ignores absolute time, so it survives starting the clip mid-song.</span></li><li><b>why naive fails</b> <small>lines 23–24</small><span>One dropped or extra peak makes the lists unequal, so exact comparison rejects the right song.</span></li><li><b>offset vote</b> <small>lines 33–34</small><span>A true match implies the same song_t minus t every time. Accidental hits land on scattered offsets.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://www.ee.columbia.edu/~dpwe/papers/Wang03-shazam.pdf">ee.columbia.edu: Audio fingerprinting</a></li>
+          
+          <li class="ask">Ask Bento: What is a Fourier transform?</li>
+          <li class="ask">Ask Bento: How do hash tables work?</li>
+          <li class="ask">Ask Bento: How does reverse image search work?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=shazam&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on counting &amp; data</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/bloom-filter/"><b>Bloom filter</b><span>How Chrome checked millions of bad links without downloading them</span></a><a class="pg-card" href="/algorithms/pagerank/"><b>PageRank</b><span>PageRank: how Google decided which page matters</span></a><a class="pg-card" href="/algorithms/hyperloglog/"><b>HyperLogLog</b><span>How Reddit counts views without remembering every viewer</span></a><a class="pg-card" href="/algorithms/collaborative-filtering/"><b>Collaborative filtering</b><span>People like you also liked: the idea behind Netflix-style picks</span></a><a class="pg-card" href="/algorithms/shuffle-algorithm/"><b>Shuffle algorithms</b><span>Why Spotify made shuffle less random</span></a><a class="pg-card" href="/algorithms/file-deduplication/"><b>Chunking and deduplication</b><span>How Dropbox uploads a 1 GB file in a second</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

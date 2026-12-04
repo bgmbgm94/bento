@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Chaos engineering, explained with code you can run · Bento</title>
+    <meta name="description" content="Why Netflix breaks its own servers on purpose. If failure is going to happen anyway, make it happen on a Tuesday afternoon while everyone is watching.…" />
+    <meta property="og:title" content="Chaos engineering, explained with code you can run · Bento" />
+    <meta property="og:description" content="Why Netflix breaks its own servers on purpose. If failure is going to happen anyway, make it happen on a Tuesday afternoon while everyone is watching.…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/chaos-engineering/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/chaos-engineering/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Chaos engineering: Why Netflix breaks its own servers on purpose",
+      "description": "If failure is going to happen anyway, make it happen on a Tuesday afternoon while everyone is watching. Netflix built Chaos Monkey around 2010–2011 while moving to the cloud; its 2011 tech blog post \"The Netflix Simian Army\" describes it randomly shutting down server instances in production during…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "reliability",
+        "redundancy",
+        "simulation"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/chaos-engineering/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Chaos engineering",
+            "item": "https://takeitapart.app/algorithms/chaos-engineering/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Chaos engineering</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Safety nets</p>
+        <h1 class="pg-h1">Chaos engineering</h1>
+        <p class="sub"><b>Why Netflix breaks its own servers on purpose.</b> If failure is going to happen anyway, make it happen on a Tuesday afternoon while everyone is watching.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g><rect x="44" y="34" width="30" height="40" rx="5" fill="var(--bg-3)" stroke="none" stroke-dasharray="3 2"></rect><rect x="49" y="40" width="20" height="5" rx="2" fill="#4cc9a0" opacity=".8"></rect><rect x="49" y="51" width="20" height="5" rx="2" fill="#4cc9a0" opacity=".8"></rect><rect x="49" y="62" width="20" height="5" rx="2" fill="#4cc9a0" opacity=".8"></rect></g><g><rect x="84" y="34" width="30" height="40" rx="5" fill="#fde0df" stroke="#e5484d" stroke-dasharray="3 2"></rect><rect x="89" y="40" width="20" height="5" rx="2" fill="#f4a5a6" opacity=".8"></rect><rect x="89" y="51" width="20" height="5" rx="2" fill="#f4a5a6" opacity=".8"></rect><rect x="89" y="62" width="20" height="5" rx="2" fill="#f4a5a6" opacity=".8"></rect></g><g><rect x="124" y="34" width="30" height="40" rx="5" fill="var(--bg-3)" stroke="none" stroke-dasharray="3 2"></rect><rect x="129" y="40" width="20" height="5" rx="2" fill="#4cc9a0" opacity=".8"></rect><rect x="129" y="51" width="20" height="5" rx="2" fill="#4cc9a0" opacity=".8"></rect><rect x="129" y="62" width="20" height="5" rx="2" fill="#4cc9a0" opacity=".8"></rect></g><text x="98" y="26" font-size="18" text-anchor="middle">🐒</text><path d="M20 54 H40 M164 54 H184" stroke="#a78bfa" stroke-width="2"></path><text x="100" y="92" font-size="9" text-anchor="middle" fill="var(--ink-3)" font-family="ui-rounded">2 of 3 still answering</text></svg></figure>
+        <h2>The problem</h2>
+        <p>Around 2010–2011, Netflix was moving to the cloud. There, a server (an <b>instance</b>) is not a precious machine in your basement. It can simply vanish, at any moment, with no warning.</p>
+        <p>Picture millions of people pressing play while some of those machines quietly disappear. If one missing machine can break the show, you will get paged on a Friday night.</p>
+        <h2>The obvious way</h2>
+        <p>Build one good server, hope it never dies, and promise to fix it fast when it does. The trouble: you only learn whether your system survives a failure <i>during</i> a real failure, at the worst time. Code that handles failure but has never been tested is just a guess.</p>
+        <h2>The clever idea</h2>
+        <p>Think of a fire drill. You don't wait for a real fire to find out the exit is blocked, you pull the alarm on a Tuesday morning when everyone is awake. Netflix built <b>Chaos Monkey</b>, which randomly shuts down server instances in production, during business hours, when engineers are around to react.</p>
+        <aside class="pg-term"><b>Chaos Monkey</b><span>A Netflix tool that randomly shuts down running servers so engineers find weak spots before customers do.</span><i>Like: A fire drill for your servers.</i></aside>
+        <p>The deal changes. Since any server can die any minute, engineers must build services that survive it, using <b>redundancy</b> (several copies), retries, and fallbacks. The practice is now called <b>chaos engineering</b>.</p>
+        <aside class="pg-term"><b>redundancy</b><span>Keeping extra copies of something important, so losing one copy doesn't stop the whole system.</span><i>Like: Carrying a spare tire in the trunk.</i></aside>
+        <aside class="pg-term"><b>load balancer</b><span>A traffic director that sends each incoming request to one of several identical servers.</span><i>Like: A host seating guests at open tables.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Both versions face the same attack: the monkey kills a random server about 5% of the time and keeps it down for 30 requests. With one server, that kill is a long outage. A fresh kill lands every ~20 requests, so the server is down much of the time.</p>
+        <p>In version B, the retry loop acts as a simple <b>load balancer</b>. It tries replicas in random order and settles for the first live one. A request only fails if all three are down at once, which is rare. Compare the two runs in the bars, then scan the grids: A fills with X runs, while B's X marks are scarce.</p>
+        <h2>Trade-offs</h2>
+        <p>Redundancy costs money (three servers instead of one) and complexity (retries, health checks, data that must stay in sync). Chaos testing is risky if you have no safety net yet. Don't unleash a monkey on a system with a single server and no fallback. Build the safety first, then test it, and start small.</p>
+        <h2>Where else you’ll see it</h2>
+        <p>Netflix described this in its 2011 post &quot;The Netflix Simian Army&quot; and open-sourced Chaos Monkey in 2012. You can read the real thing at github.com/Netflix/chaosmonkey. Today, retries, replicas, and failure drills show up in databases, payment systems, and any app that can't afford to go down.</p>
+        <div class="pg-q">
+          <p><b>In version B, when does a request finally fail?</b></p>
+          <ul><li>When any one replica is down</li><li>When all three replicas are down at the same moment</li><li>When the monkey strikes even once</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>When all three replicas are down at the same moment.</b> The retry loop keeps trying other replicas, so only a moment when every replica is dead produces an X.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change simulate(3 to simulate(1</li><li>Raise KILL_CHANCE to 0.2</li><li>Set REPAIR_TIME to 5</li><li>Try random.seed(1)</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with hoping nothing ever fails.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Bring in the random tools</span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the randomness so runs repeat</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>REQUESTS, KILL_CHANCE, REPAIR_TIME = <i class="n">1000</i>, <i class="n">0.05</i>, <i class="n">30</i></code><span>Set request count, kill chance, repair time</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> simulate(replicas, retry):</code><span>Define a simulation of a service</span></div><div class="ln"><code>    down = [<i class="n">0</i>] * replicas      <i class="c"># ticks left until each server is back</i></code><span>Track how long each server stays dead</span></div><div class="ln"><code>    wins, log = <i class="n">0</i>, []</code><span>Start with zero wins and an empty log</span></div><div class="ln"><code>    <b>for</b> _ <b>in</b> range(REQUESTS):</code><span>Handle requests one at a time</span></div><div class="ln"><code>        down = [max(<i class="n">0</i>, t - <i class="n">1</i>) <b>for</b> t <b>in</b> down]</code><span>Every repair timer ticks down by one</span></div><div class="ln"><code>        <b>if</b> random.random() &lt; KILL_CHANCE:</code><span>Sometimes the monkey strikes</span></div><div class="ln"><code>            down[random.randrange(replicas)] = REPAIR_TIME</code><span>It kills one random server for a while</span></div><div class="ln"><code>        tries = random.sample(range(replicas), replicas <b>if</b> retry <b>else</b> <i class="n">1</i>)</code><span>Choose which servers to try, in random order</span></div><div class="ln"><code>        served = <i class="s">&quot;X&quot;</i></code><span>Assume failure until a server answers</span></div><div class="ln"><code>        <b>for</b> r <b>in</b> tries:</code><span>Go through the servers to try</span></div><div class="ln"><code>            <b>if</b> down[r] == <i class="n">0</i>:</code><span>If this server is alive</span></div><div class="ln"><code>                served = r</code><span>Remember which one answered</span></div><div class="ln"><code>                <b>break</b></code><span>Stop looking, we're done</span></div><div class="ln"><code>        <b>if</b> served != <i class="s">&quot;X&quot;</i>:</code><span>If somebody answered</span></div><div class="ln"><code>            wins += <i class="n">1</i></code><span>Count a success</span></div><div class="ln"><code>        log.append(served)</code><span>Record who handled this request</span></div><div class="ln"><code>    <b>return</b> wins, log</code><span>Report wins and the log</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>a_wins, a_log = simulate(<i class="n">1</i>, retry=<b>False</b>)</code><span>Run A: one server, no retry</span></div><div class="ln"><code>b_wins, b_log = simulate(<i class="n">3</i>, retry=<b>True</b>)</code><span>Run B: three servers with retry</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show([a_wins, b_wins], <i class="s">&quot;successes out of 1000: A (one server) vs B (3 replicas + retry)&quot;</i>)</code><span>Draw both success counts as bars</span></div><div class="ln"><code>show([a_log[i:i+<i class="n">10</i>] <b>for</b> i <b>in</b> range(<i class="n">0</i>, <i class="n">40</i>, <i class="n">10</i>)], <i class="s">&quot;A: first 40 requests (X = failed)&quot;</i>)</code><span>Show A's first 40 requests as a grid</span></div><div class="ln"><code>show([b_log[i:i+<i class="n">10</i>] <b>for</b> i <b>in</b> range(<i class="n">0</i>, <i class="n">40</i>, <i class="n">10</i>)], <i class="s">&quot;B: first 40 requests (number = replica)&quot;</i>)</code><span>Show B's first 40 requests as a grid</span></div><div class="ln"><code>print(<i class="s">&quot;A:&quot;</i>, a_wins, <i class="s">&quot;  B:&quot;</i>, b_wins)</code><span>Print both totals</span></div></div>
+        <ul class="pg-notes"><li><b>same storm</b> <small>line 2</small><span>Seeding makes the random numbers repeat, so A and B face a fair, repeatable test. Try other seeds.</span></li><li><b>the monkey</b> <small>lines 11–12</small><span>Each request has a small chance of killing a random server for 30 ticks. That is chaos, in miniature.</span></li><li><b>the retry</b> <small>lines 13–18</small><span>With retry, we try every replica in random order until one is alive. Without it, we try just one.</span></li><li><b>same code, two designs</b> <small>lines 24–25</small><span>The only differences are replica count and the retry flag. Redundancy needs both to pay off.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://netflixtechblog.com/the-netflix-simian-army-16e57fbab116">netflixtechblog.com: Chaos engineering</a></li>
+          <li><a href="https://github.com/Netflix/chaosmonkey/blob/HEAD/command/terminate.go">The real code: Netflix/chaosmonkey</a></li>
+          <li class="ask">Ask Bento: What is a health check?</li>
+          <li class="ask">Ask Bento: How does exponential backoff work?</li>
+          <li class="ask">Ask Bento: What else does chaos engineering test?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=chaos&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on safety nets</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/token-bucket/"><b>Token bucket rate limiting</b><span>Stripe’s token bucket: saying “slow down” politely</span></a><a class="pg-card" href="/algorithms/idempotency-keys/"><b>Idempotency keys</b><span>Idempotency keys: how Stripe avoids charging you twice</span></a><a class="pg-card" href="/algorithms/diffie-hellman/"><b>Diffie–Hellman key exchange</b><span>How WhatsApp agrees on a secret in public</span></a><a class="pg-card" href="/algorithms/proof-of-work/"><b>Proof of work</b><span>Bitcoin’s puzzle: making cheating too expensive</span></a><a class="pg-card" href="/algorithms/exponential-backoff-jitter/"><b>Exponential backoff with jitter</b><span>Why AWS adds randomness to “try again”</span></a><a class="pg-card" href="/algorithms/raft-consensus/"><b>Raft leader election</b><span>How Kubernetes’ database picks a leader</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

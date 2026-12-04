@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PageRank, explained with code you can run · Bento</title>
+    <meta name="description" content="PageRank: how Google decided which page matters. A page is important if important pages link to it. Sounds circular; turns out it’s solvable. PageRank…" />
+    <meta property="og:title" content="PageRank, explained with code you can run · Bento" />
+    <meta property="og:description" content="PageRank: how Google decided which page matters. A page is important if important pages link to it. Sounds circular; turns out it’s solvable. PageRank…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/pagerank/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/pagerank/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "PageRank: PageRank: how Google decided which page matters",
+      "description": "A page is important if important pages link to it. Sounds circular; turns out it’s solvable. PageRank was described by Larry Page and Sergey Brin (with Motwani and Winograd) in 1998 at Stanford and was a foundation of early Google search ranking. Model: a \"random surfer\" follows links, and with…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "graphs",
+        "iteration",
+        "probability"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/pagerank/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "PageRank",
+            "item": "https://takeitapart.app/algorithms/pagerank/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>PageRank</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Counting &amp; data</p>
+        <h1 class="pg-h1">PageRank</h1>
+        <p class="sub"><b>PageRank: how Google decided which page matters.</b> A page is important if important pages link to it. Sounds circular; turns out it’s solvable.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><line x1="40" y1="30" x2="110" y2="70" stroke="var(--line-2)" stroke-width="1.4"></line><line x1="90" y1="22" x2="110" y2="70" stroke="var(--line-2)" stroke-width="1.4"></line><line x1="150" y1="35" x2="110" y2="70" stroke="var(--line-2)" stroke-width="1.4"></line><line x1="60" y1="80" x2="110" y2="70" stroke="var(--line-2)" stroke-width="1.4"></line><line x1="30" y1="60" x2="40" y2="30" stroke="var(--line-2)" stroke-width="1.4"></line><line x1="165" y1="85" x2="150" y2="35" stroke="var(--line-2)" stroke-width="1.4"></line><line x1="110" y1="70" x2="165" y2="85" stroke="var(--line-2)" stroke-width="1.4"></line><line x1="90" y1="22" x2="150" y2="35" stroke="var(--line-2)" stroke-width="1.4"></line><line x1="60" y1="80" x2="30" y2="60" stroke="var(--line-2)" stroke-width="1.4"></line><circle cx="40" cy="30" r="6" fill="#a78bfa"></circle><circle cx="90" cy="22" r="9" fill="#a78bfa"></circle><circle cx="150" cy="35" r="5" fill="#a78bfa"></circle><circle cx="60" cy="80" r="5" fill="#a78bfa"></circle><circle cx="110" cy="70" r="15" fill="#ff8a5b"></circle><circle cx="165" cy="85" r="7" fill="#a78bfa"></circle><circle cx="30" cy="60" r="4" fill="#a78bfa"></circle></svg></figure>
+        <h2>The problem</h2>
+        <p>In 1998, Larry Page and Sergey Brin (with Motwani and Winograd) were at Stanford staring at the web. Millions of pages, and you type two words. Thousands match. Which one goes at the top?</p>
+        <p>Matching words isn't enough, because anyone can write a page full of the right words. They needed a signal the page's author couldn't easily fake: what <i>the rest of the web</i> thinks of it.</p>
+        <h2>The obvious way</h2>
+        <p>Count incoming links: each link is a vote, most votes wins. It breaks fast. Votes aren't equal: a link from a respected site means more than a link from an empty page someone made last night. Make 1,000 throwaway pages that all link to yours and you &quot;win&quot; the count.</p>
+        <h2>The clever idea</h2>
+        <p>Imagine someone clicking around the web forever, never reading, just following random links. Pages with lots of traffic from busy pages get visited often. Pages only reachable from dead-end corners get visited rarely. Importance becomes: <i>how much time does this wanderer spend here?</i></p>
+        <p>Page and Brin called this wanderer the <b>random surfer</b>. One twist: sometimes the surfer gets bored and jumps to a random page instead (about 15% of the time). That keeps them from getting stuck in a loop of pages forever.</p>
+        <aside class="pg-term"><b>random surfer</b><span>An imaginary person who endlessly clicks a random link on whatever page they're on.</span><i>Like: A tourist wandering a city, taking any street they see.</i></aside>
+        <aside class="pg-term"><b>damping factor</b><span>The chance, here 0.85, that the surfer follows a link instead of jumping to a random page.</span><i>Like: The odds you keep reading instead of getting bored and switching.</i></aside>
+        <aside class="pg-term"><b>power iteration</b><span>Repeating one simple update over and over until the numbers stop changing.</span><i>Like: Stirring coffee until the milk is evenly mixed.</i></aside>
+        <p>We don't need to simulate the surfer for years. A page's rank is the long-run share of time spent there, and we can find it with <b>power iteration</b>: start everyone equal, then repeatedly have each page hand its rank out along its links until the numbers settle.</p>
+        <h2>How the code does it</h2>
+        <p>The web is a plain dict: each page maps to the pages it links to. The naive count walks every link and adds one to its target. Spam wins with 3; Gem gets just 1.</p>
+        <p>The real work is the round loop. Each round, every page splits its rank among its links and the targets collect it. Since Wiki is important and links <i>only</i> to Gem, Gem inherits most of it. Meanwhile the fans have no inbound links, so the printed change drops toward zero as the numbers settle, and Spam's three votes carry almost nothing.</p>
+        <p>Compare the two charts: Gem has the fewest links among the top contenders yet ranks near the top, and Spam falls to the middle of the pack. Same web, very different verdicts.</p>
+        <h2>Trade-offs</h2>
+        <p>PageRank needs the whole link graph, and every round touches every link, so it's costly on a huge web. It also says nothing about your <i>query</i>: it's a global importance score, so it can't tell which page best answers your question. Modern Google uses many more signals, so treat this as one ingredient, not the whole recipe.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Any time you want to rank things in a network by who points to them, the same &quot;importance flows along connections&quot; idea applies: citations between papers, followers between accounts, or links between your own notes.</p>
+        <div class="pg-q">
+          <p><b>Why does Gem outrank Spam despite having fewer incoming links?</b></p>
+          <ul><li>Its name comes first alphabetically</li><li>Its one link comes from Wiki, a high-rank page that passes along most of its rank</li><li>Spam's links don't count because they're from fans</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Its one link comes from Wiki, a high-rank page that passes along most of its rank.</b> Rank flows along links. Wiki is important and links only to Gem, so Gem inherits a big share. Spam's three links come from pages with almost no rank to give.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change d = 0.85 to 0.5</li><li>Make Wiki link to [&quot;Gem&quot;, &quot;Spam&quot;]</li><li>Change range(30) to range(3)</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with just counting incoming links.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code>links = {</code><span>Start the web as a dict of links</span></div><div class="ln"><code>    <i class="s">&quot;Wiki&quot;</i>: [<i class="s">&quot;Gem&quot;</i>],</code><span>Wiki links only to Gem</span></div><div class="ln"><code>    <i class="s">&quot;News&quot;</i>: [<i class="s">&quot;Wiki&quot;</i>],</code><span>News links to Wiki</span></div><div class="ln"><code>    <i class="s">&quot;Gem&quot;</i>:  [<i class="s">&quot;Wiki&quot;</i>, <i class="s">&quot;News&quot;</i>],</code><span>Gem links to Wiki and News</span></div><div class="ln"><code>    <i class="s">&quot;Spam&quot;</i>: [<i class="s">&quot;News&quot;</i>],</code><span>Spam links to News</span></div><div class="ln"><code>    <i class="s">&quot;fan1&quot;</i>: [<i class="s">&quot;Spam&quot;</i>],</code><span>fan1 links to Spam</span></div><div class="ln"><code>    <i class="s">&quot;fan2&quot;</i>: [<i class="s">&quot;Spam&quot;</i>],</code><span>fan2 links to Spam</span></div><div class="ln"><code>    <i class="s">&quot;fan3&quot;</i>: [<i class="s">&quot;Spam&quot;</i>],</code><span>fan3 links to Spam</span></div><div class="ln"><code>}</code><span></span></div><div class="ln"><code>pages = list(links)</code><span>List all the page names</span></div><div class="ln"><code>n = len(pages)</code><span>Count the pages</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># the obvious way: count incoming links</i></code><span>Obvious way: count incoming links</span></div><div class="ln"><code>naive = {p: <i class="n">0</i> <b>for</b> p <b>in</b> pages}</code><span>Give every page a score of zero</span></div><div class="ln"><code><b>for</b> p <b>in</b> pages:</code><span>Visit each page</span></div><div class="ln"><code>    <b>for</b> target <b>in</b> links[p]:</code><span>Look at each page it links to</span></div><div class="ln"><code>        naive[target] += <i class="n">1</i></code><span>Add one to that target's count</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><i class="c"># the clever way: pass rank along links</i></code><span>Clever way: pass rank along links</span></div><div class="ln"><code>d = <i class="n">0.85</i></code><span>Set the follow-a-link chance to 0.85</span></div><div class="ln"><code>rank = {p: <i class="n">1</i> / n <b>for</b> p <b>in</b> pages}</code><span>Everyone starts with an equal share</span></div><div class="ln"><code><b>for</b> step <b>in</b> range(<i class="n">30</i>):</code><span>Repeat for thirty rounds</span></div><div class="ln"><code>    new = {p: (<i class="n">1</i> - d) / n <b>for</b> p <b>in</b> pages}</code><span>Everyone gets a small random-jump gift</span></div><div class="ln"><code>    <b>for</b> p <b>in</b> pages:</code><span>Visit each page</span></div><div class="ln"><code>        share = rank[p] / len(links[p])</code><span>Split its rank evenly among its links</span></div><div class="ln"><code>        <b>for</b> target <b>in</b> links[p]:</code><span>Look at each target</span></div><div class="ln"><code>            new[target] += d * share</code><span>Pass the damped share along</span></div><div class="ln"><code>    change = sum(abs(new[p] - rank[p]) <b>for</b> p <b>in</b> pages)</code><span>Measure how much the ranks moved</span></div><div class="ln"><code>    rank = new</code><span>Adopt the new ranks</span></div><div class="ln"><code>    <b>if</b> step % <i class="n">5</i> == <i class="n">0</i>:</code><span>Every fifth round only</span></div><div class="ln"><code>        print(f<i class="s">&quot;round {step:2d}: change = {change:.5f}&quot;</i>)</code><span>Print the round and the change</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show([naive[p] <b>for</b> p <b>in</b> pages], <i class="s">&quot;naive: incoming links&quot;</i>)</code><span>Bar chart of link counts</span></div><div class="ln"><code>show([round(rank[p], <i class="n">3</i>) <b>for</b> p <b>in</b> pages], <i class="s">&quot;PageRank&quot;</i>)</code><span>Bar chart of PageRank</span></div><div class="ln"><code>print(<i class="s">&quot;order:&quot;</i>, pages)</code><span>Print the page order for reading charts</span></div></div>
+        <ul class="pg-notes"><li><b>the trap</b> <small>lines 3–8</small><span>Spam has three incoming links from fan pages nobody links to. Gem has just one, but it comes from Wiki.</span></li><li><b>random jump</b> <small>line 23</small><span>Every page receives (1 − d) / n for free: the surfer's 15% chance of jumping to a random page.</span></li><li><b>splitting rank</b> <small>lines 25–27</small><span>A page divides its rank among its links. Wiki has one link, so Gem receives nearly all of Wiki's passed-on rank.</span></li><li><b>settling</b> <small>lines 28–31</small><span>The change shrinks each round. When it's tiny, ranks have stopped moving and we're done.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="http://ilpubs.stanford.edu:8090/422/">ilpubs.stanford.edu: PageRank</a></li>
+          
+          <li class="ask">Ask Bento: What if a page has no links?</li>
+          <li class="ask">Ask Bento: How does Google fight link spam?</li>
+          <li class="ask">Ask Bento: Can I speed up power iteration?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=pagerank&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on counting &amp; data</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/bloom-filter/"><b>Bloom filter</b><span>How Chrome checked millions of bad links without downloading them</span></a><a class="pg-card" href="/algorithms/hyperloglog/"><b>HyperLogLog</b><span>How Reddit counts views without remembering every viewer</span></a><a class="pg-card" href="/algorithms/collaborative-filtering/"><b>Collaborative filtering</b><span>People like you also liked: the idea behind Netflix-style picks</span></a><a class="pg-card" href="/algorithms/audio-fingerprinting/"><b>Audio fingerprinting</b><span>How Shazam names a song from ten noisy seconds</span></a><a class="pg-card" href="/algorithms/shuffle-algorithm/"><b>Shuffle algorithms</b><span>Why Spotify made shuffle less random</span></a><a class="pg-card" href="/algorithms/file-deduplication/"><b>Chunking and deduplication</b><span>How Dropbox uploads a 1 GB file in a second</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How micrograd works: its parts, in plain words · Bento</title>
+    <meta name="description" content="Every number remembers how it was made, so the answer can be traced back to say how much each input mattered. The parts of micrograd, one request…" />
+    <meta property="og:title" content="How micrograd works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="Every number remembers how it was made, so the answer can be traced back to say how much each input mattered. The parts of micrograd, one request…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/micrograd/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/micrograd/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How micrograd works",
+      "description": "Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "micrograd",
+        "codeRepository": "https://github.com/karpathy/micrograd"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-08-03",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/micrograd/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "micrograd",
+            "item": "https://takeitapart.app/how/micrograd/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>micrograd</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · tiny engine for training neural networks</p>
+        <h1 class="pg-h1">How micrograd works</h1>
+        <p class="sub">Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> A receipt for a calculation. Read it backwards and you can see what each item added to the total.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of micrograd, in the order things flow">
+          <li>
+            <i aria-hidden="true">🔢</i>
+            <b>Value</b>
+            <span>A number that also keeps its parents, the operation that made it, and its gradient.</span>
+            <a class="pg-file" href="https://github.com/karpathy/micrograd/blob/7bc720e951fe422b8f8814aa5aa1b64121d26b4c/micrograd/engine.py">micrograd/engine.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">➕</i>
+            <b>The operations</b>
+            <span>Add, multiply, power, relu. Each makes a new Value and knows how to pass blame back to its inputs.</span>
+            <a class="pg-file" href="https://github.com/karpathy/micrograd/blob/7bc720e951fe422b8f8814aa5aa1b64121d26b4c/micrograd/engine.py">micrograd/engine.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">⏪</i>
+            <b>backward()</b>
+            <span>Orders every Value so parents come first, then walks back from the answer.</span>
+            <a class="pg-file" href="https://github.com/karpathy/micrograd/blob/7bc720e951fe422b8f8814aa5aa1b64121d26b4c/micrograd/engine.py">micrograd/engine.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🧠</i>
+            <b>The network</b>
+            <span>Neurons, layers and a small network, built from nothing but Values.</span>
+            <a class="pg-file" href="https://github.com/karpathy/micrograd/blob/7bc720e951fe422b8f8814aa5aa1b64121d26b4c/micrograd/nn.py">micrograd/nn.py</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: You compute c = a * b + a, then call c.backward()</h2>
+        <ol class="pg-steps">
+          <li><span>a * b makes a new Value that remembers a and b, and a small function for passing blame back.</span><a class="pg-file" href="https://github.com/karpathy/micrograd/blob/7bc720e951fe422b8f8814aa5aa1b64121d26b4c/micrograd/engine.py">micrograd/engine.py</a></li>
+          <li><span>Adding a makes another Value on top. The calculation is now a graph.</span></li>
+          <li><span>backward() lists every Value in order, so each comes after the ones it was made from.</span><a class="pg-file" href="https://github.com/karpathy/micrograd/blob/7bc720e951fe422b8f8814aa5aa1b64121d26b4c/micrograd/engine.py">micrograd/engine.py</a></li>
+          <li><span>The answer’s gradient is set to 1: it matters fully to itself.</span></li>
+          <li><span>Walking the list in reverse, each Value hands its gradient to its parents, scaled by how much they affected it.</span></li>
+          <li><span>a was used twice, so it receives blame twice, and the two are added.</span></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: Each operation carries its own way back</h2>
+        <p class="pg-clever">There is no big table of derivatives. When <code>a * b</code> runs, it stores a tiny function on the result that knows one thing: for multiplication, a’s share of the blame is b’s value, and the other way round. Backpropagation is then just calling those tiny functions in the right order. That is the whole engine, in under 100 lines.</p>
+        <p><a class="pg-file" href="https://github.com/karpathy/micrograd/blob/7bc720e951fe422b8f8814aa5aa1b64121d26b4c/micrograd/engine.py">micrograd/engine.py</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>gradient</dt><dd>How much the answer changes if you nudge this number a little.</dd></div>
+          <div><dt>backpropagation</dt><dd>Working out every gradient in one pass, starting at the answer and going backwards.</dd></div>
+          <div><dt>chain rule</dt><dd>If a affects b and b affects c, multiply the two effects to get a’s effect on c.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>Why do gradients add up with +=?</li><li>What does the topological order protect against?</li><li>How does a neuron use Value?</li></ul>
+        <p>Open micrograd in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take micrograd apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=karpathy/micrograd&from=page">Open karpathy/micrograd in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Nothing to install, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-08-03 (<a href="https://github.com/karpathy/micrograd/tree/7bc720e951fe422b8f8814aa5aa1b64121d26b4c">commit 7bc720e</a>). micrograd belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

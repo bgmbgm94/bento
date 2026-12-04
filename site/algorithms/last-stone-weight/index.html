@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Last Stone Weight, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Smash the two heaviest stones until one is left. Take the two heaviest stones and smash them together. If they weigh the same, both vanish; otherwise a…" />
+    <meta property="og:title" content="Last Stone Weight, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Smash the two heaviest stones until one is left. Take the two heaviest stones and smash them together. If they weigh the same, both vanish; otherwise a…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/last-stone-weight/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/last-stone-weight/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Last Stone Weight",
+      "description": "Smash the two heaviest stones until one is left. Take the two heaviest stones and smash them together. If they weigh the same, both vanish; otherwise a stone weighing the difference is left. Repeat until at most one stone remains, and return its weight (0 if none).",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Heaps",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/last-stone-weight/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Last Stone Weight",
+            "item": "https://takeitapart.app/algorithms/last-stone-weight/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Last Stone Weight</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Heaps</p>
+        <h1 class="pg-h1">Last Stone Weight</h1>
+        <p class="sub">Smash the two heaviest stones until one is left.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Take the two heaviest stones and smash them together. If they weigh the same, both vanish; otherwise a stone weighing the difference is left. Repeat until at most one stone remains, and return its weight (<code>0</code> if none).</p>
+            <div class="pg-eg"><code>last_stone([2, 7, 4, 1, 8, 1])</code><i aria-hidden="true">→</i><code>1</code></div>
+            <div class="pg-eg"><code>last_stone([1])</code><i aria-hidden="true">→</i><code>1</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Heaps: Always know the biggest">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><path d="M60 14 L38 34 M60 14 L82 34 M38 34 L28 52 M38 34 L48 52 M82 34 L72 52 M82 34 L92 52" stroke="var(--ink-4)" stroke-width="1.6"></path><circle cx="38" cy="34" r="5.5" fill="var(--ink-4)"></circle><circle cx="82" cy="34" r="5.5" fill="var(--ink-4)"></circle><circle cx="28" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="48" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="72" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="92" cy="52" r="5.5" fill="var(--ink-4)"></circle><circle cx="60" cy="14" r="8" fill="var(--accent)"><animate attributeName="r" values="7;9;7" dur="1.8s" repeatCount="indefinite"></animate></circle></svg>
+            <figcaption><b>Heaps.</b> Always know the biggest. A hospital waiting room: the most urgent patient is always seen next.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> last_stone(stones):</code><span>take the stone weights</span></div><div class="ln"><code>    stones = stones[:]</code><span>work on a copy</span></div><div class="ln"><code>    <b>while</b> len(stones) &gt; <i class="n">1</i>:</code><span>while two or more stones remain</span></div><div class="ln"><code>        stones.sort()</code><span>line them all up, lightest first (every round!)</span></div><div class="ln"><code>        a = stones.pop()</code><span>take the heaviest</span></div><div class="ln"><code>        b = stones.pop()</code><span>and the next heaviest</span></div><div class="ln"><code>        <b>if</b> a != b:</code><span>not the same weight?</span></div><div class="ln"><code>            stones.append(a - b)</code><span>the difference is left</span></div><div class="ln"><code>    <b>return</b> stones[<i class="n">0</i>] <b>if</b> stones <b>else</b> <i class="n">0</i></code><span>what's left</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Your computer decides which program runs next with a priority queue: a heap of jobs ordered by urgency. It picks the next job thousands of times a second.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n log n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>Each round, which stones do you need?</b></p>
+          <ul><li>All of them, sorted</li><li>Only the two heaviest</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Only the two heaviest.</b> Sorting everything every round is a lot of work for two stones. You need something that hands you the biggest quickly and takes one back quickly.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>What hands you the biggest item quickly, even as items come and go?</b></p>
+          <ul><li>A heap</li><li>A sorted list you re-sort</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>A heap.</b> A heap gives the top and accepts a new item in about log n steps. Python’s <code>heapq</code> keeps the <b>smallest</b> on top, so store weights as negatives.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Each round you only need the two heaviest stones. Sorting everything every round is a lot of extra work.</li><li>A heap hands you the biggest item quickly, and lets you add one back quickly.</li><li><code>heapq</code> keeps the <i>smallest</i> on top, so store weights as negatives. <code>heappop</code> twice, <code>heappush</code> the difference.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> heapq</code><span>Python's heap tools</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> last_stone(stones):</code><span>take the stone weights</span></div><div class="ln"><code>    heap = [-s <b>for</b> s <b>in</b> stones]</code><span>heapq keeps the smallest on top, so store them negative</span></div><div class="ln"><code>    heapq.heapify(heap)</code><span>arrange them into a heap</span></div><div class="ln"><code>    <b>while</b> len(heap) &gt; <i class="n">1</i>:</code><span>while two or more stones remain</span></div><div class="ln"><code>        a = -heapq.heappop(heap)</code><span>take the heaviest</span></div><div class="ln"><code>        b = -heapq.heappop(heap)</code><span>and the next heaviest</span></div><div class="ln"><code>        <b>if</b> a != b:</code><span>not the same weight?</span></div><div class="ln"><code>            heapq.heappush(heap, -(a - b))</code><span>the difference goes back on the heap</span></div><div class="ln"><code>    <b>return</b> -heap[<i class="n">0</i>] <b>if</b> heap <b>else</b> <i class="n">0</i></code><span>what's left</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          <li><a href="https://github.com/python/cpython/blob/main/Lib/heapq.py">Python’s heapq module</a></li>
+          
+          
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=stones&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with heaps</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/kth-largest-element/"><b>Kth Largest Element</b><span>Find the k-th biggest number.</span></a><a class="pg-card" href="/algorithms/top-k-frequent-elements/"><b>Top K Frequent Elements</b><span>Which k numbers show up the most?</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

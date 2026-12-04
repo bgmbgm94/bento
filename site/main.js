@@ -196,22 +196,26 @@ const handheld =
   /iPhone|iPad|Android/.test(navigator.userAgent) ||
   (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 if (handheld) {
+  // (only the home page has these two; the other pages have just the download links)
   const tryIt = $('[data-try]');
-  tryIt.classList.remove('ghost');
-  tryIt.textContent = 'Try it right here';
+  if (tryIt) {
+    tryIt.classList.remove('ghost');
+    tryIt.textContent = 'Try it right here';
+  }
   $$('[data-dl]').forEach((a) => {
-    if (a.closest('.hero .ctas')) {
+    // beside a button that already opens it in the browser, the download just goes
+    if (a.closest('.hero .ctas, .pg-last .ctas')) {
       a.hidden = true;
       return;
     }
     a.textContent = 'Try it';
-    a.href = 'try/';
+    a.href = '/try/';
   });
   const fine = $('.hero .fine');
   if (fine) fine.textContent = 'Nothing to install. No account needed to start.';
   const send = $('[data-send]');
-  send.hidden = false;
-  send.addEventListener('click', async () => {
+  if (send) send.hidden = false;
+  send?.addEventListener('click', async () => {
     count('click', 'send-to-mac');
     const url = 'https://takeitapart.app/';
     try {

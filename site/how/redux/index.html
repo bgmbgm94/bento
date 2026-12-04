@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How Redux works: its parts, in plain words · Bento</title>
+    <meta name="description" content="All of an app’s state lives in one place, and the only way to change it is to describe what happened. The parts of Redux, one request followed through…" />
+    <meta property="og:title" content="How Redux works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="All of an app’s state lives in one place, and the only way to change it is to describe what happened. The parts of Redux, one request followed through…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/redux/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/redux/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How Redux works",
+      "description": "All of an app’s state lives in one place, and the only way to change it is to describe what happened.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "Redux",
+        "codeRepository": "https://github.com/reduxjs/redux"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-11-24",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/redux/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Redux",
+            "item": "https://takeitapart.app/how/redux/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>Redux</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · state container for JavaScript apps</p>
+        <h1 class="pg-h1">How Redux works</h1>
+        <p class="sub">All of an app’s state lives in one place, and the only way to change it is to describe what happened.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> A bank ledger: nobody edits the balance. They add an entry, and the balance is worked out from the entries.</p>
+        <p class="pg-note">This is the core library. Most apps today use it through Redux Toolkit, which lives in its own repo.</p>
+        <ol class="pg-flow" aria-label="The parts of Redux, in the order things flow">
+          <li>
+            <i aria-hidden="true">🏦</i>
+            <b>The store</b>
+            <span>Holds the state, takes actions, and tells listeners when something changed.</span>
+            <a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/createStore.ts">src/createStore.ts</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🧮</i>
+            <b>Reducers</b>
+            <span>Your functions: given the old state and an action, return the new state.</span>
+            <a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/combineReducers.ts">src/combineReducers.ts</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🚇</i>
+            <b>Middleware</b>
+            <span>Functions an action passes through on its way to the store: logging, waiting for a server.</span>
+            <a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/applyMiddleware.ts">src/applyMiddleware.ts</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🪢</i>
+            <b>Compose</b>
+            <span>Joins several functions into one, each feeding the next.</span>
+            <a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/compose.ts">src/compose.ts</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: dispatch({ type: &quot;todo/added&quot;, text: &quot;tea&quot; })</h2>
+        <ol class="pg-steps">
+          <li><span>The action goes through each middleware in turn. Any of them can log it, delay it or stop it.</span><a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/applyMiddleware.ts">src/applyMiddleware.ts</a></li>
+          <li><span>The store checks it is a plain object with a type.</span><a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/createStore.ts">src/createStore.ts</a></li>
+          <li><span>The store calls your reducer with the current state and the action.</span><a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/createStore.ts">src/createStore.ts</a></li>
+          <li><span>A combined reducer hands each slice of state to the reducer that owns it.</span><a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/combineReducers.ts">src/combineReducers.ts</a></li>
+          <li><span>The reducer returns a new state. The old one is never changed.</span></li>
+          <li><span>Every listener is called, and the screen reads the new state.</span><a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/createStore.ts">src/createStore.ts</a></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: The whole trick fits in one line</h2>
+        <p class="pg-clever">The heart of the store is one line: <code>currentState = currentReducer(currentState, action)</code>. Because the new state is always computed from the old state and an action, you can record the actions and replay them, step backwards through them, or send them to another machine. Time-travel debugging falls out of that for free.</p>
+        <p><a class="pg-file" href="https://github.com/reduxjs/redux/blob/ce8d8362218b43219437badba5ec23e3cfaa918e/src/createStore.ts">src/createStore.ts</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>action</dt><dd>A plain object that says what happened, like { type: &quot;todo/added&quot; }.</dd></div>
+          <div><dt>reducer</dt><dd>A function that takes the old state and an action and returns the new state, without changing the old one.</dd></div>
+          <div><dt>store</dt><dd>The one object that holds the state.</dd></div>
+          <div><dt>middleware</dt><dd>Code that sits between dispatch and the reducer.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>Why must a reducer not change the old state?</li><li>How does middleware wrap dispatch?</li><li>What does combineReducers do?</li></ul>
+        <p>Open Redux in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take Redux apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=reduxjs/redux&from=page">Open reduxjs/redux in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Nothing to install, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-11-24 (<a href="https://github.com/reduxjs/redux/tree/ce8d8362218b43219437badba5ec23e3cfaa918e">commit ce8d836</a>). Redux belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

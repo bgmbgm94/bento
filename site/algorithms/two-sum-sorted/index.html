@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Two Sum II: the input is sorted, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="The list is sorted: find the pair that adds up to the target. Same as Two Sum, but the numbers are sorted from small to big. Return the two positions…" />
+    <meta property="og:title" content="Two Sum II: the input is sorted, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="The list is sorted: find the pair that adds up to the target. Same as Two Sum, but the numbers are sorted from small to big. Return the two positions…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/two-sum-sorted/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/two-sum-sorted/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Two Sum II: the input is sorted",
+      "description": "The list is sorted: find the pair that adds up to the target. Same as Two Sum, but the numbers are sorted from small to big. Return the two positions (counting from 0) whose numbers add up to target. Use the order to avoid checking every pair. (LeetCode counts positions from 1 in this one.)",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Two pointers",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/two-sum-sorted/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Two Sum II: the input is sorted",
+            "item": "https://takeitapart.app/algorithms/two-sum-sorted/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Two Sum II: the input is sorted</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Two pointers</p>
+        <h1 class="pg-h1">Two Sum II: the input is sorted</h1>
+        <p class="sub">The list is sorted: find the pair that adds up to the target.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Same as Two Sum, but the numbers are <b>sorted</b> from small to big. Return the two positions (counting from 0) whose numbers add up to <code>target</code>. Use the order to avoid checking every pair. (LeetCode counts positions from 1 in this one.)</p>
+            <div class="pg-eg"><code>pair_sum_sorted([2, 7, 11, 15], 9)</code><i aria-hidden="true">→</i><code>[0, 1]</code></div>
+            <div class="pg-eg"><code>pair_sum_sorted([2, 3, 4], 6)</code><i aria-hidden="true">→</i><code>[0, 2]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Two pointers: Two fingers walking">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="10" y="42" width="9" height="14" rx="2" fill="var(--ink-4)"></rect><rect x="22" y="34" width="9" height="22" rx="2" fill="var(--ink-4)"></rect><rect x="34" y="26" width="9" height="30" rx="2" fill="var(--ink-4)"></rect><rect x="46" y="38" width="9" height="18" rx="2" fill="var(--ink-4)"></rect><rect x="58" y="30" width="9" height="26" rx="2" fill="var(--ink-4)"></rect><rect x="70" y="44" width="9" height="12" rx="2" fill="var(--ink-4)"></rect><rect x="82" y="22" width="9" height="34" rx="2" fill="var(--ink-4)"></rect><rect x="94" y="36" width="9" height="20" rx="2" fill="var(--ink-4)"></rect><path d="M0 0 L5 8 L-5 8 Z" fill="var(--accent)"><animateTransform attributeName="transform" type="translate" values="14 58;50 58;14 58" dur="3s" repeatCount="indefinite"></animateTransform></path><path d="M0 0 L5 8 L-5 8 Z" fill="var(--violet)"><animateTransform attributeName="transform" type="translate" values="98 58;62 58;98 58" dur="3s" repeatCount="indefinite"></animateTransform></path></svg>
+            <figcaption><b>Two pointers.</b> Two fingers walking. Two friends reading a word from opposite ends, meeting in the middle.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> pair_sum_sorted(nums, target):</code><span>take sorted numbers and a target</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(len(nums)):</code><span>pick a first number</span></div><div class="ln"><code>        <b>for</b> j <b>in</b> range(i + <i class="n">1</i>, len(nums)):</code><span>try every number after it</span></div><div class="ln"><code>            <b>if</b> nums[i] + nums[j] == target:</code><span>do they add up?</span></div><div class="ln"><code>                <b>return</b> [i, j]</code><span>hand back both positions</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Google’s LevelDB keeps data in sorted files and merges them by walking two fingers forward through two files at once, never jumping back. That’s how it handles billions of keys on one disk.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>Smallest plus biggest is <b>too big</b>. Can the biggest number be part of the answer?</b></p>
+          <ul><li>Maybe, with some other number</li><li>No: even with the smallest it’s too big</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>No: even with the smallest it’s too big.</b> If it’s too big with the smallest partner, it’s too big with all of them. Drop it. Each step throws away one number for good.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>And if the sum is <b>too small</b>?</b></p>
+          <ul><li>Drop the smallest number</li><li>Drop the biggest number</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Drop the smallest number.</b> Same logic, other end: the smallest number is too small even with the biggest. Move the left finger right. Sorted order is what makes this work.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>Look at the smallest and the biggest number together. If their sum is too big, can the biggest number ever be part of the answer?</li><li>No! So drop it and move the right finger left. If the sum is too small, move the left finger right.</li><li>Start with <code>i, j = 0, len(nums) - 1</code>. While <code>i &lt; j</code>: if the sum is the target, return; if it’s too small, <code>i += 1</code>; else <code>j -= 1</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> pair_sum_sorted(nums, target):</code><span>take sorted numbers and a target</span></div><div class="ln"><code>    i, j = <i class="n">0</i>, len(nums) - <i class="n">1</i></code><span>smallest number on the left, biggest on the right</span></div><div class="ln"><code>    <b>while</b> i &lt; j:</code><span>until the fingers meet</span></div><div class="ln"><code>        s = nums[i] + nums[j]</code><span>add the two</span></div><div class="ln"><code>        <b>if</b> s == target:</code><span>exactly right?</span></div><div class="ln"><code>            <b>return</b> [i, j]</code><span>found the pair</span></div><div class="ln"><code>        <b>if</b> s &lt; target:</code><span>too small?</span></div><div class="ln"><code>            i += <i class="n">1</i></code><span>try a bigger left number</span></div><div class="ln"><code>        <b>else</b>:</code><span>too big</span></div><div class="ln"><code>            j -= <i class="n">1</i></code><span>try a smaller right number</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          <li><a href="https://github.com/google/leveldb/blob/HEAD/table/merger.cc">LevelDB’s merging iterator</a></li>
+          <li><a href="/algorithms/lsm-tree/">LSM trees: Why Google’s LevelDB writes to a pile first</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=sortedpair&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with two pointers</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/reverse-in-place/"><b>Reverse a list in place</b><span>Reverse a list of letters without making a second list.</span></a><a class="pg-card" href="/algorithms/container-with-most-water/"><b>Container With Most Water</b><span>Pick two walls that hold the most water between them.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Maximum Depth of a Binary Tree, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Count the levels of a tree. Return how many levels the tree has: the number of nodes on the longest path from the top down to a leaf. LeetCode sends the…" />
+    <meta property="og:title" content="Maximum Depth of a Binary Tree, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Count the levels of a tree. Return how many levels the tree has: the number of nodes on the longest path from the top down to a leaf. LeetCode sends the…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/maximum-depth-of-binary-tree/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/maximum-depth-of-binary-tree/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Maximum Depth of a Binary Tree",
+      "description": "Count the levels of a tree. Return how many levels the tree has: the number of nodes on the longest path from the top down to a leaf. LeetCode sends the tree as a list, row by row, with None for gaps; build turns it into a real tree for you.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Trees & recursion",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/maximum-depth-of-binary-tree/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Maximum Depth of a Binary Tree",
+            "item": "https://takeitapart.app/algorithms/maximum-depth-of-binary-tree/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Maximum Depth of a Binary Tree</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Trees &amp; recursion</p>
+        <h1 class="pg-h1">Maximum Depth of a Binary Tree</h1>
+        <p class="sub">Count the levels of a tree.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Return how many levels the tree has: the number of nodes on the longest path from the top down to a leaf. LeetCode sends the tree as a list, row by row, with <code>None</code> for gaps; <code>build</code> turns it into a real tree for you.</p>
+            <div class="pg-eg"><code>check([3, 9, 20, None, None, 15, 7])</code><i aria-hidden="true">→</i><code>3</code></div>
+            <div class="pg-eg"><code>check([1, None, 2])</code><i aria-hidden="true">→</i><code>2</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Trees &amp; recursion: Solve the small one first">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><path d="M60 10 L36 30 M60 10 L84 30 M36 30 L24 50 M36 30 L48 50 M84 30 L96 50" stroke="var(--ink-4)" stroke-width="1.6"></path><circle cx="60" cy="10" r="5.5" fill="var(--violet)"></circle><circle cx="36" cy="30" r="5.5" fill="var(--ink-4)"></circle><circle cx="84" cy="30" r="5.5" fill="var(--ink-4)"></circle><circle cx="24" cy="50" r="5.5" fill="var(--ink-4)"></circle><circle cx="48" cy="50" r="5.5" fill="var(--ink-4)"></circle><circle cx="96" cy="50" r="5.5" fill="var(--ink-4)"></circle><circle r="3.4" fill="var(--accent)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M60,10 L36,30 L24,50 L36,30 L48,50 L36,30 L60,10 L84,30 L96,50 L84,30 L60,10"></animateMotion></circle></svg>
+            <figcaption><b>Trees &amp; recursion.</b> Solve the small one first. Russian dolls: open one, and inside is a smaller doll of the same kind.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Trees are everywhere: the folders on your Mac, the web page you’re reading (the DOM), and Git, which stores your whole project as a tree of fingerprints (a Merkle tree).</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>You know how deep the left and right subtrees are. How deep is the whole tree?</b></p>
+          <ul><li>Left + right</li><li>1 + the deeper of the two</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>1 + the deeper of the two.</b> This node adds one level on top of its deeper child. Answering a tree question from its children’s answers is <b>recursion</b>.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>When does the recursion stop?</b></p>
+          <ul><li>At an empty tree (None): depth 0</li><li>When the tree is balanced</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>At an empty tree (None): depth 0.</b> Every recursion needs a <i>base case</i> that answers without recursing. Empty trees have depth 0, and everything builds up from there.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li>A tree is a node with two smaller trees hanging off it. If you knew how deep each smaller tree was, could you answer?</li><li>The depth is 1 (this node) plus the depth of the deeper child.</li><li><code>return 1 + max(max_depth(root.left), max_depth(root.right))</code></li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. </p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> max_depth(root):</code><span>take the top of a tree</span></div><div class="ln"><code>    <b>if</b> root <b>is</b> <b>None</b>:</code><span>an empty tree…</span></div><div class="ln"><code>        <b>return</b> <i class="n">0</i></code><span>…has no levels</span></div><div class="ln"><code>    <b>return</b> <i class="n">1</i> + max(max_depth(root.left), max_depth(root.right))</code><span>this level, plus the deeper side</span></div></div></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Where it’s used for real</h2>
+        <ul class="pg-links">
+          
+          
+          <li><a href="/algorithms/merkle-tree/">Merkle trees and content addressing: Git’s secret: every file is named by its fingerprint</a></li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=depth&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with trees &amp; recursion</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/invert-binary-tree/"><b>Invert a Binary Tree</b><span>Mirror a tree: every left becomes right.</span></a><a class="pg-card" href="/algorithms/lowest-common-ancestor/"><b>Lowest Common Ancestor of a Binary Search Tree</b><span>In a search tree, find where two values’ paths split.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

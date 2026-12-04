@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>House Robber, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Biggest total, never taking two neighbours. A cat burglar walks down a row of houses with money in them, but alarms go off if two neighbouring houses are…" />
+    <meta property="og:title" content="House Robber, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Biggest total, never taking two neighbours. A cat burglar walks down a row of houses with money in them, but alarms go off if two neighbouring houses are…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/house-robber/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/house-robber/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "House Robber",
+      "description": "Biggest total, never taking two neighbours. A cat burglar walks down a row of houses with money in them, but alarms go off if two neighbouring houses are robbed. What’s the most money they can take?",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "Dynamic programming",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/house-robber/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "House Robber",
+            "item": "https://takeitapart.app/algorithms/house-robber/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>House Robber</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Dynamic programming</p>
+        <h1 class="pg-h1">House Robber</h1>
+        <p class="sub">Biggest total, never taking two neighbours.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>A cat burglar walks down a row of houses with money in them, but alarms go off if two <b>neighbouring</b> houses are robbed. What’s the most money they can take?</p>
+            <div class="pg-eg"><code>best_take([1, 2, 3, 1])</code><i aria-hidden="true">→</i><code>4</code></div>
+            <div class="pg-eg"><code>best_take([2, 7, 9, 3, 1])</code><i aria-hidden="true">→</i><code>12</code></div>
+          </div>
+          <figure class="pg-art" aria-label="Dynamic programming: Write the answer down">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><g><rect x="8" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="8" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.00;0.06;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="23.5" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="23.5" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.10;0.16;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="39" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="39" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.20;0.26;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="54.5" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="54.5" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.30;0.36;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="70" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="70" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.40;0.46;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="85.5" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="85.5" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.50;0.56;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><g><rect x="101" y="22" width="13" height="20" rx="3" fill="none" stroke="var(--ink-4)" stroke-width="1.4"></rect><rect x="101" y="22" width="13" height="20" rx="3" fill="var(--accent)"><animate attributeName="opacity" values="0;0;.85;.85;0" keyTimes="0;0.60;0.66;.9;1" dur="3.4s" repeatCount="indefinite"></animate></rect></g><path d="M14 50 q8 8 16 0 M30 50 q8 8 16 0" stroke="var(--violet)" stroke-width="1.4" fill="none"></path></svg>
+            <figcaption><b>Dynamic programming.</b> Write the answer down. A sticky note for every sum you’ve worked out, so you never work it out twice.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Start with the way that works</h2>
+        <p>This version is correct. It is also the slow one. Read it first: the fast way is easier to find once you can see what the slow way wastes.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> best_take(houses):</code><span>take the money in each house</span></div><div class="ln"><code>    <b>def</b> best_from(i):</code><span>the best total from house i to the end</span></div><div class="ln"><code>        <b>if</b> i &gt;= len(houses):</code><span>past the last house</span></div><div class="ln"><code>            <b>return</b> <i class="n">0</i></code><span>nothing more to take</span></div><div class="ln"><code>        take = houses[i] + best_from(i + <i class="n">2</i>)</code><span>take this one, skip its neighbour</span></div><div class="ln"><code>        skip = best_from(i + <i class="n">1</i>)</code><span>or skip this one</span></div><div class="ln"><code>        <b>return</b> max(take, skip)</code><span>whichever gives more</span></div><div class="ln"><code>    <b>return</b> best_from(<i class="n">0</i>)</code><span>start at the first house</span></div></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">Rules like “never two in a row” show up in scheduling: ad slots, shift rosters, which frames to keep in a video. They’re solved with the same running table, one step at a time.</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🧩 classic</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>At each house, what are your two choices?</b></p>
+          <ul><li>Rob it, or skip it</li><li>Rob it, or rob the next one</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Rob it, or skip it.</b> Rob it (then the previous one must have been skipped) or skip it (keep the best so far).</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>Walking down the street once, what do you need to carry?</b></p>
+          <ul><li>Every choice so far</li><li>Two numbers: best if I took the last house, best if I didn’t</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Two numbers: best if I took the last house, best if I didn’t.</b> Those two totals are enough to decide the next house. Dynamic programming often shrinks to “carry a couple of numbers forward”.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li><code>best_from(5)</code> gets worked out again and again, by different paths. Count how often for 10 houses.</li><li>Walk down the street once, keeping two numbers: the best total if you took the previous house, and if you didn’t.</li><li>For each house: <code>take, skip = skip + money, max(take, skip)</code>. The answer is <code>max(take, skip)</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. The slow version above already passes every test, so you can change it one step at a time.</p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> best_take(houses):</code><span>take the money in each house</span></div><div class="ln"><code>    take, skip = <i class="n">0</i>, <i class="n">0</i></code><span>best total if we took the last house, or didn't</span></div><div class="ln"><code>    <b>for</b> money <b>in</b> houses:</code><span>walk down the street once</span></div><div class="ln"><code>        take, skip = skip + money, max(take, skip)</code><span>take this one (so we skipped the last), or skip it</span></div><div class="ln"><code>    <b>return</b> max(take, skip)</code><span>the better ending</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=robber&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with dynamic programming</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/climbing-stairs/"><b>Climbing Stairs</b><span>1 or 2 steps at a time: how many ways up?</span></a><a class="pg-card" href="/algorithms/coin-change/"><b>Coin Change</b><span>Make an amount with the fewest coins.</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

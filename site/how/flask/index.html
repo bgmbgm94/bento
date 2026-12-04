@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How Flask works: its parts, in plain words · Bento</title>
+    <meta name="description" content="You write a function for each address. Flask finds the right one for a request, calls it, and turns what it returns into a response. The parts of Flask,…" />
+    <meta property="og:title" content="How Flask works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="You write a function for each address. Flask finds the right one for a request, calls it, and turns what it returns into a response. The parts of Flask,…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/flask/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/flask/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How Flask works",
+      "description": "You write a function for each address. Flask finds the right one for a request, calls it, and turns what it returns into a response.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "Flask",
+        "codeRepository": "https://github.com/pallets/flask"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-10-30",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/flask/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Flask",
+            "item": "https://takeitapart.app/how/flask/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>Flask</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · web framework for Python</p>
+        <h1 class="pg-h1">How Flask works</h1>
+        <p class="sub">You write a function for each address. Flask finds the right one for a request, calls it, and turns what it returns into a response.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> A receptionist with a list of who handles what: reads the request, calls the right person, and sends back their answer.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of Flask, in the order things flow">
+          <li>
+            <i aria-hidden="true">🧱</i>
+            <b>The app</b>
+            <span>One object that knows your routes and settings, and is what the web server calls.</span>
+            <a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py">src/flask/app.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🧭</i>
+            <b>Routing</b>
+            <span>The @app.route decorator records each address and its function. Matching is done by Werkzeug.</span>
+            <a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sansio/scaffold.py">src/flask/sansio/scaffold.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🎒</i>
+            <b>The context</b>
+            <span>What belongs to the request being handled now: the request, the session, and a scratch space called g.</span>
+            <a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/ctx.py">src/flask/ctx.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🌐</i>
+            <b>The globals</b>
+            <span>request, session, g and current_app: names you import once that always mean “the current one”.</span>
+            <a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/globals.py">src/flask/globals.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🖼️</i>
+            <b>Templates</b>
+            <span>render_template fills an HTML file with your values, using Jinja.</span>
+            <a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/templating.py">src/flask/templating.py</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🍪</i>
+            <b>Sessions</b>
+            <span>Remembers a visitor between requests in a cookie that is signed, so it can’t be changed.</span>
+            <a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sessions.py">src/flask/sessions.py</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: A browser asks for /hello</h2>
+        <ol class="pg-steps">
+          <li><span>The web server calls the app with the raw request. That call lands in wsgi_app.</span><a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py">src/flask/app.py</a></li>
+          <li><span>Flask makes a context for this request and pushes it, so <code>request</code> now means this one.</span><a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/ctx.py">src/flask/ctx.py</a></li>
+          <li><span>Any functions you marked @before_request run first. One of them can answer early.</span><a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py">src/flask/app.py</a></li>
+          <li><span>The address is matched to an endpoint, and your view function is called.</span><a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py">src/flask/app.py</a></li>
+          <li><span>Whatever you returned (text, a dict, a tuple with a status) is turned into a real response by make_response.</span><a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py">src/flask/app.py</a></li>
+          <li><span>The @after_request functions run, the response goes out, and the context is popped.</span></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: A global that is different for everyone</h2>
+        <p class="pg-clever"><code>from flask import request</code> looks like one shared variable, yet two requests handled at the same moment each see their own. <code>request</code> is a proxy: every time you touch it, it looks up the context of whoever is running right now, kept in a Python context variable. You get the ease of a global without passing <code>request</code> into every function.</p>
+        <p><a class="pg-file" href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/globals.py">src/flask/globals.py</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>WSGI</dt><dd>The agreed way a Python web server hands a request to an app: one function call per request.</dd></div>
+          <div><dt>view function</dt><dd>Your function that answers one address.</dd></div>
+          <div><dt>blueprint</dt><dd>A group of routes you can write once and plug into an app.</dd></div>
+          <div><dt>Werkzeug</dt><dd>The library under Flask that does the HTTP work: matching addresses, parsing requests, building responses.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>What can a view function return?</li><li>How does url_for find an address?</li><li>Why do I get “working outside of request context”?</li></ul>
+        <p>Open Flask in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take Flask apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=pallets/flask&from=page">Open pallets/flask in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Nothing to install, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-10-30 (<a href="https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e">commit 49943b5</a>). Flask belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

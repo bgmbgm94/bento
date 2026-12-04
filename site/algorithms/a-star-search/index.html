@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>A* search, explained with code you can run · Bento</title>
+    <meta name="description" content="A: how a map app finds your route without trying them all. Search toward where you’re going, not in every direction at once. A (Hart, Nilsson and…" />
+    <meta property="og:title" content="A* search, explained with code you can run · Bento" />
+    <meta property="og:description" content="A: how a map app finds your route without trying them all. Search toward where you’re going, not in every direction at once. A (Hart, Nilsson and…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/a-star-search/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/a-star-search/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "A* search: A*: how a map app finds your route without trying them all",
+      "description": "Search toward where you’re going, not in every direction at once. A (Hart, Nilsson and Raphael, 1968) finds shortest paths like Dijkstra’s algorithm but adds a heuristic estimate of the remaining distance, so it explores toward the goal first and visits far fewer places. Navigation software builds…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "graphs",
+        "shortest path",
+        "heuristics"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/a-star-search/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "A* search",
+            "item": "https://takeitapart.app/algorithms/a-star-search/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>A* search</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Maps &amp; places</p>
+        <h1 class="pg-h1">A* search</h1>
+        <p class="sub">**A*: how a map app finds your route without trying them all.** Search toward where you’re going, not in every direction at once.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="16" y="14" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="28.4" y="14" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="40.8" y="14" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="53.2" y="14" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="65.6" y="14" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="78" y="14" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="90.4" y="14" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="102.8" y="14" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="115.2" y="14" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="127.60000000000001" y="14" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="140" y="14" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="152.4" y="14" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="164.8" y="14" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="177.20000000000002" y="14" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="16" y="31" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="28.4" y="31" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="40.8" y="31" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="53.2" y="31" width="10.4" height="15" rx="2" fill="var(--ink-3)"></rect><rect x="65.6" y="31" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="78" y="31" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="90.4" y="31" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="102.8" y="31" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="115.2" y="31" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="127.60000000000001" y="31" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="140" y="31" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="152.4" y="31" width="10.4" height="15" rx="2" fill="var(--ink-3)"></rect><rect x="164.8" y="31" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="177.20000000000002" y="31" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="16" y="48" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="28.4" y="48" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="40.8" y="48" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="53.2" y="48" width="10.4" height="15" rx="2" fill="var(--ink-3)"></rect><rect x="65.6" y="48" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="78" y="48" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="90.4" y="48" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="102.8" y="48" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="115.2" y="48" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="127.60000000000001" y="48" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="140" y="48" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="152.4" y="48" width="10.4" height="15" rx="2" fill="var(--ink-3)"></rect><rect x="164.8" y="48" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="177.20000000000002" y="48" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="16" y="65" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="28.4" y="65" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="40.8" y="65" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="53.2" y="65" width="10.4" height="15" rx="2" fill="var(--ink-3)"></rect><rect x="65.6" y="65" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="78" y="65" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="90.4" y="65" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="102.8" y="65" width="10.4" height="15" rx="2" fill="var(--ink-3)"></rect><rect x="115.2" y="65" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="127.60000000000001" y="65" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="140" y="65" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="152.4" y="65" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="164.8" y="65" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="177.20000000000002" y="65" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="16" y="82" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="28.4" y="82" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="40.8" y="82" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="53.2" y="82" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="65.6" y="82" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="78" y="82" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="90.4" y="82" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="102.8" y="82" width="10.4" height="15" rx="2" fill="var(--ink-3)"></rect><rect x="115.2" y="82" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="127.60000000000001" y="82" width="10.4" height="15" rx="2" fill="#efe6ff"></rect><rect x="140" y="82" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="152.4" y="82" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="164.8" y="82" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><rect x="177.20000000000002" y="82" width="10.4" height="15" rx="2" fill="var(--bg-3)"></rect><path d="M22 56 H70 V38 H118 V73 H178" stroke="#a78bfa" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"></path></svg></figure>
+        <h2>The problem</h2>
+        <p>You type &quot;home&quot; into a map app and want directions to a place far away. The road network is a huge web of intersections joined by road segments. Somewhere in that web is the quickest route, and you expect it in a blink.</p>
+        <p>Navigation software builds on <b>shortest-path search</b>. The trouble is scale: a continent has an enormous number of intersections, and millions of people ask for routes all the time. Checking every possible route is hopeless.</p>
+        <aside class="pg-term"><b>shortest-path search</b><span>Finding the cheapest chain of steps between two points in a network, where each step has a cost.</span><i>Like: Picking the quickest chain of hops between two train stations.</i></aside>
+        <h2>The obvious way</h2>
+        <p>The classic answer is <b>Dijkstra's algorithm</b>. It always expands the closest unexplored place next, so it spreads out like a ripple in a pond, evenly in every direction. It is correct, but it has no sense of direction. If you're heading east, it still carefully explores west, north and south, until the ripple finally reaches your goal.</p>
+        <aside class="pg-term"><b>Dijkstra's algorithm</b><span>A search that always visits the unexplored place with the smallest total distance from the start.</span><i>Like: A ripple spreading evenly from where a pebble lands.</i></aside>
+        <h2>The clever idea</h2>
+        <p>Imagine walking through a city toward a tower you can see on the skyline. You don't check every street equally. You favor the streets that point at the tower. That is <b>A\</b>* (Hart, Nilsson and Raphael, 1968): Dijkstra plus a guess about how far is left.</p>
+        <p>Each place is ranked by <i>distance already traveled</i> plus a <b>heuristic</b>, a cheap estimate of the distance remaining. On a grid, the <b>Manhattan distance</b> (steps across plus steps down) works well. Places that look closer to the goal get explored first, so the search leans toward the goal instead of rippling everywhere.</p>
+        <aside class="pg-term"><b>heuristic</b><span>A quick, cheap estimate of how far the goal still is, used to decide what to try first.</span><i>Like: Eyeballing the tower on the skyline to choose your next street.</i></aside>
+        <aside class="pg-term"><b>Manhattan distance</b><span>The number of steps across plus the number of steps up or down, ignoring any obstacles.</span><i>Like: Walking city blocks: you can't cut diagonally through buildings.</i></aside>
+        <aside class="pg-term"><b>priority queue</b><span>A waiting list that always hands you the item with the smallest score first.</span><i>Like: A hospital waiting room that serves the most urgent patient next.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Both searches run the same function, search. The heuristic on this line is the only thing that changes: Manhattan distance for A*, or a flat 0 for Dijkstra. Each cell is pushed onto the priority queue on line 21 with a score of <i>cost so far + guess</i>, and the pop always takes the lowest score.</p>
+        <p>With a guess of 0, cells are ranked only by distance traveled, so the search ripples outward. With Manhattan distance, cells nearer the goal rank better, so the search streams toward it. Walking the parent links backward rebuilds the path, and the last lines draw both runs and chart how many cells each one visited. Blue is everything it looked at, orange is the final route.</p>
+        <h2>Trade-offs</h2>
+        <p>A* is only as good as its guess. The estimate must never be bigger than the true remaining distance, or it can miss the shortest route. If the guess is useless (like 0), you're back to Dijkstra. Real roads are also far bigger than this grid, so production navigation systems add heavy precomputation, such as contraction hierarchies, to answer continent-scale queries fast. I'm not claiming anything about Google Maps' internals, only that search alone isn't the whole story.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Video game characters finding their way around obstacles, robots planning movement, and puzzle solvers all use A*-style search. Anywhere there's a goal and a sensible &quot;how close am I?&quot; estimate, it fits.</p>
+        <div class="pg-q">
+          <p><b>In the code, what happens if the heuristic always returns 0 for A*?</b></p>
+          <ul><li>It behaves like Dijkstra</li><li>It never finds the goal</li><li>It finds a shorter path than Dijkstra</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>It behaves like Dijkstra.</b> Ranking by cost so far plus 0 is just ranking by cost so far, which is exactly Dijkstra's ripple. That's what search(False) does.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Move goal to (18, 1)</li><li>Delete the wall at x=14</li><li>Multiply the heuristic by 3</li><li>Move start to (1, 12)</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with Dijkstra exploring evenly in all directions.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> heapq</code><span>Borrow Python's priority-queue tool</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>W, H, C = <i class="n">20</i>, <i class="n">14</i>, <i class="n">14</i></code><span>Grid is 20 by 14, cells 14px</span></div><div class="ln"><code>walls = {(<i class="n">9</i>, y) <b>for</b> y <b>in</b> range(<i class="n">2</i>, <i class="n">12</i>)} | {(<i class="n">14</i>, y) <b>for</b> y <b>in</b> range(<i class="n">4</i>, <i class="n">14</i>)}</code><span>Two walls, each with a gap</span></div><div class="ln"><code>start, goal = (<i class="n">1</i>, <i class="n">6</i>), (<i class="n">18</i>, <i class="n">6</i>)</code><span>Pick start and goal cells</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> search(use_h):</code><span>Define a search, with or without guessing</span></div><div class="ln"><code>    h = <b>lambda</b> c: abs(c[<i class="n">0</i>]-goal[<i class="n">0</i>]) + abs(c[<i class="n">1</i>]-goal[<i class="n">1</i>]) <b>if</b> use_h <b>else</b> <i class="n">0</i></code><span>Guess remaining distance, or always zero</span></div><div class="ln"><code>    best, came, seen = {start: <i class="n">0</i>}, {}, []</code><span>Track best costs, parents, and visit order</span></div><div class="ln"><code>    queue = [(h(start), <i class="n">0</i>, start)]</code><span>Queue starts with just the start</span></div><div class="ln"><code>    <b>while</b> queue:</code><span>Repeat while cells are waiting</span></div><div class="ln"><code>        _, g, cell = heapq.heappop(queue)</code><span>Pop the most promising cell</span></div><div class="ln"><code>        <b>if</b> g &gt; best[cell]: <b>continue</b></code><span>Skip it if a better route exists</span></div><div class="ln"><code>        seen.append(cell)</code><span>Record that we visited it</span></div><div class="ln"><code>        <b>if</b> cell == goal: <b>break</b></code><span>Stop once we reach the goal</span></div><div class="ln"><code>        x, y = cell</code><span>Split the cell into x and y</span></div><div class="ln"><code>        <b>for</b> nxt <b>in</b> [(x+<i class="n">1</i>, y), (x-<i class="n">1</i>, y), (x, y+<i class="n">1</i>), (x, y-<i class="n">1</i>)]:</code><span>Look at the four neighbors</span></div><div class="ln"><code>            ok = <i class="n">0</i> &lt;= nxt[<i class="n">0</i>] &lt; W <b>and</b> <i class="n">0</i> &lt;= nxt[<i class="n">1</i>] &lt; H <b>and</b> nxt <b>not</b> <b>in</b> walls</code><span>Check neighbor is on grid, not a wall</span></div><div class="ln"><code>            <b>if</b> ok <b>and</b> g + <i class="n">1</i> &lt; best.get(nxt, <i class="n">999</i>):</code><span>If this route to it is cheaper</span></div><div class="ln"><code>                best[nxt], came[nxt] = g + <i class="n">1</i>, cell</code><span>Remember the cost and where we came from</span></div><div class="ln"><code>                heapq.heappush(queue, (g + <i class="n">1</i> + h(nxt), g + <i class="n">1</i>, nxt))</code><span>Queue it, ranked by cost plus guess</span></div><div class="ln"><code>    path = [goal]</code><span>Start the path at the goal</span></div><div class="ln"><code>    <b>while</b> path[-<i class="n">1</i>] != start:</code><span>Until we're back at the start</span></div><div class="ln"><code>        path.append(came[path[-<i class="n">1</i>]])</code><span>Step to the cell we came from</span></div><div class="ln"><code>    <b>return</b> seen, path</code><span>Hand back visits and path</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> draw(seen, path, ox):</code><span>Define a function that paints one grid</span></div><div class="ln"><code>    <b>for</b> x <b>in</b> range(W):</code><span>Loop over every column</span></div><div class="ln"><code>        <b>for</b> y <b>in</b> range(H):</code><span>Loop over every row</span></div><div class="ln"><code>            rect(ox + x*C, y*C, C-<i class="n">1</i>, C-<i class="n">1</i>, <i class="s">&quot;#2b2d42&quot;</i> <b>if</b> (x, y) <b>in</b> walls <b>else</b> <i class="s">&quot;#f1f3f5&quot;</i>)</code><span>Paint walls dark, open cells light</span></div><div class="ln"><code>    <b>for</b> x, y <b>in</b> seen: rect(ox + x*C, y*C, C-<i class="n">1</i>, C-<i class="n">1</i>, <i class="s">&quot;#a5d8ff&quot;</i>)</code><span>Tint every visited cell blue</span></div><div class="ln"><code>    <b>for</b> x, y <b>in</b> path: rect(ox + x*C, y*C, C-<i class="n">1</i>, C-<i class="n">1</i>, <i class="s">&quot;#ff922b&quot;</i>)</code><span>Paint the final path orange</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>size(<i class="n">600</i>, <i class="n">230</i>)</code><span>Make a wide canvas</span></div><div class="ln"><code>background(<i class="s">&quot;white&quot;</i>)</code><span>White background</span></div><div class="ln"><code>dseen, dpath = search(<b>False</b>)</code><span>Run the obvious way: no guessing</span></div><div class="ln"><code>aseen, apath = search(<b>True</b>)</code><span>Run the clever way: with guessing</span></div><div class="ln"><code>draw(dseen, dpath, <i class="n">10</i>)</code><span>Draw Dijkstra on the left</span></div><div class="ln"><code>draw(aseen, apath, <i class="n">310</i>)</code><span>Draw A* on the right</span></div><div class="ln"><code>text(<i class="s">&quot;Dijkstra&quot;</i>, <i class="n">10</i>, <i class="n">218</i>, <i class="s">&quot;black&quot;</i>)</code><span>Label the left grid</span></div><div class="ln"><code>text(<i class="s">&quot;A*&quot;</i>, <i class="n">310</i>, <i class="n">218</i>, <i class="s">&quot;black&quot;</i>)</code><span>Label the right grid</span></div><div class="ln"><code>show([len(dseen), len(aseen)], <i class="s">&quot;cells visited: Dijkstra vs A*&quot;</i>)</code><span>Chart how many cells each visited</span></div></div>
+        <ul class="pg-notes"><li><b>the only difference</b> <small>line 8</small><span>With use_h False the guess is always 0, so this exact search behaves as plain Dijkstra. One flag swaps the algorithms.</span></li><li><b>stale entries</b> <small>line 13</small><span>A cell can be queued twice if a cheaper route turns up later. The older, costlier entry is skipped when popped.</span></li><li><b>the ranking</b> <small>line 21</small><span>Priority is cost so far plus estimated cost left. That sum is what pulls the search toward the goal.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://en.wikipedia.org/wiki/A*_search_algorithm">en.wikipedia.org: A* search</a></li>
+          
+          <li class="ask">Ask Bento: Why must the guess never overestimate?</li>
+          <li class="ask">Ask Bento: What are contraction hierarchies?</li>
+          <li class="ask">Ask Bento: How does BFS compare to Dijkstra?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=astar&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on maps &amp; places</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/hexagonal-grid-h3/"><b>Hexagonal grids (H3)</b><span>Why Uber maps the world in hexagons</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

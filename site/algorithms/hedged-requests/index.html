@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Hedged requests, explained with code you can run · Bento</title>
+    <meta name="description" content="How Google makes slow requests rare: ask twice. One slow server out of a hundred makes most big pages slow. Unless you quietly ask a second one. Jeffrey…" />
+    <meta property="og:title" content="Hedged requests, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Google makes slow requests rare: ask twice. One slow server out of a hundred makes most big pages slow. Unless you quietly ask a second one. Jeffrey…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/hedged-requests/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/hedged-requests/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Hedged requests: How Google makes slow requests rare: ask twice",
+      "description": "One slow server out of a hundred makes most big pages slow. Unless you quietly ask a second one. Jeffrey Dean and Luiz André Barroso’s 2013 paper \"The Tail at Scale\" (Communications of the ACM) explains that when one user request fans out to many servers, rare slow responses (\"tail latency\")…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "latency",
+        "percentiles",
+        "redundancy"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/hedged-requests/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Hedged requests",
+            "item": "https://takeitapart.app/algorithms/hedged-requests/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Hedged requests</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Huge scale</p>
+        <h1 class="pg-h1">Hedged requests</h1>
+        <p class="sub"><b>How Google makes slow requests rare: ask twice.</b> One slow server out of a hundred makes most big pages slow. Unless you quietly ask a second one.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><rect x="14" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="21.4" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="28.8" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="36.2" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="43.6" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="51" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="58.400000000000006" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="65.80000000000001" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="73.2" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="80.60000000000001" y="18" width="5" height="64" rx="2" fill="#e5484d" opacity="0.85"></rect><rect x="88" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="95.4" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="102.80000000000001" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="110.2" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="117.60000000000001" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="125" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="132.4" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="139.8" y="18" width="5" height="64" rx="2" fill="#e5484d" opacity="0.85"></rect><rect x="147.20000000000002" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="154.6" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="162" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="169.4" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="176.8" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><rect x="184.20000000000002" y="62" width="5" height="20" rx="2" fill="#4cc9a0" opacity="0.7"></rect><path d="M20 50 H186" stroke="#a78bfa" stroke-dasharray="4 3"></path><text x="186" y="46" font-size="8" text-anchor="end" fill="#a78bfa" font-family="ui-rounded">ask a backup here</text></svg></figure>
+        <h2>The problem</h2>
+        <p>When you search at Google, your one request doesn't go to one computer. It <b>fans out</b> to many servers, each holding a piece of the answer, and the page is only done when the last one replies.</p>
+        <p>Jeffrey Dean and Luiz André Barroso described the catch in their 2013 paper <i>The Tail at Scale</i>. If just 1% of server calls are slow, a request touching 100 servers is slow most of the time. Rare slowness becomes the normal experience.</p>
+        <aside class="pg-term"><b>tail latency</b><span>The rare, very slow responses at the far end of the response-time distribution, which end up dominating big requests.</span><i>Like: The one slow checkout line that holds up your whole group.</i></aside>
+        <h2>The obvious way</h2>
+        <p>Ask one server, wait for its answer. It's simple, and for one call it's fine. But a page needing 100 answers is a coin you flip 100 times: each flip has a 1% chance of landing on &quot;slow&quot;, and the page waits for the worst one. That's about a 63% chance of a slow page, even though 99% of servers are healthy.</p>
+        <h2>The clever idea</h2>
+        <p>Picture ordering coffee for a whole office. You ask one barista, and if your drink hasn't appeared after a reasonable wait, you quietly ask a second barista too. Whichever hands you a cup first wins, and you ignore the other.</p>
+        <p>That's a <b>hedged request</b>. Send to one <b>replica</b>, and if it hasn't answered within roughly the 95th <b>percentile</b> time, send a backup to another replica and use whichever answers first. The cost is a little extra load, since only the slow few trigger a backup.</p>
+        <aside class="pg-term"><b>replica</b><span>Another server holding a copy of the same data, able to answer the same request.</span><i>Like: A second barista who knows the same recipes.</i></aside>
+        <aside class="pg-term"><b>hedged request</b><span>A backup copy of a request, sent only if the first one is taking unusually long.</span><i>Like: Betting on a second horse only when the first falls behind.</i></aside>
+        <aside class="pg-term"><b>percentile</b><span>The value below which that percent of measurements fall; the 99th percentile is slower than 99% of them.</span><i>Like: Finishing ahead of 99 out of 100 runners.</i></aside>
+        <h2>How the code does it</h2>
+        <p>The simulated server is fast almost always, but 2 calls in 100 are painfully slow. A page makes 50 such calls and takes the max, so about 64% of pages catch at least one slow server. That's why even the plain median looks bad.</p>
+        <p>The hedged version only does extra work when the first answer is later than 30 ms. If it is, the page gets the faster of the original and the backup. Both pages are built in these two lines, and the last lines show what the safety net cost. Run it and compare the bars.</p>
+        <h2>Trade-offs</h2>
+        <p>Hedging spends extra requests to buy lower latency, and the cutoff matters: too early and you flood servers with backups, too late and you gain little. It's a poor fit for requests that change data, since running them twice could do harm, and when servers are slow because they're overloaded, extra load makes things worse.</p>
+        <h2>Where else you’ll see it</h2>
+        <p>Any system that fans out to many parts and waits on all of them can use this idea: search, databases spread over many machines, and services that call many other services.</p>
+        <div class="pg-q">
+          <p><b>Why does hedging add only a small amount of extra load in this simulation?</b></p>
+          <ul><li>Backups are sent only when the first reply is late</li><li>Backups are sent to every server at once</li><li>Backups replace the original request</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Backups are sent only when the first reply is late.</b> A backup goes out only if the first answer takes over 30 ms, which happens for the roughly 2% of slow calls, not for every call.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change 0.02 to 0.10</li><li>Change the 30 cutoff to 15</li><li>Change range(50) to range(5)</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with waiting for whichever server you asked.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Bring in the random tools</span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the dice so results repeat</span></div><div class="ln"><code>backups = []</code><span>Keep a tally of backup requests</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> server_ms():</code><span>Simulate one server answering</span></div><div class="ln"><code>    <b>if</b> random.random() &lt; <i class="n">0.02</i>:</code><span>Two times in a hundred...</span></div><div class="ln"><code>        <b>return</b> random.uniform(<i class="n">200</i>, <i class="n">1000</i>)</code><span>...it answers very slowly</span></div><div class="ln"><code>    <b>return</b> random.uniform(<i class="n">10</i>, <i class="n">20</i>)</code><span>Otherwise it answers in 10–20 ms</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> plain():</code><span>The obvious way: ask one server</span></div><div class="ln"><code>    <b>return</b> server_ms()</code><span>Wait for whatever it says</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> hedged():</code><span>The clever way: ask, maybe back up</span></div><div class="ln"><code>    first = server_ms()</code><span>Ask the first server</span></div><div class="ln"><code>    <b>if</b> first &lt;= <i class="n">30</i>:</code><span>If it answers within 30 ms...</span></div><div class="ln"><code>        <b>return</b> first</code><span>...great, use that answer</span></div><div class="ln"><code>    backups.append(<i class="n">1</i>)</code><span>Otherwise, note a backup was sent</span></div><div class="ln"><code>    <b>return</b> min(first, <i class="n">30</i> + server_ms())</code><span>Take whichever finishes first</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> page(call):</code><span>A page is 50 server calls</span></div><div class="ln"><code>    <b>return</b> max(call() <b>for</b> _ <b>in</b> range(<i class="n">50</i>))</code><span>It takes as long as the slowest</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> pct(xs, p):</code><span>Find a percentile of a list</span></div><div class="ln"><code>    xs = sorted(xs)</code><span>Sort times fastest to slowest</span></div><div class="ln"><code>    <b>return</b> xs[int(len(xs) * p / <i class="n">100</i>) - <i class="n">1</i>]</code><span>Pick the value at that rank</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>plain_pages = [page(plain) <b>for</b> _ <b>in</b> range(<i class="n">500</i>)]</code><span>Build 500 pages the obvious way</span></div><div class="ln"><code>hedged_pages = [page(hedged) <b>for</b> _ <b>in</b> range(<i class="n">500</i>)]</code><span>Build 500 pages with hedging</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>show([round(pct(plain_pages, <i class="n">50</i>)), round(pct(plain_pages, <i class="n">99</i>))], <i class="s">&quot;No hedging: median, p99 ms&quot;</i>)</code><span>Show median and slow tail, obvious</span></div><div class="ln"><code>show([round(pct(hedged_pages, <i class="n">50</i>)), round(pct(hedged_pages, <i class="n">99</i>))], <i class="s">&quot;Hedged: median, p99 ms&quot;</i>)</code><span>Show median and slow tail, hedged</span></div><div class="ln"><code>total = <i class="n">500</i> * <i class="n">50</i></code><span>Count all server calls made</span></div><div class="ln"><code>show({<i class="s">&quot;calls&quot;</i>: total, <i class="s">&quot;backups sent&quot;</i>: len(backups), <i class="s">&quot;extra load %&quot;</i>: round(<i class="n">100</i> * len(backups) / total, <i class="n">1</i>)}, <i class="s">&quot;Cost of hedging&quot;</i>)</code><span>Show how many extra requests it cost</span></div></div>
+        <ul class="pg-notes"><li><b>the rare slow server</b> <small>lines 5–8</small><span>Most calls take 10–20 ms, but 2% take 200–1000 ms. Those few are the entire tail-latency problem.</span></li><li><b>the hedge</b> <small>lines 15–18</small><span>The backup starts at 30 ms, so its finish time is 30 plus its own delay. min picks the winner.</span></li><li><b>slowest wins</b> <small>line 21</small><span>max models fan-out: the page can't finish until its slowest server does.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://research.google/pubs/the-tail-at-scale/">research.google: Hedged requests</a></li>
+          
+          <li class="ask">Ask Bento: What is a 99th percentile exactly?</li>
+          <li class="ask">Ask Bento: Why not always send two requests?</li>
+          <li class="ask">Ask Bento: How do replicas stay in sync?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=hedge&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on huge scale</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/snowflake-ids/"><b>Snowflake IDs</b><span>Snowflake: Twitter’s IDs that tell time</span></a><a class="pg-card" href="/algorithms/mapreduce/"><b>MapReduce</b><span>MapReduce: how Google counted the whole web</span></a><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a><a class="pg-card" href="/algorithms/fan-out-on-write/"><b>Fan-out on write</b><span>How Twitter builds your timeline before you open the app</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

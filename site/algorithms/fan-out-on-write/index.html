@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fan-out on write, explained with code you can run · Bento</title>
+    <meta name="description" content="How Twitter builds your timeline before you open the app. Do the work when someone posts, so reading is instant. Unless that someone has 100 million…" />
+    <meta property="og:title" content="Fan-out on write, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Twitter builds your timeline before you open the app. Do the work when someone posts, so reading is instant. Unless that someone has 100 million…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/fan-out-on-write/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/fan-out-on-write/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Fan-out on write: How Twitter builds your timeline before you open the app",
+      "description": "Do the work when someone posts, so reading is instant. Unless that someone has 100 million followers. In the 2012 talk \"Timelines at Scale\", Twitter engineer Raffi Krikorian described fan-out on write: when someone tweets, the tweet ID is inserted into the in-memory (Redis) home timeline of each…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "caching",
+        "trade-offs",
+        "fan-out"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/fan-out-on-write/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Fan-out on write",
+            "item": "https://takeitapart.app/algorithms/fan-out-on-write/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Fan-out on write</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Huge scale</p>
+        <h1 class="pg-h1">Fan-out on write</h1>
+        <p class="sub"><b>How Twitter builds your timeline before you open the app.</b> Do the work when someone posts, so reading is instant. Unless that someone has 100 million followers.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle cx="36" cy="55" r="12" fill="#ff8a5b"></circle><g><path d="M48 55 C 90 55, 110 16, 150 16" stroke="var(--line-2)" fill="none" stroke-width="1.2"></path><rect x="152" y="12" width="26" height="8" rx="3" fill="#4cc9a0" opacity=".8"></rect></g><g><path d="M48 55 C 90 55, 110 29, 150 29" stroke="var(--line-2)" fill="none" stroke-width="1.2"></path><rect x="152" y="25" width="26" height="8" rx="3" fill="#4cc9a0" opacity=".8"></rect></g><g><path d="M48 55 C 90 55, 110 42, 150 42" stroke="var(--line-2)" fill="none" stroke-width="1.2"></path><rect x="152" y="38" width="26" height="8" rx="3" fill="#4cc9a0" opacity=".8"></rect></g><g><path d="M48 55 C 90 55, 110 55, 150 55" stroke="var(--line-2)" fill="none" stroke-width="1.2"></path><rect x="152" y="51" width="26" height="8" rx="3" fill="#4cc9a0" opacity=".8"></rect></g><g><path d="M48 55 C 90 55, 110 68, 150 68" stroke="var(--line-2)" fill="none" stroke-width="1.2"></path><rect x="152" y="64" width="26" height="8" rx="3" fill="#4cc9a0" opacity=".8"></rect></g><g><path d="M48 55 C 90 55, 110 81, 150 81" stroke="var(--line-2)" fill="none" stroke-width="1.2"></path><rect x="152" y="77" width="26" height="8" rx="3" fill="#4cc9a0" opacity=".8"></rect></g><g><path d="M48 55 C 90 55, 110 94, 150 94" stroke="var(--line-2)" fill="none" stroke-width="1.2"></path><rect x="152" y="90" width="26" height="8" rx="3" fill="#4cc9a0" opacity=".8"></rect></g></svg></figure>
+        <h2>The problem</h2>
+        <p>You open Twitter and your home timeline is just <i>there</i>. No spinner, no waiting while the app goes hunting. But your timeline is a mix of posts from everyone you follow, and none of those people wrote their posts in the order you'll want to read them.</p>
+        <p>In the 2012 talk &quot;Timelines at Scale&quot;, Twitter engineer Raffi Krikorian described the key fact: people <b>read</b> their timelines far more often than anyone <b>writes</b> a tweet. Whatever Twitter does, reading has to be fast.</p>
+        <h2>The obvious way</h2>
+        <p>When you open the app, look up everyone you follow, fetch each one's recent posts, merge them, sort them, and show the result. It's simple and always fresh. But it makes every <i>read</i> do the heavy work, and reads are the most common thing that happens. Follow 500 accounts and each app-open means 500 lookups, repeated for every user, all day.</p>
+        <h2>The clever idea</h2>
+        <p>Think of a <b>mailroom</b>. The slow way: each morning you walk around the building asking every colleague if they wrote anything for you. The fast way: when someone writes a note, they drop a copy in the mailbox of everyone who subscribes. In the morning your mailbox is already full. That's <b>fan-out on write</b>.</p>
+        <aside class="pg-term"><b>fan-out on write</b><span>When someone posts, the system immediately copies the post's ID into every follower's ready-made timeline.</span><i>Like: Mailing a copy to every subscriber the moment it's written.</i></aside>
+        <aside class="pg-term"><b>in-memory store</b><span>A database that keeps its data in fast working memory instead of on a slower disk.</span><i>Like: Papers on your desk instead of in a filing cabinet.</i></aside>
+        <p>Twitter kept each user's home timeline in an in-memory store (Redis), holding tweet IDs, so reading it is a quick lookup. There's a catch: an account with a huge follower count would trigger an enormous number of copies for one tweet. So for those accounts Twitter used a <b>hybrid</b>: skip the push, and merge their tweets into your timeline at read time.</p>
+        <aside class="pg-term"><b>hybrid approach</b><span>Using fan-out on write for most accounts, but fetching huge accounts' posts at read time instead.</span><i>Like: Mail for most people, but a bulletin board for the famous one.</i></aside>
+        <h2>Try it yourself</h2>
+        <h2>How the code does it</h2>
+        <p>The obvious way writes cheaply, one save per post, but each read scans everything you follow. The push version flips this: every post is copied into each follower's inbox, so a read costs just one lookup.</p>
+        <p>Run it and compare the bars. Pure push has the worst write bar, because the star posts often and each of their posts is copied to every follower. Passing the star to <code>on_write</code> triggers the skip, and the read merge adds back one extra lookup. The hybrid's combined work comes out lowest of the three.</p>
+        <h2>Trade-offs</h2>
+        <p>You pay more work and memory at write time to make reads fast, and that only pays off when reads vastly outnumber writes. If almost nobody opened the app, or posts were rare and timelines rarely viewed, copying everything everywhere would be wasted effort. The hybrid also adds complexity: reads now have two paths to merge.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Precomputing results for the common read shows up everywhere: cached search results, news feeds, materialized views in databases, and notification inboxes.</p>
+        <div class="pg-q">
+          <p><b>Suppose the star posted 10x more often. Which strategy's work grows the most?</b></p>
+          <ul><li>Fan-out on read</li><li>Pure fan-out on write</li><li>The hybrid</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Pure fan-out on write.</b> In pure fan-out on write, every star post is copied to ~199 inboxes. The hybrid saves it once, and fan-out on read also stores it once.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change READS to 100 and compare totals</li><li>Change .2 to .5 for star posts</li><li>Change STAR follows to 20 each</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with collecting every followed account’s posts when you open the app.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Bring in the random tools</span></div><div class="ln"><code>random.seed(<i class="n">7</i>)</code><span>Fix the dice so results repeat</span></div><div class="ln"><code>N, POSTS, READS, STAR = <i class="n">200</i>, <i class="n">500</i>, <i class="n">5000</i>, <i class="n">0</i></code><span>Set sizes: users, posts, reads, star</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>follows = {u: set(random.sample(range(N), <i class="n">10</i>)) - {u} <b>for</b> u <b>in</b> range(N)}</code><span>Each user follows ten random others</span></div><div class="ln"><code><b>for</b> u <b>in</b> range(<i class="n">1</i>, N): follows[u].add(STAR)</code><span>Everyone else also follows the star</span></div><div class="ln"><code>followers = {u: [v <b>for</b> v <b>in</b> range(N) <b>if</b> u <b>in</b> follows[v]] <b>for</b> u <b>in</b> range(N)}</code><span>Flip it: list each user's followers</span></div><div class="ln"><code>authors = [STAR <b>if</b> random.random() &lt; .<i class="n">2</i> <b>else</b> random.randrange(N) <b>for</b> _ <b>in</b> range(POSTS)]</code><span>Pick an author per post; star posts often</span></div><div class="ln"><code>readers = [random.randrange(N) <b>for</b> _ <b>in</b> range(READS)]</code><span>Pick who opens the app each time</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> on_read():</code><span>Define the obvious way: build on read</span></div><div class="ln"><code>    write = POSTS</code><span>Writing costs one save per post</span></div><div class="ln"><code>    read = sum(len(follows[r]) <b>for</b> r <b>in</b> readers)</code><span>Each read scans every followed account</span></div><div class="ln"><code>    <b>return</b> write, read</code><span>Hand back both costs</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> on_write(skip=-<i class="n">1</i>):</code><span>Define the push way, optionally skipping someone</span></div><div class="ln"><code>    inbox = {u: [] <b>for</b> u <b>in</b> range(N)}</code><span>Give every user an empty timeline</span></div><div class="ln"><code>    write = <i class="n">0</i></code><span>Start counting write work at zero</span></div><div class="ln"><code>    <b>for</b> post, a <b>in</b> enumerate(authors):</code><span>Go through each post and its author</span></div><div class="ln"><code>        <b>if</b> a == skip:</code><span>If the author is the skipped star</span></div><div class="ln"><code>            write += <i class="n">1</i></code><span>Save the post once, nothing more</span></div><div class="ln"><code>        <b>else</b>:</code><span>Otherwise</span></div><div class="ln"><code>            <b>for</b> f <b>in</b> followers[a]:</code><span>Visit each follower of the author</span></div><div class="ln"><code>                inbox[f].append(post)</code><span>Drop the post into their timeline</span></div><div class="ln"><code>                write += <i class="n">1</i></code><span>Count one unit of work</span></div><div class="ln"><code>    read = sum(<i class="n">1</i> + (skip <b>in</b> follows[r]) <b>for</b> r <b>in</b> readers)</code><span>Each read is one lookup, plus star merge</span></div><div class="ln"><code>    <b>return</b> write, read</code><span>Hand back both costs</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>results = {<i class="s">'read'</i>: on_read(), <i class="s">'write'</i>: on_write(), <i class="s">'hybrid'</i>: on_write(STAR)}</code><span>Run all three strategies</span></div><div class="ln"><code>show([w <b>for</b> w, r <b>in</b> results.values()], <i class="s">'Write work: read-time | write-time | hybrid'</i>)</code><span>Chart write work for each</span></div><div class="ln"><code>show([r <b>for</b> w, r <b>in</b> results.values()], <i class="s">'Read work: read-time | write-time | hybrid'</i>)</code><span>Chart read work for each</span></div><div class="ln"><code><b>for</b> name, (w, r) <b>in</b> results.items():</code><span>Loop over the three results</span></div><div class="ln"><code>    print(name, <i class="s">'total work:'</i>, w + r)</code><span>Print each one's total work</span></div></div>
+        <ul class="pg-notes"><li><b>the slow read</b> <small>line 13</small><span>Every read scans all the accounts you follow. Reads happen constantly, so this cost is paid over and over.</span></li><li><b>celebrity skip</b> <small>lines 20–21</small><span>The star's post is stored once, not copied to 199 inboxes. Followers will fetch it later, at read time.</span></li><li><b>the fan-out</b> <small>lines 23–25</small><span>One post becomes one write per follower. This is the up-front work that buys instant reads.</span></li><li><b>the merge</b> <small>line 26</small><span>A read is one inbox lookup, plus one extra fetch if you follow the skipped star.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://www.infoq.com/presentations/Twitter-Timelines-Scale/">infoq.com: Fan-out on write</a></li>
+          
+          <li class="ask">Ask Bento: What is Redis and why is it fast?</li>
+          <li class="ask">Ask Bento: How do caches go stale?</li>
+          <li class="ask">Ask Bento: How does a feed rank posts?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=fanout&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on huge scale</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/consistent-hashing/"><b>Consistent hashing</b><span>The ring that lets Discord add servers without chaos</span></a><a class="pg-card" href="/algorithms/snowflake-ids/"><b>Snowflake IDs</b><span>Snowflake: Twitter’s IDs that tell time</span></a><a class="pg-card" href="/algorithms/mapreduce/"><b>MapReduce</b><span>MapReduce: how Google counted the whole web</span></a><a class="pg-card" href="/algorithms/lru-eviction/"><b>Approximate LRU eviction</b><span>How Redis decides what to forget</span></a><a class="pg-card" href="/algorithms/hedged-requests/"><b>Hedged requests</b><span>How Google makes slow requests rare: ask twice</span></a><a class="pg-card" href="/algorithms/lsm-tree/"><b>LSM trees</b><span>Why Google’s LevelDB writes to a pile first</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

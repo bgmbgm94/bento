@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Token bucket rate limiting, explained with code you can run · Bento</title>
+    <meta name="description" content="Stripe’s token bucket: saying “slow down” politely. A bucket of tokens that refills over time decides who gets through. Stripe’s 2017 engineering post…" />
+    <meta property="og:title" content="Token bucket rate limiting, explained with code you can run · Bento" />
+    <meta property="og:description" content="Stripe’s token bucket: saying “slow down” politely. A bucket of tokens that refills over time decides who gets through. Stripe’s 2017 engineering post…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/token-bucket/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/token-bucket/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Token bucket rate limiting: Stripe’s token bucket: saying “slow down” politely",
+      "description": "A bucket of tokens that refills over time decides who gets through. Stripe’s 2017 engineering post \"Scaling your API with rate limiters\" describes using the token bucket algorithm (implemented with Redis) to limit requests per user: each user has a bucket with a maximum number of tokens that…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "rate limiting",
+        "APIs",
+        "simulation"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/token-bucket/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Token bucket rate limiting",
+            "item": "https://takeitapart.app/algorithms/token-bucket/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Token bucket rate limiting</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Safety nets</p>
+        <h1 class="pg-h1">Token bucket rate limiting</h1>
+        <p class="sub"><b>Stripe’s token bucket: saying “slow down” politely.</b> A bucket of tokens that refills over time decides who gets through.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M70 30 L80 92 H120 L130 30" fill="none" stroke="var(--ink-3)" stroke-width="2.4" stroke-linejoin="round"></path><circle cx="88" cy="84" r="5" fill="#f5b82e"></circle><circle cx="100" cy="84" r="5" fill="#f5b82e"></circle><circle cx="112" cy="84" r="5" fill="#f5b82e"></circle><circle cx="88" cy="73" r="5" fill="#f5b82e"></circle><circle cx="100" cy="73" r="5" fill="#f5b82e"></circle><circle cx="112" cy="73" r="5" fill="#f5b82e"></circle><circle cx="88" cy="62" r="5" fill="#f5b82e"></circle><circle cx="100" cy="14" r="5" fill="#f5b82e" opacity=".6"></circle><path d="M140 60 H180" stroke="#4cc9a0" stroke-width="2" marker-end=""></path><path d="M20 60 H60" stroke="#ff8a5b" stroke-width="2" stroke-dasharray="3 3"></path></svg></figure>
+        <h2>The problem</h2>
+        <p>Picture Stripe's API on a busy day. Thousands of programs are asking it to charge cards, and one of them has a bug that loops and fires requests as fast as it can. Without protection, that single user could slow things down for everyone else.</p>
+        <p>Stripe's 2017 post, &quot;Scaling your API with rate limiters&quot;, describes the fix: a <b>rate limiter</b> that gives each user a budget. Go over it and the API refuses with an <b>HTTP 429</b> (&quot;too many requests&quot;) instead of melting.</p>
+        <aside class="pg-term"><b>rate limiter</b><span>A guard in front of a service that only lets each user make so many requests over time.</span><i>Like: A bouncer who counts how often you come back to the bar.</i></aside>
+        <aside class="pg-term"><b>HTTP 429</b><span>The standard web reply code that means &quot;you are sending requests too fast, try again later.&quot;</span><i>Like: A polite &quot;please wait&quot; sign on a shop door.</i></aside>
+        <h2>The obvious way</h2>
+        <p>Count requests in a <b>fixed window</b>: allow 10 per 5 seconds, and reset the count to zero when a new window starts. It's simple, but it has a hole at the edges. Send 10 requests in the last instant of one window and 10 more in the first instant of the next. The counter never complains, yet 20 requests landed within a fraction of a second, double the limit. Stripe's post points out this same weakness.</p>
+        <h2>The clever idea</h2>
+        <p>Give every user a bucket of tokens. Think of a arcade with a jar of tokens: each game costs one token, and an attendant drops new tokens in at a steady pace. The jar can only hold so many. Empty jar? You wait.</p>
+        <p>That is the <b>token bucket</b>. It has a maximum size, refills at a steady rate, and every request spends one token. Stripe described building it on Redis, a fast shared store. Because a full bucket can be spent all at once, it allows a short <b>burst</b>, while the refill rate enforces the average.</p>
+        <aside class="pg-term"><b>token bucket</b><span>A counter that refills at a steady rate up to a maximum, and each request spends one from it.</span><i>Like: An arcade jar that the attendant keeps topping up.</i></aside>
+        <aside class="pg-term"><b>burst</b><span>A sudden cluster of requests arriving close together, much faster than the usual pace.</span><i>Like: A crowd rushing through a door right after a concert ends.</i></aside>
+        <h2>How the code does it</h2>
+        <p>Both limiters see the same traffic from these two lines: a burst straddling the 5-second mark, then a hammering spree. The fixed window in its counting lines files each request into window 0 (0–5s) or window 1 (5–10s). Each window has its own count, so both bursts of 10 pass, giving 20 in 0.2 seconds.</p>
+        <p>The bucket works differently. The refill line adds <code>(t - last) * RATE</code> tokens, so after 0.2 seconds it has gained only 0.4 of a token. The first burst spends all 10 tokens, and the second finds an almost empty jar. Compare the two bar charts: the window has two tall bars side by side, while the bucket has one. During the hammering at 30s, the bucket also keeps letting a request through whenever a token trickles in.</p>
+        <h2>Trade-offs</h2>
+        <p>A token bucket needs a little state per user (tokens and last-seen time) that must be shared across every server, which is why Stripe used Redis. It also allows bursts by design, so skip it if you need a hard &quot;never more than N in any instant&quot; rule, or if the extra state isn't worth it for a tiny internal tool, where a plain counter may be fine.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Any API that returns 429s is likely using a token bucket or a close cousin. Network routers use the same idea to shape traffic, and game servers use it to stop spammy clients.</p>
+        <div class="pg-q">
+          <p><b>The bucket is empty after the 4.9s burst. At 5.1s, 10 more requests arrive. How many pass?</b></p>
+          <ul><li>None, only 0.4 tokens refilled</li><li>All 10, a new window started</li><li>Exactly 2, the refill rate</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>None, only 0.4 tokens refilled.</b> Refill is 2 tokens/sec × 0.2s = 0.4 tokens, which is less than the 1 token a request needs. Only a fixed window would reset and let all 10 through.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change CAP to 5 and rerun</li><li>Set RATE to 10 and compare</li><li>Move the second burst to 9.9</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with a fixed window counter.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code>CAP, RATE = <i class="n">10</i>, <i class="n">2</i>          <i class="c"># bucket size, tokens per second</i></code><span>Bucket holds 10 tokens, refills 2 per second</span></div><div class="ln"><code>LIMIT, WINDOW = <i class="n">10</i>, <i class="n">5</i>      <i class="c"># fixed window: 10 per 5 seconds</i></code><span>Window allows 10 requests per 5 seconds</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>requests = [<i class="n">4.9</i>] * <i class="n">10</i> + [<i class="n">5.1</i>] * <i class="n">10</i>               <i class="c"># burst across a window edge</i></code><span>Ten requests at 4.9s, ten more at 5.1s</span></div><div class="ln"><code>requests += [<i class="n">30</i> + i * <i class="n">0.05</i> <b>for</b> i <b>in</b> range(<i class="n">40</i>)]   <i class="c"># then 2s of hammering</i></code><span>Then 40 requests packed into two seconds</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> token_bucket(times):</code><span>Define the token bucket limiter</span></div><div class="ln"><code>    tokens, last, ok = CAP, <i class="n">0</i>, []</code><span>Start with a full bucket, nothing allowed yet</span></div><div class="ln"><code>    <b>for</b> t <b>in</b> times:</code><span>Handle each request in time order</span></div><div class="ln"><code>        tokens = min(CAP, tokens + (t - last) * RATE)</code><span>Add tokens for time passed, up to the cap</span></div><div class="ln"><code>        last = t</code><span>Remember when we last looked</span></div><div class="ln"><code>        <b>if</b> tokens &gt;= <i class="n">1</i>:</code><span>If at least one token is left</span></div><div class="ln"><code>            tokens -= <i class="n">1</i></code><span>Spend one token</span></div><div class="ln"><code>            ok.append(t)</code><span>Let this request through</span></div><div class="ln"><code>    <b>return</b> ok</code><span>Return the allowed requests</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> fixed_window(times):</code><span>Define the fixed window limiter</span></div><div class="ln"><code>    counts, ok = {}, []</code><span>Keep a count per window</span></div><div class="ln"><code>    <b>for</b> t <b>in</b> times:</code><span>Handle each request in order</span></div><div class="ln"><code>        w = int(t // WINDOW)</code><span>Work out which window it falls in</span></div><div class="ln"><code>        <b>if</b> counts.get(w, <i class="n">0</i>) &lt; LIMIT:</code><span>If that window still has room</span></div><div class="ln"><code>            counts[w] = counts.get(w, <i class="n">0</i>) + <i class="n">1</i></code><span>Count it in this window</span></div><div class="ln"><code>            ok.append(t)</code><span>Let this request through</span></div><div class="ln"><code>    <b>return</b> ok</code><span>Return the allowed requests</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> per_second(ok):</code><span>Define a per-second tally</span></div><div class="ln"><code>    <b>return</b> [sum(<i class="n">1</i> <b>for</b> t <b>in</b> ok <b>if</b> int(t) == s) <b>for</b> s <b>in</b> range(<i class="n">60</i>)]</code><span>Count allowed requests in each of 60 seconds</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>bucket, window = token_bucket(requests), fixed_window(requests)</code><span>Run both limiters on the same traffic</span></div><div class="ln"><code>show(per_second(window), <i class="s">&quot;fixed window: allowed per second&quot;</i>)</code><span>Draw the fixed window's bars</span></div><div class="ln"><code>show(per_second(bucket), <i class="s">&quot;token bucket: allowed per second&quot;</i>)</code><span>Draw the token bucket's bars</span></div><div class="ln"><code>edge = <b>lambda</b> ok: sum(<i class="n">1</i> <b>for</b> t <b>in</b> ok <b>if</b> <i class="n">4.9</i> &lt;= t &lt;= <i class="n">5.1</i>)</code><span>Count what slipped through around the edge</span></div><div class="ln"><code>print(<i class="s">&quot;Let through between 4.9s and 5.1s:&quot;</i>)</code><span>Announce the comparison</span></div><div class="ln"><code>print(<i class="s">&quot;  fixed window:&quot;</i>, edge(window))</code><span>Print the fixed window's count</span></div><div class="ln"><code>print(<i class="s">&quot;  token bucket:&quot;</i>, edge(bucket))</code><span>Print the token bucket's count</span></div></div>
+        <ul class="pg-notes"><li><b>lazy refill</b> <small>line 10</small><span>No timer needed. When a request arrives, add tokens for the time elapsed, capped at the bucket size.</span></li><li><b>spend or refuse</b> <small>lines 12–14</small><span>One token per request. If there's less than one token, the request is skipped, which in a real API means a 429.</span></li><li><b>the window's blind spot</b> <small>lines 20–22</small><span>Each window counts alone. At 5.0s the count resets to zero, forgetting the burst that happened a moment earlier.</span></li><li><b>zoom in on the seam</b> <small>line 32</small><span>Counts only requests between 4.9s and 5.1s, exactly where the two windows meet.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://stripe.com/blog/rate-limiters">stripe.com: Token bucket rate limiting</a></li>
+          
+          <li class="ask">Ask Bento: How does Redis share the bucket?</li>
+          <li class="ask">Ask Bento: What is a leaky bucket?</li>
+          <li class="ask">Ask Bento: How do sliding windows compare?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=bucket&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on safety nets</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/idempotency-keys/"><b>Idempotency keys</b><span>Idempotency keys: how Stripe avoids charging you twice</span></a><a class="pg-card" href="/algorithms/diffie-hellman/"><b>Diffie–Hellman key exchange</b><span>How WhatsApp agrees on a secret in public</span></a><a class="pg-card" href="/algorithms/chaos-engineering/"><b>Chaos engineering</b><span>Why Netflix breaks its own servers on purpose</span></a><a class="pg-card" href="/algorithms/proof-of-work/"><b>Proof of work</b><span>Bitcoin’s puzzle: making cheating too expensive</span></a><a class="pg-card" href="/algorithms/exponential-backoff-jitter/"><b>Exponential backoff with jitter</b><span>Why AWS adds randomness to “try again”</span></a><a class="pg-card" href="/algorithms/raft-consensus/"><b>Raft leader election</b><span>How Kubernetes’ database picks a leader</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

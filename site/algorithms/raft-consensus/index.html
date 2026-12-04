@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Raft leader election, explained with code you can run · Bento</title>
+    <meta name="description" content="How Kubernetes’ database picks a leader. Five servers must agree who’s in charge, with nobody in charge to ask. Random alarm clocks settle it. Raft is a…" />
+    <meta property="og:title" content="Raft leader election, explained with code you can run · Bento" />
+    <meta property="og:description" content="How Kubernetes’ database picks a leader. Five servers must agree who’s in charge, with nobody in charge to ask. Random alarm clocks settle it. Raft is a…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/raft-consensus/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/raft-consensus/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Raft leader election: How Kubernetes’ database picks a leader",
+      "description": "Five servers must agree who’s in charge, with nobody in charge to ask. Random alarm clocks settle it. Raft is a consensus algorithm by Diego Ongaro and John Ousterhout (\"In Search of an Understandable Consensus Algorithm\", USENIX ATC 2014), designed to be easier to understand than Paxos. A cluster…",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": [
+        "consensus",
+        "distributed systems",
+        "timeouts"
+      ],
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/raft-consensus/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Raft leader election",
+            "item": "https://takeitapart.app/algorithms/raft-consensus/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>Raft leader election</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · Safety nets</p>
+        <h1 class="pg-h1">Raft leader election</h1>
+        <p class="sub"><b>How Kubernetes’ database picks a leader.</b> Five servers must agree who’s in charge, with nobody in charge to ask. Random alarm clocks settle it.</p>
+      </section>
+
+      <section class="pg-sec pg-story">
+        <figure class="pg-art wide" aria-hidden="true"><svg viewBox="0 0 200 110" class="idea-art big" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g><circle cx="100" cy="18" r="11" fill="#f5b82e" stroke="#f5b82e" stroke-width="2.2"></circle><text x="100" y="22" font-size="10" text-anchor="middle">★</text></g><g><line x1="100" y1="18" x2="136.14014761921584" y2="44.257354213751995" stroke="var(--line-2)" stroke-dasharray="3 3"></line><circle cx="136.14014761921584" cy="44.257354213751995" r="8" fill="var(--panel)" stroke="#5aa9ff" stroke-width="2.2"></circle></g><g><line x1="100" y1="18" x2="122.33583958711398" y2="86.742645786248" stroke="var(--line-2)" stroke-dasharray="3 3"></line><circle cx="122.33583958711398" cy="86.742645786248" r="8" fill="var(--panel)" stroke="#5aa9ff" stroke-width="2.2"></circle></g><g><line x1="100" y1="18" x2="77.66416041288602" y2="86.742645786248" stroke="var(--line-2)" stroke-dasharray="3 3"></line><circle cx="77.66416041288602" cy="86.742645786248" r="8" fill="var(--panel)" stroke="#5aa9ff" stroke-width="2.2"></circle></g><g><line x1="100" y1="18" x2="63.85985238078416" y2="44.257354213752" stroke="var(--line-2)" stroke-dasharray="3 3"></line><circle cx="63.85985238078416" cy="44.257354213752" r="8" fill="var(--panel)" stroke="#5aa9ff" stroke-width="2.2"></circle></g></svg></figure>
+        <h2>The problem</h2>
+        <p>Kubernetes keeps its cluster state (what should be running, and where) in <b>etcd</b>. If that one database dies, the whole cluster is flying blind. So etcd runs on several servers that must always agree on one story.</p>
+        <p>Agreement is easiest when one server, the <b>leader</b>, is in charge and the others copy it. But servers crash. The moment the leader vanishes, the survivors must pick a new one, with no boss to tell them how.</p>
+        <h2>The obvious way</h2>
+        <p>Give every follower the same rule: &quot;if you hear nothing from the leader for 150 ms, start an election.&quot; It sounds fair, and it fails. All followers lose the leader at the same moment, so they all time out at the same moment, and each one votes for itself. Nobody reaches a majority, so they all wait 150 ms and do exactly the same thing again. Forever.</p>
+        <h2>The clever idea</h2>
+        <p>Picture a silent classroom where the teacher walks out. Everyone waits, and whoever can't stand the silence first says &quot;I'll lead, any objections?&quot; The others, still waiting, just say yes. That works because people get restless at <i>different</i> moments.</p>
+        <p>Raft, by Diego Ongaro and John Ousterhout, builds that in on purpose. Each server picks a <b>random</b> election timeout, and the paper's example range is 150-300 ms. Usually one server times out first, asks for votes, and wins before anyone else wakes up.</p>
+        <aside class="pg-term"><b>election timeout</b><span>How long a follower waits without hearing from the leader before it tries to become leader itself.</span><i>Like: How long you sit in silence before speaking up.</i></aside>
+        <aside class="pg-term"><b>term</b><span>A numbered round of elections. Each new attempt increases the number, so old messages can be recognised as stale.</span><i>Like: Like election years: each vote belongs to one numbered round.</i></aside>
+        <aside class="pg-term"><b>majority</b><span>More than half of all servers in the cluster, counting ones that are down. For 5 servers, that is 3.</span><i>Like: Winning a room vote needs more than half the seats.</i></aside>
+        <h2>How the code does it</h2>
+        <p>The leader (server 0) is dead, so four survivors remain, but a win still needs 3 of the original 5. Each term, every survivor draws a timeout. Then each one looks at the earliest request it would hear. If it arrives (5 ms after the sender's timeout) before the server's own timer fires, it votes for the sender. Otherwise it has become a candidate and votes for itself.</p>
+        <p>With fixed timeouts, all four timers fire together, no request arrives early enough, and every server votes for itself: four candidates with one vote each, never a majority. With random timeouts, one server is almost always first by more than 5 ms, so the other three vote for it and it wins in term 1. The bars from the final show call make the gap obvious. Fixed hits the 10-term cap on every run, because it never recovers, so that bar is a lower bound.</p>
+        <h2>Trade-offs</h2>
+        <p>Randomness is not a guarantee, only good odds, so splits can still happen and cost a wasted term. The timeout range also has to be wider than the message delay, or servers collide. And while no leader exists, the cluster cannot accept writes. Raft chooses safety over availability: if fewer than a majority of servers can talk, it waits instead of risking two leaders.</p>
+        <h2>Where else you'll see it</h2>
+        <p>Any system that needs a trusted leader across several machines uses the same pattern. The real implementation behind etcd lives in the open-source Go library at github.com/etcd-io/raft. After this simulation, its election code should look much less mysterious.</p>
+        <div class="pg-q">
+          <p><b>With 5 servers and the leader dead, why do fixed 150 ms timeouts get stuck?</b></p>
+          <ul><li>Everyone votes for themselves, so no one gets 3 votes</li><li>Messages take too long to arrive</li><li>The dead leader still holds the vote</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>Everyone votes for themselves, so no one gets 3 votes.</b> All timers fire together, so no request arrives before a server's own timer does. Four candidates each get one vote, and a majority needs 3.</p></details>
+        </div>
+        <div class="pg-try"><b>Change it and see</b><ul><li>Change DELAY from 5 to 50</li><li>Change randint range to 150, 155</li><li>Set MAX_TERMS to 3</li><li>Raise ALIVE to include server 0</li></ul></div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The code</h2>
+        <p>Python, with what each line means beside it. It compares the clever way with every server starting an election at the same fixed time.</p>
+        <div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>import</b> random</code><span>Bring in random numbers</span></div><div class="ln"><code><b>from</b> collections <b>import</b> Counter</code><span>Bring in a vote counter</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>ALIVE, MAJORITY, DELAY, MAX_TERMS = [<i class="n">1</i>, <i class="n">2</i>, <i class="n">3</i>, <i class="n">4</i>], <i class="n">3</i>, <i class="n">5</i>, <i class="n">10</i></code><span>Four survivors, need 3 of 5, 5 ms messages</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code><b>def</b> election(pick, say=<i class="n">0</i>):</code><span>Define one election, given a timeout recipe</span></div><div class="ln"><code>    <b>for</b> term <b>in</b> range(<i class="n">1</i>, MAX_TERMS + <i class="n">1</i>):</code><span>Try term after term, up to a limit</span></div><div class="ln"><code>        timeout = {s: pick() <b>for</b> s <b>in</b> ALIVE}</code><span>Every survivor draws its own timeout</span></div><div class="ln"><code>        votes = {}</code><span>Start with an empty ballot box</span></div><div class="ln"><code>        <b>for</b> me <b>in</b> ALIVE:</code><span>Go through each server's point of view</span></div><div class="ln"><code>            arrives, who = min((timeout[c] + DELAY, c) <b>for</b> c <b>in</b> ALIVE <b>if</b> c != me)</code><span>Find the earliest request it would hear</span></div><div class="ln"><code>            votes[me] = who <b>if</b> arrives &lt; timeout[me] <b>else</b> me</code><span>Vote for it if it arrives first, else self</span></div><div class="ln"><code>        leader, count = Counter(votes.values()).most_common(<i class="n">1</i>)[<i class="n">0</i>]</code><span>Find the top candidate and their votes</span></div><div class="ln"><code>        <b>if</b> term &lt;= say:</code><span>If we should narrate this term</span></div><div class="ln"><code>            print(f<i class="s">&quot;term {term}: timeouts {list(timeout.values())} -&gt; server {leader} has {count} vote(s)&quot;</i>)</code><span>Print timeouts and the top candidate</span></div><div class="ln"><code>        <b>if</b> count &gt;= MAJORITY:</code><span>If someone has a majority</span></div><div class="ln"><code>            <b>return</b> term</code><span>That term wins, report it</span></div><div class="ln"><code>    <b>return</b> MAX_TERMS</code><span>Nobody won, give up at the limit</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>fixed = <b>lambda</b>: <i class="n">150</i></code><span>Fixed recipe: always 150</span></div><div class="ln"><code>randomized = <b>lambda</b>: random.randint(<i class="n">150</i>, <i class="n">300</i>)</code><span>Random recipe: pick 150 to 300</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>random.seed(<i class="n">4</i>)</code><span>Make the demo repeatable</span></div><div class="ln"><code>print(<i class="s">&quot;Fixed timeouts, first 2 terms:&quot;</i>)</code><span>Announce the fixed run</span></div><div class="ln"><code>election(fixed, say=<i class="n">2</i>)</code><span>Run it, narrating two terms</span></div><div class="ln"><code>print(<i class="s">&quot;Randomized timeouts:&quot;</i>)</code><span>Announce the random run</span></div><div class="ln"><code>election(randomized, say=<i class="n">3</i>)</code><span>Run it, narrating up to three terms</span></div><div class="ln gap"><code> </code><span></span></div><div class="ln"><code>fixed_avg = sum(election(fixed) <b>for</b> _ <b>in</b> range(<i class="n">200</i>)) / <i class="n">200</i></code><span>Average terms over 200 fixed elections</span></div><div class="ln"><code>random_avg = sum(election(randomized) <b>for</b> _ <b>in</b> range(<i class="n">200</i>)) / <i class="n">200</i></code><span>Average terms over 200 random elections</span></div><div class="ln"><code>show([fixed_avg, random_avg], <i class="s">&quot;avg terms to elect a leader: fixed (left) vs random (right)&quot;</i>)</code><span>Draw both averages as bars</span></div></div>
+        <ul class="pg-notes"><li><b>the key line</b> <small>line 8</small><span>Each server asks pick() for its own timeout. Fixed gives identical numbers; random gives different ones. That is the only difference between the two worlds.</span></li><li><b>first request wins</b> <small>lines 11–12</small><span>A server votes for the earliest request that reaches it before its own timer fires. If its timer fires first, it is a candidate and votes for itself.</span></li><li><b>no winner</b> <small>lines 16–18</small><span>No majority means a split vote, so a new term starts. The fixed case never recovers, so the code gives up at 10 terms.</span></li></ul>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Read more</h2>
+        <ul class="pg-links">
+          <li><a href="https://raft.github.io/raft.pdf">raft.github.io: Raft leader election</a></li>
+          <li><a href="https://github.com/etcd-io/raft/blob/HEAD/raft.go">The real code: etcd-io/raft</a></li>
+          <li class="ask">Ask Bento: What happens after the leader wins?</li>
+          <li class="ask">Ask Bento: What if the network splits in two?</li>
+          <li class="ask">Ask Bento: How does Raft replicate its log?</li>
+        </ul>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Run it. Then change it.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?idea=raft&from=page">Open this lesson in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">The code runs right in the page and draws as it goes. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More on safety nets</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/token-bucket/"><b>Token bucket rate limiting</b><span>Stripe’s token bucket: saying “slow down” politely</span></a><a class="pg-card" href="/algorithms/idempotency-keys/"><b>Idempotency keys</b><span>Idempotency keys: how Stripe avoids charging you twice</span></a><a class="pg-card" href="/algorithms/diffie-hellman/"><b>Diffie–Hellman key exchange</b><span>How WhatsApp agrees on a secret in public</span></a><a class="pg-card" href="/algorithms/chaos-engineering/"><b>Chaos engineering</b><span>Why Netflix breaks its own servers on purpose</span></a><a class="pg-card" href="/algorithms/proof-of-work/"><b>Proof of work</b><span>Bitcoin’s puzzle: making cheating too expensive</span></a><a class="pg-card" href="/algorithms/exponential-backoff-jitter/"><b>Exponential backoff with jitter</b><span>Why AWS adds randomness to “try again”</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>

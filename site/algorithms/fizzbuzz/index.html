@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>FizzBuzz, explained from the slow way to the fast way · Bento</title>
+    <meta name="description" content="Count to n, but say Fizz, Buzz or FizzBuzz on the right numbers. Count from 1 to n. For multiples of 3 say &quot;Fizz&quot;, for multiples of 5 say &quot;Buzz&quot;, for…" />
+    <meta property="og:title" content="FizzBuzz, explained from the slow way to the fast way · Bento" />
+    <meta property="og:description" content="Count to n, but say Fizz, Buzz or FizzBuzz on the right numbers. Count from 1 to n. For multiples of 3 say &quot;Fizz&quot;, for multiples of 5 say &quot;Buzz&quot;, for…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/algorithms/fizzbuzz/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/algorithms/fizzbuzz/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "FizzBuzz",
+      "description": "Count to n, but say Fizz, Buzz or FizzBuzz on the right numbers. Count from 1 to n. For multiples of 3 say \"Fizz\", for multiples of 5 say \"Buzz\", for multiples of both say \"FizzBuzz\", and otherwise say the number. Return all the answers as a list of text.",
+      "learningResourceType": "Tutorial",
+      "educationalLevel": "Beginner",
+      "teaches": "The shape of every puzzle",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-04",
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/algorithms/fizzbuzz/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Algorithms",
+            "item": "https://takeitapart.app/algorithms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "FizzBuzz",
+            "item": "https://takeitapart.app/algorithms/fizzbuzz/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/algorithms/">Algorithms</a><i aria-hidden="true">/</i><span>FizzBuzz</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">Algorithms · The shape of every puzzle</p>
+        <h1 class="pg-h1">FizzBuzz</h1>
+        <p class="sub">Count to n, but say Fizz, Buzz or FizzBuzz on the right numbers.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The problem</h2>
+        <div class="pg-split">
+          <div>
+            <p>Count from 1 to <code>n</code>. For multiples of 3 say <b>&quot;Fizz&quot;</b>, for multiples of 5 say <b>&quot;Buzz&quot;</b>, for multiples of both say <b>&quot;FizzBuzz&quot;</b>, and otherwise say the number. Return all the answers as a list of text.</p>
+            <div class="pg-eg"><code>fizz_buzz(3)</code><i aria-hidden="true">→</i><code>[&quot;1&quot;, &quot;2&quot;, &quot;Fizz&quot;]</code></div>
+            <div class="pg-eg"><code>fizz_buzz(5)</code><i aria-hidden="true">→</i><code>[&quot;1&quot;, &quot;2&quot;, &quot;Fizz&quot;, &quot;4&quot;, &quot;Buzz&quot;]</code></div>
+          </div>
+          <figure class="pg-art" aria-label="The shape of every puzzle: Something goes in, an answer comes out">
+            <svg viewBox="0 0 120 64" class="pattern-art big" aria-hidden="true" focusable="false"><rect x="6" y="46" width="5" height="10" rx="2" fill="var(--ink-4)"></rect><rect x="13" y="38" width="5" height="18" rx="2" fill="var(--ink-4)"></rect><rect x="20" y="48" width="5" height="8" rx="2" fill="var(--ink-4)"></rect><rect x="27" y="42" width="5" height="14" rx="2" fill="var(--ink-4)"></rect><rect x="44" y="16" width="32" height="32" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.4"></rect><text x="60" y="37" text-anchor="middle" font-family="var(--mono)" font-size="14" fill="var(--accent)">f</text><path d="M33 32 H42 M78 32 H88" stroke="var(--ink-4)" stroke-width="2"></path><circle cx="100" cy="32" r="7" fill="var(--mint)"></circle><circle r="3.2" fill="var(--violet)"><animateMotion dur="2.6s" repeatCount="indefinite" path="M18,32 L100,32"></animateMotion></circle></svg>
+            <figcaption><b>The shape of every puzzle.</b> Something goes in, an answer comes out. A vending machine: coin in, snack out. Your function is the machine.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Now ask: what if there were a billion?</h2>
+        <p class="pg-big">At a billion, the list of answers alone needs tens of gigabytes. Real systems don’t build the whole list: they hand out answers one at a time as they’re needed (a <i>generator</i>, <code>yield</code> in Python).</p>
+        <p class="pg-chips"><span>Aim for <b>O(n)</b></span><span>🌱 warm-up</span></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Think it through</h2>
+        <div class="pg-q">
+          <p><b>15 is a multiple of 3 and of 5. If you check “multiple of 3?” first, what does 15 say?</b></p>
+          <ul><li>“FizzBuzz”</li><li>“Fizz”, and it never gets to FizzBuzz</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b>“Fizz”, and it never gets to FizzBuzz.</b> An <code>if / elif</code> chain stops at the first match. Put the most specific case (both, so multiple of 15) <b>first</b>. Order of checks is a bug that shows up everywhere, not just here.</p></details>
+        </div>
+        <div class="pg-q">
+          <p><b>How do you tell that a number divides by 3?</b></p>
+          <ul><li><code>i / 3</code> is a whole number</li><li><code>i % 3 == 0</code>: nothing left over</li></ul>
+          <details class="pg-more"><summary>Show the answer</summary><p><b><code>i % 3 == 0</code>: nothing left over.</b> <code>%</code> gives the remainder. Remainder 0 means it divides evenly. You’ll use <code>%</code> for even/odd, wrapping around a circle, and spreading things across machines.</p></details>
+        </div>
+        <details class="pg-more"><summary>Stuck? 3 nudges, smallest first</summary><ol><li><code>i % 3 == 0</code> is True when <code>i</code> divides by 3 with nothing left over. That’s how you spot a multiple.</li><li>Check for 15 <b>first</b>. If you check 3 first, 15 says &quot;Fizz&quot; and never reaches &quot;FizzBuzz&quot;.</li><li>Inside the loop: <code>if i % 15 == 0</code> → &quot;FizzBuzz&quot;, <code>elif i % 3 == 0</code> → &quot;Fizz&quot;, <code>elif i % 5 == 0</code> → &quot;Buzz&quot;, <code>else</code> → <code>str(i)</code>.</li></ol></details>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The fast way</h2>
+        <p>Try it yourself before you open this. </p>
+        <details class="pg-more"><summary>Show the fast version</summary><div class="code2" role="group" aria-label="Code, with what each line means"><div class="ln"><code><b>def</b> fizz_buzz(n):</code><span>take a number n</span></div><div class="ln"><code>    answers = []</code><span>start an empty list of answers</span></div><div class="ln"><code>    <b>for</b> i <b>in</b> range(<i class="n">1</i>, n + <i class="n">1</i>):</code><span>count from 1 up to n</span></div><div class="ln"><code>        <b>if</b> i % <i class="n">15</i> == <i class="n">0</i>:</code><span>a multiple of both 3 and 5?</span></div><div class="ln"><code>            answers.append(<i class="s">&quot;FizzBuzz&quot;</i>)</code><span>say FizzBuzz</span></div><div class="ln"><code>        <b>elif</b> i % <i class="n">3</i> == <i class="n">0</i>:</code><span>a multiple of 3?</span></div><div class="ln"><code>            answers.append(<i class="s">&quot;Fizz&quot;</i>)</code><span>say Fizz</span></div><div class="ln"><code>        <b>elif</b> i % <i class="n">5</i> == <i class="n">0</i>:</code><span>a multiple of 5?</span></div><div class="ln"><code>            answers.append(<i class="s">&quot;Buzz&quot;</i>)</code><span>say Buzz</span></div><div class="ln"><code>        <b>else</b>:</code><span>none of those</span></div><div class="ln"><code>            answers.append(str(i))</code><span>say the number</span></div><div class="ln"><code>    <b>return</b> answers</code><span>hand back the list</span></div></div></details>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Solve it yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?puzzle=fizzbuzz&from=page">Open this puzzle in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More with the shape of every puzzle</h2>
+        <div class="pg-cards"><a class="pg-card" href="/algorithms/find-the-maximum/"><b>Find the maximum</b><span>Find the biggest number in a list, without max().</span></a></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>
