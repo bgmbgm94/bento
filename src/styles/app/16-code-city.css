@@ -33,9 +33,17 @@
 }
 .bld {
   cursor: pointer;
-  transition:
-    opacity 0.2s,
-    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.2s;
+}
+/* what's drawn lifts; what the pointer feels (.bld-hit) stays where the building stands */
+.bld-up {
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bld-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
 }
 .bld .f-l {
   fill: color-mix(in srgb, var(--c) 14%, var(--side));
@@ -51,8 +59,8 @@
 .bld polygon {
   stroke-linejoin: round;
 }
-.bld.hov,
-.bld.lit {
+.bld.hov .bld-up,
+.bld.lit .bld-up {
   transform: translateY(-5px);
 }
 .bld.hov .f-t,
@@ -63,8 +71,10 @@
   opacity: 0.2;
 }
 .bld.now {
-  transform: translateY(-8px);
   filter: drop-shadow(0 0 10px var(--violet));
+}
+.bld.now .bld-up {
+  transform: translateY(-8px);
 }
 .heat-glow {
   fill: var(--rose);
@@ -226,6 +236,20 @@
     0 0 0 1px var(--line);
   display: flex;
   align-items: center;
+}
+/* Pointing at a building mustn't move the city: the caption is over it, and a taller caption would push the building
+   out from under the pointer, which loses it, which shrinks the caption, which brings it back (many times a second).
+   So a pointed-at caption is always the same height: room for two lines, and never more than two. */
+@media (hover: hover) {
+  .city-cap {
+    min-height: 76px;
+  }
+  .cap-f .cap-md {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
 }
 .cap-f,
 .cap-j {

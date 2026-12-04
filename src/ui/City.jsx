@@ -639,47 +639,58 @@ export default function City({
                   onOpen(file.p);
                 }}
               >
+                {/* what the pointer feels: the building where it stands. What's drawn lifts when it's lit, and if
+                    that were what the pointer felt, a pointer on its lower edge would lose it, drop it, and find it
+                    again, many times a second */}
                 <polygon
-                  className="f-l"
-                  points={[D0, C0, bottomRight, bottomLeft].map((p) => p.join(',')).join(' ')}
-                />
-                <polygon
-                  className="f-r"
-                  points={[C0, B0, topRight, bottomRight].map((p) => p.join(',')).join(' ')}
-                />
-                <polygon
-                  className="f-t"
-                  points={[topLeft, topRight, bottomRight, bottomLeft]
+                  className="bld-hit"
+                  points={[D0, C0, B0, topRight, topLeft, bottomLeft]
                     .map((p) => p.join(','))
                     .join(' ')}
                 />
-                {heatOn && hv > 0.55 && (
-                  <ellipse
-                    cx={(topLeft[0] + bottomRight[0]) / 2}
-                    cy={(topLeft[1] + bottomRight[1]) / 2}
-                    rx={k * 0.5}
-                    ry={k * 0.25}
-                    className="heat-glow"
+                <g className="bld-up">
+                  <polygon
+                    className="f-l"
+                    points={[D0, C0, bottomRight, bottomLeft].map((p) => p.join(',')).join(' ')}
                   />
-                )}
-                {file.entry && (
-                  <g
-                    transform={`translate(${(topLeft[0] + bottomRight[0]) / 2},${(topLeft[1] + bottomRight[1]) / 2})`}
-                    className="flag"
-                  >
-                    <line x1="0" y1="0" x2="0" y2="-14" />
-                    <path d="M0,-14 L9,-11 L0,-8 Z" />
-                  </g>
-                )}
-                {file.used >= Math.max(5, maxUsed * 0.5) && (
-                  <g
-                    transform={`translate(${(topLeft[0] + bottomRight[0]) / 2},${(topLeft[1] + bottomRight[1]) / 2})`}
-                    className="beacon"
-                  >
-                    <line x1="0" y1="0" x2="0" y2="-11" />
-                    <circle cy="-12" r="2.6" />
-                  </g>
-                )}
+                  <polygon
+                    className="f-r"
+                    points={[C0, B0, topRight, bottomRight].map((p) => p.join(',')).join(' ')}
+                  />
+                  <polygon
+                    className="f-t"
+                    points={[topLeft, topRight, bottomRight, bottomLeft]
+                      .map((p) => p.join(','))
+                      .join(' ')}
+                  />
+                  {heatOn && hv > 0.55 && (
+                    <ellipse
+                      cx={(topLeft[0] + bottomRight[0]) / 2}
+                      cy={(topLeft[1] + bottomRight[1]) / 2}
+                      rx={k * 0.5}
+                      ry={k * 0.25}
+                      className="heat-glow"
+                    />
+                  )}
+                  {file.entry && (
+                    <g
+                      transform={`translate(${(topLeft[0] + bottomRight[0]) / 2},${(topLeft[1] + bottomRight[1]) / 2})`}
+                      className="flag"
+                    >
+                      <line x1="0" y1="0" x2="0" y2="-14" />
+                      <path d="M0,-14 L9,-11 L0,-8 Z" />
+                    </g>
+                  )}
+                  {file.used >= Math.max(5, maxUsed * 0.5) && (
+                    <g
+                      transform={`translate(${(topLeft[0] + bottomRight[0]) / 2},${(topLeft[1] + bottomRight[1]) / 2})`}
+                      className="beacon"
+                    >
+                      <line x1="0" y1="0" x2="0" y2="-11" />
+                      <circle cy="-12" r="2.6" />
+                    </g>
+                  )}
+                </g>
               </g>
             );
           })}

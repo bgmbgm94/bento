@@ -264,8 +264,15 @@ await step('city hover', async () => {
     [x, y],
   );
   if (under) throw new Error(`the building is covered by ${under}`);
+  const cityTop = () => p.locator('.city-svg').evaluate((el) => el.getBoundingClientRect().top);
+  const before = await cityTop();
   await p.mouse.move(x, y, { steps: 4 });
   await p.waitForSelector('.cap-f', { timeout: 5000 });
+  // pointing at a building mustn't move the city (a caption that grew pushed the building out from under the
+  // pointer, and it flickered: lost, found, lost, many times a second)
+  if (Math.abs((await cityTop()) - before) > 0.5)
+    throw new Error('pointing at a building moved the city');
+  await p.screenshot({ path: path.join(OUT, 'city-hover.png') });
 });
 await step('drawer', async () => {
   await p.locator('.bld').nth(1).dispatchEvent('click');
