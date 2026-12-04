@@ -6,6 +6,7 @@ Write for learners, not for developers.
 ## Unreleased
 
 - **System design, in Practice.** Three designs from the OpenAI loop (**Payments**, **Power grid control** and **ChatGPT**), each a live diagram that starts as the simplest thing that works. Break it on purpose (a lost reply, a dead server, 100× the traffic), see what goes wrong, pick the fix, and watch the design grow. It ends with the design in five lines, the way you'd say it in an interview. Six forces (more people, slow parts, things break, messages repeat, too much data, must agree) link each fix to the clever idea behind it.
+- **In the browser, the tour starts on something to press.** It used to open with three cards to read; most people left at the first. Now you land inside a small app, press one part, and you're looking at its real code. Six steps, not ten.
 - **Easier to read.** The big button in interview rounds is a deeper orange, so its white text is clearer.
 
 ## 0.3.6

@@ -271,7 +271,6 @@
     opacity: 0.25;
   }
 }
-.gc-list,
 .gc-run {
   margin: 0;
   padding: 0;
@@ -279,13 +278,6 @@
   display: grid;
   gap: 8px;
 }
-.gc-list li {
-  display: grid;
-  grid-template-columns: 76px 1fr;
-  gap: 10px;
-  color: var(--ink-2);
-}
-.gc-list b,
 .gc-run b {
   color: var(--ink);
   font-weight: 600;
@@ -352,12 +344,6 @@
   justify-content: flex-end;
   gap: 8px;
   margin-top: 4px;
-}
-.gc-later {
-  min-height: 44px;
-  padding: 0 12px;
-  font: 500 15px var(--sans);
-  color: var(--ink-2);
 }
 .gc-next {
   min-height: 44px;

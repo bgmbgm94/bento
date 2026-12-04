@@ -252,38 +252,11 @@ for (const { label, type, device, launch = {} } of browsers) {
     await page.locator('.guide-card', { hasText: say }).waitFor({ timeout: 25000 });
     await press('.gc-next');
   };
-  await step('/try opens on Explore, with a tour of the real app', async () => {
+  await step('/try opens inside a small app, on something to press', async () => {
     await page.goto(`${base}/try/`);
-    await page.locator('.ex-start-i').first().waitFor();
-    await next('Welcome to Bento');
-    await next('Everything is here');
-    // a quick second tap lands on one of the apps it's showing: that opens the tour's app, not that one
-    await page.locator('.guide-card', { hasText: 'Start with an app' }).waitFor();
-    // (the lit place slides there, and a slow machine is still drawing the apps)
-    let spot = null;
-    await page.waitForTimeout(800);
-    for (let i = 0; i < 25 && !spot; i++) {
-      if (i) await page.waitForTimeout(400);
-      spot = await page.evaluate(() => {
-        for (const b of document.querySelectorAll('.ex-start-i')) {
-          const r = b.getBoundingClientRect();
-          // (anywhere on it the tour's card isn't covering)
-          for (const fx of [0.5, 0.2, 0.8])
-            for (const fy of [0.5, 0.25, 0.75]) {
-              const x = r.x + r.width * fx,
-                y = r.y + r.height * fy;
-              if (r.width && b.contains(document.elementFromPoint(x, y))) return { x, y };
-            }
-        }
-        return null;
-      });
-    }
-    if (!spot) throw new Error('none of the apps it shows can be seen');
-    // (a finger on a phone, a mouse on a computer)
-    await page.touchscreen.tap(spot.x, spot.y).catch(() => page.mouse.click(spot.x, spot.y));
-    await next('The whole app, as one picture');
+    // it starts inside its own small app, and the first thing it asks for is a press (nothing to read through first)
     await ringed(
-      'Press a part',
+      'This is a food delivery app',
       page.locator('.fnode, .vf-node, .fx-n').filter({ hasText: 'The route finder' }),
     );
   });
@@ -343,10 +316,7 @@ for (const { label, type, device, launch = {} } of browsers) {
   await step('it can be skipped, watched again, and found again if you wander off', async () => {
     await learn();
     await press('.wst-again');
-    await next('Welcome to Bento');
-    await next('Everything is here');
-    await next('Start with an app');
-    await page.locator('.guide-card', { hasText: 'as one picture' }).waitFor();
+    await page.locator('.guide-card', { hasText: 'a food delivery app' }).waitFor();
     await page.locator('.atlas').waitFor();
     await page.evaluate(() => {
       const el = /** @type {HTMLElement} */ (document.querySelector('.atlas'));
@@ -355,7 +325,9 @@ for (const { label, type, device, launch = {} } of browsers) {
     });
     await page.locator('.guide-back').waitFor({ timeout: 8000 });
     await press('.guide-back');
-    await page.locator('.guide-card', { hasText: 'as one picture' }).waitFor({ timeout: 8000 });
+    await page
+      .locator('.guide-card', { hasText: 'a food delivery app' })
+      .waitFor({ timeout: 8000 });
     await press('.gc-skip');
     await page.locator('.ex-start-i').first().waitFor();
     if (await page.locator('body.showing').count()) throw new Error('still showing');

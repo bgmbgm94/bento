@@ -1,8 +1,9 @@
 // The web version's walkthrough: the real app, with everything but one thing blurred, and a card beside it saying what
-// that thing is and what to do. It starts where /try starts (Explore), opens a small app made for it (web/demoApp.js),
-// and goes: the whole app as one picture → press a part → its real code → ask about it (a lesson writes itself and
-// runs) → change it → a rundown of what you just did. Where something has to be pressed, only that thing can be: the
-// rest is behind the blur. There's always a way out (Skip, or Esc), and a way back if the thing to look at goes away.
+// that thing is and what to do. It starts inside a small app made for it (web/demoApp.js), already open as one
+// picture, and the first thing it asks for is a press: a part → its real code → ask about it (a lesson writes itself
+// and runs) → change it → a rundown of what you just did. (It used to open with three cards to read first; two in
+// three people left at the first.) Only the thing to press can be pressed: the rest is behind the blur. There's
+// always a way out (Skip, or Esc), and a way back if the thing to look at goes away.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../i18n.js';
@@ -42,48 +43,13 @@ const explain = () => $('.drawer[aria-label="File"] .dr-actions .btn');
 
 // Each step: what to look at (spot), what the card says, and how you move on: a button in the card (next), or
 // pressing the thing itself (press). A step with no spot is a card in the middle, over everything.
-// (the steps before anything is pressed)
-const READ = new Set(['hello', 'side', 'explore', 'picture']);
 const STEPS = [
-  {
-    id: 'hello',
-    title: 'Welcome to Bento',
-    say: 'Bento shows how any app works: as a picture, in plain words, and in its real code. Here’s how to use it, in about a minute.',
-    next: 'Show me',
-  },
-  {
-    id: 'side',
-    spot: (phone) => (phone ? $('.ptabs') : $('.side nav')),
-    title: 'Everything is here',
-    list: [
-      ['Learn', 'ask how anything works'],
-      ['Explore', 'take apart any app'],
-      ['Practice', 'small puzzles to try'],
-      ['Path', 'a plan, one step at a time'],
-    ],
-    next: 'Next',
-  },
-  {
-    id: 'explore',
-    spot: () => $('.ex-start'),
-    title: 'Start with an app',
-    say: 'These open instantly, or search for any app on GitHub. For this tour, we’ll open a tiny food delivery app.',
-    next: 'Open it',
-  },
-  {
-    id: 'picture',
-    // (a phone draws it as a column of its own)
-    spot: () => $('.bigpic') || $('.fx'),
-    title: 'The whole app, as one picture',
-    say: 'Each box is one part of the app. The lines show what each part hands to the next.',
-    next: 'Next',
-  },
   {
     id: 'part',
     spot: part,
     press: part,
-    title: 'Press a part',
-    say: 'Press “The route finder” to see what it does.',
+    title: 'This is a food delivery app',
+    say: 'Each box is one part of it. Press “The route finder” to see what it does.',
   },
   {
     id: 'code',
@@ -166,7 +132,7 @@ export default function Showcase(props) {
     setBusy(false);
     document.body.classList.add('showing');
     openAtlas({ kind: 'local', root: DEMO_ROOT, name: DEMO_NAME });
-    setAt(at$('picture'));
+    setAt(at$('part'));
   };
   const openFile = () => {
     let tries = 0;
@@ -213,8 +179,9 @@ export default function Showcase(props) {
     setAt(at$('lesson'));
   };
   const leave = () => {
-    // (where people leave it, to see which step loses them)
-    used(step.id === 'rundown' ? 'tour-done' : `tour-left-${step.id}`);
+    // (where people leave it, to see which step loses them; "tour2": the one that starts on a press, from 4 Dec 2026,
+    // counted apart from the one before it so the two can be compared)
+    used(step.id === 'rundown' ? 'tour2-done' : `tour2-left-${step.id}`);
     stop();
     saw();
     closeSheets();
@@ -224,14 +191,12 @@ export default function Showcase(props) {
   };
   const next = () => {
     const id = step.id;
-    if (id === 'explore') return open();
     if (id === 'lesson') {
       // (a phone shows the lesson's story or its code and town: the town, for the next step)
       if (phone) setPane('code');
       return setAt(at + 1);
     }
     if (id === 'rundown') return leave();
-    // (a phone has no sidebar to point at: its tabs are at the bottom)
     return setAt(at + 1);
   };
   const back = () => {
@@ -245,14 +210,6 @@ export default function Showcase(props) {
     const click = (e) => {
       const el = /** @type {HTMLElement} */ (e.target);
       if (!el?.closest || el.closest('.guide-card, .guide-back')) return;
-      // a step to read, not press: what's lit can't be pressed (a quick second tap on Next lands on it, and on
-      // Explore that opened another app over the tour's)
-      if (READ.has(step.id) && e.isTrusted) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (step.id === 'explore' && $('.ex-start')?.contains(el)) open();
-        return;
-      }
       if (step.id === 'part' && part()?.contains(el)) openFile();
       if (step.id === 'code' && explain()?.contains(el)) {
         e.preventDefault();
@@ -291,9 +248,9 @@ export default function Showcase(props) {
   }, [at, busy, phone]);
 
   useEffect(() => {
-    // (it starts where /try starts, wherever it was asked for)
-    goHome();
+    // (it starts inside its own small app, wherever it was asked for)
     document.body.classList.add('guiding');
+    open();
     const key = (e) => e.key === 'Escape' && leaveRef.current();
     addEventListener('keydown', key);
     return () => {
@@ -306,7 +263,7 @@ export default function Showcase(props) {
   const leaveRef = useRef(leave);
   leaveRef.current = leave;
   useEffect(() => {
-    used(`tour-${step.id}`);
+    used(`tour2-${step.id}`);
   }, [step.id]);
 
   // the spot follows what to look at
@@ -441,15 +398,6 @@ export default function Showcase(props) {
           ) : (
             step.say && <p className="gc-say">{t(step.say)}</p>
           )}
-          {step.list && (
-            <ul className="gc-list">
-              {step.list.map(([k, v]) => (
-                <li key={k}>
-                  <b>{t(k)}</b> <span>{t(v)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
           {step.rundown && (
             <ol className="gc-run">
               {step.rundown.map(([k, v], i) => (
@@ -482,11 +430,6 @@ export default function Showcase(props) {
           )}
           {step.next && !waiting && (
             <div className="gc-foot">
-              {at === 0 && (
-                <button className="gc-later" onClick={leave}>
-                  {t('Look around myself')}
-                </button>
-              )}
               <button className="gc-next" onClick={next}>
                 {t(step.next)}
               </button>

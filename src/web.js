@@ -47,12 +47,31 @@ export const count = (ev, detail) => {
 // goes with a count). A visit is 'new' (first time here), 'back' (here before, over six hours ago) or 'again' (a
 // reload, or another tab, the same sitting).
 const LAST = 'bento.web.last';
+const FIRST = 'bento.web.first';
+const DAY = 'bento.web.day';
 const LESSONS = 'bento.web.lessons';
 export const visit = () => {
   try {
     const last = +localStorage.getItem(LAST) || 0;
     localStorage.setItem(LAST, String(Date.now()));
     return !last ? 'new' : Date.now() - last > 6 * 3600_000 ? 'back' : 'again';
+  } catch {
+    return null;
+  }
+};
+// And on which day do they come back? Counted from the day this browser first came: '0' that day, '1' the next …
+// '30+'. Said once a day, so "of the people who came, how many were here a day later, a week later" can be added up
+// with no ID. (A browser from before this was counted starts at 0 today.)
+export const dayOf = () => {
+  try {
+    const midnight = (ms) => new Date(ms).setHours(0, 0, 0, 0);
+    const today = midnight(Date.now());
+    if (+localStorage.getItem(DAY) === today) return null;
+    localStorage.setItem(DAY, String(today));
+    let first = +localStorage.getItem(FIRST);
+    if (!first) localStorage.setItem(FIRST, String((first = Date.now())));
+    const n = Math.max(0, Math.round((today - midnight(first)) / 86400_000));
+    return n > 30 ? '30+' : String(n);
   } catch {
     return null;
   }
