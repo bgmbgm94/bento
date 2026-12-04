@@ -1982,4 +1982,160 @@ if (process.platform !== 'win32') {
   );
 }
 
+// The rest of the interview loop (src/loop.js): stories checked by counting, a deep dive that names a project's real
+// parts, a mock loop and its report, and a plan from a job posting. None of it uses an AI.
+{
+  const L = await import('../src/loop.js');
+  const { ROUNDS } = await import('../src/rounds.js');
+  const { DESIGNS } = await import('../src/designs.js');
+  const story = L.storyById('conflict');
+  check(L.STORIES.length >= 8 && L.DIVE.length >= 6, 'there are stories and deep-dive questions');
+  check(
+    [...L.STORIES, ...L.DIVE].every((q) => q.ask.endsWith('?') || q.ask.endsWith('.')) &&
+      new Set([...L.STORIES.map((q) => q.id)]).size === L.STORIES.length &&
+      L.STORIES.every((q) => q.also.length >= 2 && q.next.length >= 2 && q.hear) &&
+      L.DIVE.every((q) => q.aim >= 30 && q.tip && q.next.length >= 2),
+    'every question is complete',
+  );
+  const empty = L.storyChecks(story, {});
+  check(!empty.some((c) => c.ok), 'an empty story passes nothing');
+  const we = {
+    s: 'Last spring our payments team was shipping a new checkout.',
+    t: 'I owned the retry logic.',
+    a: 'We talked about it and we decided together that we would add keys. '.repeat(4),
+    r: 'It went well and people were happy.',
+  };
+  const weak = Object.fromEntries(L.storyChecks(story, we).map((c) => [c.id, c.ok]));
+  check(
+    weak.all && !weak.i && !weak.number && !weak.time,
+    'a story that says "we", has no number and is too short is told so',
+    JSON.stringify(weak),
+  );
+  const good = {
+    ...we,
+    a: 'I wrote a one-page doc with the two options and the failure each one allowed. I built a small test that replayed a lost reply forty times. I showed my teammate the double charge it produced and I asked what I was missing. He pointed out a case I had not handled, so I changed my design. '.repeat(
+      3,
+    ),
+    r: 'Duplicate charges went from 14 a week to 0.',
+  };
+  check(
+    L.storyReady(story, good),
+    'a story that is yours, has a number and takes two minutes is ready',
+  );
+  check(
+    L.secondsToSay('word '.repeat(140)) === 60 && L.clockOf(95) === '1:35',
+    'talking is timed at 140 words a minute',
+  );
+  check(
+    !L.storyChecks(L.storyById('why'), {}).some((c) => c.id === 'number'),
+    '"Why here" has its own boxes, and isn’t asked for a number',
+  );
+
+  // the deep dive names real parts of a project Bento has taken apart
+  const { readFileSync } = await import('node:fs');
+  const featured = JSON.parse(
+    readFileSync(new URL('../src/atlas-featured.json', import.meta.url), 'utf8'),
+  );
+  const about = L.diveAbout(featured['shadcn-ui/taxonomy']);
+  check(
+    about.break?.includes('lib/utils.ts') && about.walk?.includes('→') && about.pitch,
+    'a deep dive on a project names its real files and parts',
+    JSON.stringify(about),
+  );
+  check(
+    Object.keys(L.diveAbout(null)).length === 0,
+    'and asks the plain questions when there is no project',
+  );
+
+  // the mock loop
+  const mock = L.newMock({}, { seed: 7 });
+  check(
+    ROUNDS.some((r) => r.id === mock.picks.round && r.loop !== 'warmup') &&
+      DESIGNS.some((d) => d.id === mock.picks.design) &&
+      mock.picks.dive.length === 3 &&
+      mock.picks.dive[0] === 'pitch' &&
+      mock.picks.story.length === 3 &&
+      new Set(mock.picks.story).size === 3,
+    'a mock loop picks a round, a design and three questions for each talking round',
+    JSON.stringify(mock.picks),
+  );
+  check(
+    JSON.stringify(L.newMock({}, { seed: 7 }).picks) === JSON.stringify(mock.picks),
+    'the same seed picks the same loop',
+  );
+  const doneAll = { rounds: {}, designs: {} };
+  for (const r of ROUNDS)
+    if (r.id !== 'timestore')
+      doneAll.rounds[r.id] = { by: { solo: { 0: true, 1: true, 2: true, 3: true } } };
+  for (const d of DESIGNS) if (d.id !== 'chatgpt') doneAll.designs[d.id] = { done: true };
+  const fresh = L.newMock(doneAll, { seed: 3 });
+  check(
+    fresh.picks.round === 'timestore' && fresh.picks.design === 'chatgpt',
+    'it picks the round and the design you have done least',
+    JSON.stringify(fresh.picks),
+  );
+  check(L.mockAt(mock).id === 'code', 'a loop starts at coding');
+  mock.done = {
+    code: { parts: 2, secs: 1900 },
+    design: { fixed: true, wrong: 3 },
+    dive: {
+      rates: {
+        [mock.picks.dive[0]]: 'good',
+        [mock.picks.dive[1]]: 'lost',
+        [mock.picks.dive[2]]: 'ok',
+      },
+    },
+    story: { rates: Object.fromEntries(mock.picks.story.map((id) => [id, 'good'])) },
+  };
+  const report = L.mockReport(mock);
+  check(
+    L.mockAt(mock) === null &&
+      report.lines.length === 4 &&
+      report.lines[0].line.startsWith('2 of 4 parts passed in 31:40') &&
+      report.lines[3].score === 1 &&
+      report.next.length === 3 &&
+      report.next[0].kind === 'round' &&
+      report.next[2].id === mock.picks.dive[1],
+    'the report says how each station went and what to work on next',
+    JSON.stringify(report),
+  );
+
+  // a plan from a job posting
+  check(L.planFor('Engineer wanted.') === null, 'a few words are not a posting');
+  const pay = L.planFor(
+    'We are hiring a senior backend engineer to build reliable distributed payment systems in Python. You will design APIs, own the ledger, and work with cross-functional partners in a fast-paced team.',
+  );
+  check(
+    pay.round.id === 'workqueue' &&
+      pay.design.id === 'payments' &&
+      pay.found[0] === 'Distributed systems' &&
+      pay.found.includes('Payments') &&
+      pay.stories.some((s) => s.id === 'conflict') &&
+      pay.puzzles.length >= 2 &&
+      pay.ideas.length === 2,
+    'a payments posting gets the work queue, the payments design and stories about working with others',
+    JSON.stringify({ r: pay.round.id, d: pay.design.id, f: pay.found }),
+  );
+  const ai = L.planFor(
+    'Join us to build inference infrastructure for large language models: GPU scheduling, low latency serving and caching for millions of users. You will debug hard production incidents.',
+  );
+  check(
+    ai.design.id === 'chatgpt' && ai.found.includes('AI products'),
+    'an AI posting gets the ChatGPT design',
+    JSON.stringify({ d: ai.design.id, f: ai.found }),
+  );
+  check(
+    !L.planFor(
+      'The team is good at going fast, and we like to go for walks together every single Friday afternoon.',
+    ).found.includes('Systems programming'),
+    'words are matched whole: "go" is not a language here',
+  );
+  const ready = L.readiness({ stories: { conflict: good }, designs: { payments: { done: true } } });
+  check(
+    ready.code === 0 && ready.design > 0.3 && ready.story > 0.1 && ready.dive === 0,
+    'readiness is counted from what you have done',
+    JSON.stringify(ready),
+  );
+}
+
 process.exit(fail ? 1 : 0);

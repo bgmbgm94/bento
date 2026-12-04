@@ -21,7 +21,10 @@ const ORDER = (() => {
   return out;
 })();
 
-/** "2026-12-04", in your own time zone (a day turns over at your midnight) */
+/**
+ * "2026-12-04", in your own time zone (a day turns over at your midnight)
+ * @param {number | Date} [at]
+ */
 export const dayKey = (at = Date.now()) => {
   const d = new Date(at);
   const two = (n) => String(n).padStart(2, '0');

@@ -116,7 +116,10 @@ export function DailyCard({ progress = {}, lessons = [], onOpen, slim }) {
   );
 }
 
-/** under a puzzle's stars, once today's is done: the streak, and a way to send it */
+/**
+ * under a puzzle's stars, once today's is done: the streak, and a way to send it
+ * @param {{ progress?: Record<string, any>, lessons?: any[], puzzleId: string }} props
+ */
 export function DailyDone({ progress = {}, lessons = [], puzzleId }) {
   const today = dailyAt();
   const rec = progress.dailies?.[today.key];

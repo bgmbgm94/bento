@@ -49,6 +49,8 @@ import Home from './ui/Home.jsx';
 import WebStart from './ui/WebStart.jsx';
 import Showcase, { firstVisit } from './ui/Showcase.jsx';
 import { dailyNo, streakOf } from './daily.js';
+import { puzzleById } from './puzzles.js';
+import { ideaById } from './ideas.js';
 import { DailyCard } from './ui/Daily.jsx';
 import useWebStart from './hooks/useWebStart.js';
 import Icon from './ui/Icons.jsx';
@@ -308,6 +310,12 @@ export default function App() {
     projects,
     view,
   });
+  // change what's saved about one interview round (`change` gets the record as it is, and returns the fields to set)
+  const patchRound = (round, change) =>
+    setProgress((p) => {
+      const r = p.rounds?.[round.id] || {};
+      return { ...p, rounds: { ...(p.rounds || {}), [round.id]: { ...r, ...change(r) } } };
+    });
   // takeitapart.app/try: back from connecting an AI, or opened from a shared link
   const webNotice = useWebStart({
     askLesson,
@@ -319,6 +327,13 @@ export default function App() {
     openDesign: (id) => {
       webOpen.design = id;
       setViewRaw('puzzles');
+    },
+    openPuzzleId: (id) => {
+      const puzzle = puzzleById(id);
+      if (puzzle) openPuzzle(puzzle);
+    },
+    openIdeaId: (id) => {
+      if (ideaById[id]) readIdea(ideaById[id]);
     },
     refreshProviders: () => api.providers().then(setProviders),
   });
@@ -940,16 +955,26 @@ export default function App() {
             onRound={openRound}
             onRoundAt={(round, k) => {
               // go back over a part you found hard: it opens there, in Watch
-              setProgress((p) => {
-                const r = p.rounds?.[round.id] || {};
-                return {
-                  ...p,
-                  rounds: {
-                    ...(p.rounds || {}),
-                    [round.id]: { ...r, k, mode: 'watch', turn: { ...(r.turn || {}), [k]: -1 } },
-                  },
-                };
-              });
+              patchRound(round, (r) => ({
+                k,
+                mode: 'watch',
+                turn: { ...(r.turn || {}), [k]: -1 },
+              }));
+              openRound(round);
+            }}
+            setProgress={setProgress}
+            projects={projects}
+            atlases={atlases}
+            onMockRound={(round) => {
+              // a mock loop's coding round: on your own, from the top, with a fresh clock
+              patchRound(round, (r) => ({
+                mode: 'solo',
+                k: 0,
+                turn: {},
+                splits: {},
+                clock: { at: null, banked: 0 },
+                by: { ...(r.by || {}), solo: {} },
+              }));
               openRound(round);
             }}
             onIdeas={() => setViewRaw('ideas')}

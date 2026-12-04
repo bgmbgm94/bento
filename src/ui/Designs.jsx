@@ -159,7 +159,8 @@ function Diagram({ design, k, phase, brk }) {
 // 0..n-1, turned round by `by` (so the right move lands in a different place from break to break)
 const mixed = (n, by) => [...Array(n).keys()].map((i) => (i + by) % n);
 
-export function DesignStudio({ design, onClose, onDone, onIdea, onLearn }) {
+/** @param {any} props */
+export function DesignStudio({ design, onClose, onDone, onIdea, onLearn, onWrong }) {
   const N = design.breaks.length;
   const [k, setK] = useState(0);
   const [phase, setPhase] = useState('intro'); // intro | calm | broken | fixed | done
@@ -186,6 +187,7 @@ export function DesignStudio({ design, onClose, onDone, onIdea, onLearn }) {
     }
     if (!tried.includes(i)) {
       setTried([...tried, i]);
+      onWrong?.();
       if (tried.length === 1)
         onLearn?.(design.skills[0], 'shaky', `fixing “${brk.t}” in ${design.title}`);
     }

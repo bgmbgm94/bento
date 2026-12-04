@@ -26,6 +26,7 @@ import { RoundsShelf, Think } from './Rounds.jsx';
 import { DesignShelf, DesignStudio } from './Designs.jsx';
 import { THINK } from '../think.js';
 import { DailyCard } from './Daily.jsx';
+import { LoopShelf } from './Loop.jsx';
 import { DESIGNS } from '../designs.js';
 
 const starsOf = (rec) => (rec?.s || []).filter(Boolean).length;
@@ -34,7 +35,8 @@ const starsOf = (rec) => (rec?.s || []).filter(Boolean).length;
 /**
  * @param {{ progress?: Record<string, any>, onOpen: (puzzle: any) => void, onRound?: (round: any) => void, onRoundAt?: (round: any, k: number) => void, onIdeas?: () => void,
  *   onIdea?: (idea: any) => void, races?: any[], onRace?: (race: any) => void, onDesignDone?: (id: string) => void,
- *   onLearn?: (skill: string, kind: 'shaky' | 'solid', what?: string) => void, lessons?: any[], openDesign?: string, onDesignOpened?: () => void }} props
+ *   onLearn?: (skill: string, kind: 'shaky' | 'solid', what?: string) => void, lessons?: any[], openDesign?: string, onDesignOpened?: () => void,
+ *   setProgress?: (fn: (p: any) => any) => void, projects?: any[], atlases?: Record<string, any>, onMockRound?: (round: any) => void }} props
  */
 export default function Puzzles({
   progress = {},
@@ -50,6 +52,10 @@ export default function Puzzles({
   onRace,
   onDesignDone,
   onLearn,
+  setProgress,
+  projects,
+  atlases,
+  onMockRound,
 }) {
   const PUZZLES = allPuzzles();
   const STATIONS = allStations();
@@ -122,6 +128,20 @@ export default function Puzzles({
               setDesign(null);
               onIdea?.(idea);
             }}
+            onLearn={onLearn}
+          />
+        )}
+        {setProgress && onRound && (
+          <LoopShelf
+            progress={progress}
+            setProgress={setProgress}
+            onDesignDone={onDesignDone}
+            projects={projects}
+            atlases={atlases}
+            onRound={onRound}
+            onMockRound={onMockRound}
+            onPuzzle={onOpen}
+            onIdea={onIdea}
             onLearn={onLearn}
           />
         )}

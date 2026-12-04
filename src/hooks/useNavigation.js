@@ -65,10 +65,15 @@ export default function useNavigation({
     addEventListener('popstate', back);
     return () => removeEventListener('popstate', back);
   }, [setAtlasKey, setCurrentId, setSiteKey, setViewRaw]);
+  // Back from a lesson, a project or a site returns to the tab you opened it from (a puzzle goes back to Practice)
+  const cameFrom = useRef(null);
+  useEffect(() => {
+    if (isRoot(view)) cameFrom.current = view;
+  }, [view]);
   const goBack = () => {
     navDir.current = 'pop';
     if (api.remote && history.state?.depth > 0) history.back();
-    else setView(lastTab(groupOf(view) || GROUPS[0]));
+    else setView((!isRoot(view) && cameFrom.current) || lastTab(groupOf(view) || GROUPS[0]));
   };
   // each page on a phone: it slides in, and Back or a tab returns you to the spot you left it at
   const page = `${view}:${view === 'lesson' ? currentId : view === 'atlas' ? atlasKey : view === 'site' ? siteKey : ''}`;
