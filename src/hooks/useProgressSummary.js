@@ -8,6 +8,7 @@ import { SAMPLES } from '../lesson.js';
 import { tracksWith, ALL_STOPS } from '../paths.js';
 import { PRE } from '../prebuilt.js';
 import { PUZZLES } from '../puzzles.js';
+import { dailyAt } from '../daily.js';
 import { masteryOf, SKILLS, isFading, REGIONS } from '../skills.js';
 import { RACE_LESSONS } from './useLessons.js';
 
@@ -65,13 +66,18 @@ export default function useProgressSummary({
         step: { i: si + 1, n: track.stops.length },
         go: () => goStop(stop),
       });
-    const pz = PUZZLES.find((p) => (progress.puzzles?.[p.id]?.s || []).filter(Boolean).length < 3);
+    // today's puzzle (the same for everyone: daily.js), until it's done; then the next one you haven't finished
+    const daily = dailyAt();
+    const dailyDone = !!progress.dailies?.[daily.key];
+    const pz = dailyDone
+      ? PUZZLES.find((p) => (progress.puzzles?.[p.id]?.s || []).filter(Boolean).length < 3)
+      : daily.puzzle;
     if (pz)
       out.push({
         k: 'puzzle',
         icon: '◇',
         label: pz.title,
-        sub: t('next puzzle'),
+        sub: dailyDone ? t('next puzzle') : `${t('today’s puzzle')} · #${daily.n}`,
         go: () => openPuzzle(pz),
       });
     const fading = SKILLS.filter(([id]) => isFading(mastery[id] || {})).length;
@@ -109,9 +115,11 @@ export default function useProgressSummary({
     const day = new Date().toISOString().slice(0, 10);
     const bugId = progress.daily?.[day];
     const doneToday = {
-      puzzle: Object.values(progress.puzzles || {}).some(
-        (r) => isToday(r.at) && (r.s || []).some(Boolean),
-      ),
+      puzzle:
+        dailyDone ||
+        Object.values(progress.puzzles || {}).some(
+          (r) => isToday(r.at) && (r.s || []).some(Boolean),
+        ),
       bug: !!bugId && awarded.has(`${bugId}:challenge`),
       idea: lessons.some((l) => l.context?.ideaId && l.status === 'done' && isToday(l.createdAt)),
       review: Object.values(progress.reviewed || {}).some(isToday),

@@ -4,6 +4,7 @@ import { addWord } from '../progress.js';
 import { useStoryWidth, useTutor } from '../hooks/index.js';
 import Desk from '../ui/Desk.jsx';
 import { PuzzleEnd, PuzzlePanel } from '../ui/Puzzles.jsx';
+import { DailyDone } from '../ui/Daily.jsx';
 import { RoundPanel } from '../ui/Rounds.jsx';
 import { isShaky, noteLearning } from '../learner.js';
 import { modelLabel } from '../ui/Side.jsx';
@@ -23,6 +24,7 @@ export default function LessonScreen({
   findWild,
   goStop,
   knownWordSet,
+  lessons,
   linkRange,
   newScratch,
   noteFlash,
@@ -208,6 +210,7 @@ export default function LessonScreen({
               onResult={onPuzzleResult}
               pyReady={pyReady}
               onOpenUrl={(u) => api.openExternal(u)}
+              foot={<DailyDone progress={progress} lessons={lessons} puzzleId={current.puzzle} />}
             />
           ) : current.round ? (
             <RoundPanel

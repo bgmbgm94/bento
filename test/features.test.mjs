@@ -1899,4 +1899,87 @@ if (process.platform !== 'win32') {
   );
 }
 
+// the daily puzzle: the same one for everyone each day, a streak that counts it, and what you send a friend
+{
+  const { dailyAt, dailyNo, noteDaily, streakOf, weekOf, shareText, shareUrl, dayKey } =
+    await import('../src/daily.js');
+  const { PUZZLES } = await import('../src/puzzles.js');
+  const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime();
+  const first = dailyAt(at(2026, 12, 4));
+  check(
+    first.n === 1 && first.key === '2026-12-04',
+    'Daily #1 is 4 Dec 2026',
+    JSON.stringify(first.n),
+  );
+  check(
+    dailyAt(at(2026, 12, 4, 0)).n === 1 && dailyAt(at(2026, 12, 4, 23)).n === 1,
+    'it is the same puzzle from midnight to midnight',
+  );
+  check(
+    dailyAt(at(2026, 12, 5)).n === 2 && dailyAt(at(2027, 12, 4)).n === 366,
+    'a new one each day',
+  );
+  const run = Array.from({ length: PUZZLES.length }, (_, i) => dailyNo(i + 1).puzzle.id);
+  check(
+    new Set(run).size === PUZZLES.length,
+    'every puzzle has its day before any comes round again',
+  );
+  check(
+    dailyNo(PUZZLES.length + 1).puzzle.id === run[0] && !dailyNo('x') && !dailyNo(0),
+    'then it starts over; a link with no real number opens nothing',
+  );
+  check(
+    ['warm', 'classic', 'boss'].every((tier, i) => dailyNo(i + 1).puzzle.tier === tier),
+    'easy, middling, hard, and round again',
+  );
+  const day = at(2026, 12, 9);
+  const today = dailyAt(day);
+  let p = noteDaily({}, today.puzzle.id, [false, false, false], day);
+  check(!p.dailies, 'checking it without it working is not done');
+  p = noteDaily({}, 'not-todays', [true, true, true], day);
+  check(!p.dailies, 'another puzzle is not today’s');
+  p = noteDaily({}, today.puzzle.id, [true, false, false], day);
+  check(p.dailies?.[today.key]?.s?.[0] === true, 'working is done');
+  const again = noteDaily(p, today.puzzle.id, [true, false, false], day);
+  check(again === p, 'checking it again changes nothing');
+  p = noteDaily(p, today.puzzle.id, [true, true, false], day);
+  p = noteDaily(p, today.puzzle.id, [true, false, false], day);
+  check(p.dailies[today.key].s.join() === 'true,true,false', 'stars only go up');
+  check(streakOf([], p, day) === 1, 'one day is a streak of one');
+  const lessons = [
+    { status: 'done', createdAt: at(2026, 12, 8) },
+    { status: 'done', createdAt: at(2026, 12, 6) },
+  ];
+  check(
+    streakOf(lessons, p, day) === 2,
+    'a lesson yesterday and the daily today: two; a gap ends it',
+  );
+  check(
+    streakOf(lessons, p, at(2026, 12, 10)) === 2,
+    'the next day, before you’ve done anything, it still stands',
+  );
+  check(streakOf(lessons, p, at(2026, 12, 11)) === 0, 'a day missed, and it’s gone');
+  const week = weekOf(lessons, p, day);
+  check(
+    week.length === 7 &&
+      week[0].key === '2026-12-07' &&
+      week.map((d) => (d.done ? 1 : 0)).join('') === '0110000' &&
+      week[2].today &&
+      week[3].ahead,
+    'the week runs Monday to Sunday, with the days you learned lit',
+    JSON.stringify(week),
+  );
+  check(dayKey(at(2026, 1, 5)) === '2026-01-05', 'days are written 2026-01-05');
+  const text = shareText(today, [true, true, false], 3);
+  check(
+    text.includes(`#${today.n}`) && text.includes('✓ 👾 ·') && text.includes('🔥 3'),
+    'what you send says which daily, your stars and your streak',
+    text,
+  );
+  check(
+    shareUrl(12) === 'https://takeitapart.app/try/?daily=12',
+    'and its link opens the same puzzle',
+  );
+}
+
 process.exit(fail ? 1 : 0);

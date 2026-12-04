@@ -23,7 +23,10 @@ const SEEN = 'bento.web.seen';
 export const firstVisit = () => {
   try {
     const ask = new URLSearchParams(location.search);
-    return !localStorage.getItem(SEEN) && !['repo', 'code', 'error'].some((k) => ask.has(k));
+    return (
+      !localStorage.getItem(SEEN) &&
+      !['repo', 'code', 'error', 'daily', 'design'].some((k) => ask.has(k))
+    );
   } catch {
     return true;
   }

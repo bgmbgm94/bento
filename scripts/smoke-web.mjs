@@ -333,6 +333,27 @@ for (const { label, type, device, launch = {} } of browsers) {
     if (await page.locator('body.showing').count()) throw new Error('still showing');
   });
 
+  await step(
+    'today’s puzzle is on Explore, and a sent link opens it (or a design), not the demo',
+    async () => {
+      await page.goto(`${base}/try/`);
+      await page.locator('.dy .dy-week i.now').waitFor({ timeout: 15000 });
+      await press('.dy .btn');
+      await page.locator('.pz-card').waitFor({ timeout: 15000 });
+      await page.evaluate(() => localStorage.removeItem('bento.web.seen'));
+      await page.goto(`${base}/try/?daily=2`);
+      await page.locator('.pz-card').waitFor({ timeout: 15000 });
+      if (await page.locator('.guide-card').count()) throw new Error('the tour is in the way');
+      if (/daily/.test(page.url())) throw new Error('the link’s ?daily stayed in the address');
+      await page.goto(`${base}/try/?design=payments`);
+      await page.locator('.ds-top').waitFor({ timeout: 15000 });
+      await page.keyboard.press('Escape');
+      await page.locator('.dy').waitFor();
+      if (await page.locator('.ds-top').count()) throw new Error('the design didn’t close');
+      await page.evaluate(() => localStorage.setItem('bento.web.seen', '1'));
+    },
+  );
+
   await step('a shared link opens its project, not the demo', async () => {
     await page.evaluate(() => localStorage.removeItem('bento.web.seen'));
     await page.goto(`${base}/try/?repo=me/tiny`);

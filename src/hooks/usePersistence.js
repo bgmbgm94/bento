@@ -121,7 +121,7 @@ export default function usePersistence({
         next.concepts = { ...(savedProgress.concepts || {}) };
         for (const [k, v] of Object.entries(prev.concepts || {}))
           next.concepts[k] = Math.max(v, next.concepts[k] || 0);
-        for (const k of ['sql', 'git', 'design', 'reviewed', 'daily'])
+        for (const k of ['sql', 'git', 'design', 'reviewed', 'daily', 'dailies'])
           next[k] = { ...(savedProgress[k] || {}), ...(prev[k] || {}) };
         next.tracks = [
           ...(prev.tracks || []),

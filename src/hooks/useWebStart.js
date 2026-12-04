@@ -1,16 +1,33 @@
 // The web version's way in (takeitapart.app/try): finishing a sign-in you came back from and picking up what you were
-// doing, or opening the project a shared link names (?repo=owner/name).
+// doing, or opening what a shared link names: a project (?repo=owner/name), a daily puzzle (?daily=12) or a system
+// design (?design=payments).
 import { useEffect, useRef, useState } from 'react';
 import { used, WEB } from '../web.js';
 import { parseRepo } from '../ui/Explore.jsx';
 
-export default function useWebStart({ askLesson, openRepo, refreshProviders }) {
+export default function useWebStart({
+  askLesson,
+  openRepo,
+  openDaily,
+  openDesign,
+  refreshProviders,
+}) {
   const ran = useRef(false);
   const [notice, setNotice] = useState(null);
   useEffect(() => {
     if (!WEB || ran.current) return;
     ran.current = true;
-    const shared = parseRepo(new URLSearchParams(location.search).get('repo') || '');
+    const asked = new URLSearchParams(location.search);
+    const shared = parseRepo(asked.get('repo') || '');
+    // a puzzle or a design someone sent: it opens there (and the tour stays out of the way: Showcase.firstVisit)
+    const daily = asked.get('daily');
+    const design = asked.get('design');
+    if (daily || design) {
+      history.replaceState(history.state, '', location.pathname);
+      used(daily ? 'from-daily' : 'from-design');
+      if (daily) openDaily(daily);
+      else openDesign(design);
+    }
     import('../web/ai.js').then(async ({ finishSignIn }) => {
       const back = await finishSignIn();
       if (!back) {

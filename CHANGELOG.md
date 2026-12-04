@@ -3,8 +3,11 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
-## Unreleased
+## 0.3.7
 
+- **A puzzle a day.** Practice opens with today's puzzle: the same one for everyone, a new one each midnight, easy one day and harder the next. Solve it and the day lights up in your week, and your streak grows. Share sends your stars and a link that opens the same puzzle for a friend.
+- **Your streak counts practice.** A day with the daily puzzle done counts, not only a day with a finished lesson.
+- **Share a system design.** When you finish one, send a link that opens the same design.
 - **System design, in Practice.** Three designs from the OpenAI loop (**Payments**, **Power grid control** and **ChatGPT**), each a live diagram that starts as the simplest thing that works. Break it on purpose (a lost reply, a dead server, 100× the traffic), see what goes wrong, pick the fix, and watch the design grow. It ends with the design in five lines, the way you'd say it in an interview. Six forces (more people, slow parts, things break, messages repeat, too much data, must agree) link each fix to the clever idea behind it.
 - **In the browser, the tour starts on something to press.** It used to open with three cards to read; most people left at the first. Now you land inside a small app, press one part, and you're looking at its real code. Six steps, not ten.
 - **The code city holds still.** Pointing at the edge of a building could make it flicker, because its caption grew and pushed the city down. The caption is now always the same height, and a lifted building keeps its place under your pointer.

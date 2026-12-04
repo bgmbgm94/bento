@@ -62,6 +62,7 @@ export const parseRepo = (input) => {
 
 export default function Explore({
   top,
+  daily,
   api,
   onOpenAt,
   onCompare,
@@ -139,6 +140,7 @@ export default function Explore({
             <p className="ex-sub">
               {t('See what every part does and how it all fits together, down to the code.')}
             </p>
+            {daily}
             {/* (on the web, where to start: three apps that open instantly, the first one lit) */}
             <div className="ex-start">
               <div className="mini-h">{t('Start here · these open instantly')}</div>

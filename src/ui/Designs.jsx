@@ -6,6 +6,8 @@ import { createPortal } from 'react-dom';
 import { DESIGNS, FORCES, diagramAt, forceById, nodeWidth } from '../designs.js';
 import { ideaById } from '../ideas.js';
 import Md from './Md.jsx';
+import { useShare } from './Daily.jsx';
+import { used } from '../web.js';
 
 export function DesignShelf({ progress, onOpen, onIdea }) {
   const [force, setForce] = useState(null);
@@ -162,6 +164,7 @@ export function DesignStudio({ design, onClose, onDone, onIdea, onLearn }) {
   const [k, setK] = useState(0);
   const [phase, setPhase] = useState('intro'); // intro | calm | broken | fixed | done
   const [tried, setTried] = useState([]); // wrong options picked on this break
+  const { copied, share } = useShare();
   useEffect(() => {
     const esc = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', esc);
@@ -329,6 +332,18 @@ export function DesignStudio({ design, onClose, onDone, onIdea, onLearn }) {
               </ol>
               <button className="rd2-big" onClick={onClose}>
                 Back to Practice
+              </button>
+              <button
+                className="chip ds-share"
+                onClick={() => {
+                  used('design-share');
+                  share(
+                    `System design: ${design.title}. I broke it ${N} ways and fixed it.`,
+                    `https://takeitapart.app/try/?design=${design.id}`,
+                  );
+                }}
+              >
+                {copied ? 'Copied' : 'Share this design'}
               </button>
               <button
                 className="link"

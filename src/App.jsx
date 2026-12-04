@@ -48,6 +48,8 @@ import FindBar from './ui/FindBar.jsx';
 import Home from './ui/Home.jsx';
 import WebStart from './ui/WebStart.jsx';
 import Showcase, { firstVisit } from './ui/Showcase.jsx';
+import { dailyNo, streakOf } from './daily.js';
+import { DailyCard } from './ui/Daily.jsx';
 import useWebStart from './hooks/useWebStart.js';
 import Icon from './ui/Icons.jsx';
 import Ideas from './ui/Ideas.jsx';
@@ -76,22 +78,8 @@ const activityByDay = (ls, words = {}) => {
   Object.values(words).forEach((w) => add(w.at));
   return byDay;
 };
-// days in a row (ending today or yesterday) with at least one finished lesson
-const streakOf = (ls) => {
-  const days = new Set(
-    ls
-      .filter((l) => !l.builtin && l.status === 'done' && l.createdAt)
-      .map((l) => new Date(l.createdAt).toDateString()),
-  );
-  let streak = 0;
-  const date = new Date();
-  if (!days.has(date.toDateString())) date.setDate(date.getDate() - 1);
-  while (days.has(date.toDateString())) {
-    streak++;
-    date.setDate(date.getDate() - 1);
-  }
-  return streak;
-};
+// (a design a sent link asked for: Practice opens it once)
+const webOpen = { design: null };
 
 export default function App() {
   const [lessons, setLessons] = useState(
@@ -324,6 +312,14 @@ export default function App() {
   const webNotice = useWebStart({
     askLesson,
     openRepo,
+    openDaily: (n) => {
+      const sent = dailyNo(n);
+      if (sent) openPuzzle(sent.puzzle);
+    },
+    openDesign: (id) => {
+      webOpen.design = id;
+      setViewRaw('puzzles');
+    },
     refreshProviders: () => api.providers().then(setProviders),
   });
   const setView = (v) => {
@@ -805,7 +801,7 @@ export default function App() {
             }}
             stats={{
               days: activityByDay(lessons, progress.words),
-              streak: streakOf(lessons),
+              streak: streakOf(lessons, progress),
               lessons: lessons.filter((l) => !l.builtin && l.status === 'done').length,
               ideas: Object.keys(readIds).length,
               words: Object.keys(progress.words || {}).length,
@@ -937,6 +933,9 @@ export default function App() {
             races={RACE_LESSONS}
             onRace={openLesson}
             progress={progress}
+            lessons={lessons}
+            openDesign={webOpen.design}
+            onDesignOpened={() => (webOpen.design = null)}
             onOpen={openPuzzle}
             onRound={openRound}
             onRoundAt={(round, k) => {
@@ -984,6 +983,11 @@ export default function App() {
         {view === 'explore' && (
           <Explore
             top={trailBar()}
+            daily={
+              WEB ? (
+                <DailyCard slim progress={progress} lessons={lessons} onOpen={openPuzzle} />
+              ) : null
+            }
             api={api}
             onOpenAt={openRepoAt}
             onOpenSite={openSite}
@@ -1039,6 +1043,7 @@ export default function App() {
               findWild,
               goStop,
               knownWordSet,
+              lessons,
               linkRange,
               newScratch,
               noteFlash,

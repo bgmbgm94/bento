@@ -25,6 +25,8 @@ import Md from './Md.jsx';
 import { RoundsShelf, Think } from './Rounds.jsx';
 import { DesignShelf, DesignStudio } from './Designs.jsx';
 import { THINK } from '../think.js';
+import { DailyCard } from './Daily.jsx';
+import { DESIGNS } from '../designs.js';
 
 const starsOf = (rec) => (rec?.s || []).filter(Boolean).length;
 
@@ -32,10 +34,13 @@ const starsOf = (rec) => (rec?.s || []).filter(Boolean).length;
 /**
  * @param {{ progress?: Record<string, any>, onOpen: (puzzle: any) => void, onRound?: (round: any) => void, onRoundAt?: (round: any, k: number) => void, onIdeas?: () => void,
  *   onIdea?: (idea: any) => void, races?: any[], onRace?: (race: any) => void, onDesignDone?: (id: string) => void,
- *   onLearn?: (skill: string, kind: 'shaky' | 'solid', what?: string) => void }} props
+ *   onLearn?: (skill: string, kind: 'shaky' | 'solid', what?: string) => void, lessons?: any[], openDesign?: string, onDesignOpened?: () => void }} props
  */
 export default function Puzzles({
   progress = {},
+  lessons = [],
+  openDesign,
+  onDesignOpened,
   onOpen,
   onRound,
   onRoundAt,
@@ -53,10 +58,19 @@ export default function Puzzles({
   const got = PUZZLES.reduce((s, p) => s + starsOf(done[p.id]), 0);
   const [compass, setCompass] = useState(false);
   const [design, setDesign] = useState(null);
+  // a link someone sent (?design=payments) opens that design, once
+  useEffect(() => {
+    const sent = DESIGNS.find((d) => d.id === openDesign);
+    if (!sent) return;
+    setDesign(sent);
+    onDesignOpened?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when Practice opens
+  }, []);
   const next = PUZZLES.find((p) => starsOf(done[p.id]) < 3) || PUZZLES[0];
   return (
     <div className="ideas puzzles">
       <div className="ideas-inner pz-inner">
+        <DailyCard progress={progress} lessons={lessons} onOpen={onOpen} />
         <div className="hello">{t('LeetCode, from the top down')}</div>
         <h1 className="home-h">{tx('Puzzles that *scale*.')}</h1>
         <div className="pz-hero">
@@ -457,7 +471,16 @@ async function measureBase(p, which) {
   return baseline.get(k);
 }
 
-export function PuzzlePanel({ lesson, rec, getCode, setPuzzleCode, onResult, pyReady, onOpenUrl }) {
+export function PuzzlePanel({
+  lesson,
+  rec,
+  getCode,
+  setPuzzleCode,
+  onResult,
+  pyReady,
+  onOpenUrl,
+  foot,
+}) {
   const puzzle = puzzleById(lesson.puzzle);
   const [phase, setPhase] = useState(null); // null | { lane } | 'done'
   const [res, setRes] = useState(null);
@@ -584,6 +607,7 @@ export function PuzzlePanel({ lesson, rec, getCode, setPuzzleCode, onResult, pyR
       )}
       {busy && <Race puzzle={puzzle} lane={phase.lane} />}
       {res && <Results puzzle={puzzle} result={res} />}
+      {foot}
       {party > 0 && (
         <div className="confetti" key={party}>
           {Array.from({ length: 18 }, (_, i) => (

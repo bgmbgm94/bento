@@ -3,6 +3,7 @@
 // writing it: each line of its reply is one block (NDJSON), which ndjsonParser reads and applyBlock (src/lesson.js)
 // adds to the lesson, so the screen shows every paragraph, the code and the quiz as they arrive.
 // If your AI can't answer (a usage limit, signed out), askLesson quietly asks your other one when that's on.
+import { noteDaily } from '../daily.js';
 import { useState, useMemo, useCallback } from 'react';
 import { altOf } from '../ai.js';
 import { api } from '../bridge.js';
@@ -119,13 +120,18 @@ export default function useLessons({
     setProgress((prev) => {
       const old = prev.puzzles?.[pid] || {};
       const stars = [0, 1, 2].map((k) => !!(old.s?.[k] || result.s[k]));
-      return {
-        ...prev,
-        puzzles: {
-          ...(prev.puzzles || {}),
-          [pid]: { ...old, s: stars, label: result.label || old.label, at: Date.now() },
+      // (and if it's today's puzzle and it works, today is done: daily.js)
+      return noteDaily(
+        {
+          ...prev,
+          puzzles: {
+            ...(prev.puzzles || {}),
+            [pid]: { ...old, s: stars, label: result.label || old.label, at: Date.now() },
+          },
         },
-      };
+        pid,
+        result.s,
+      );
     });
     if (result.s.every(Boolean)) award(current, 'challenge');
   };
