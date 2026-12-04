@@ -6,7 +6,7 @@
 //   /how/<slug>/             how a popular open-source project works (scripts/pages/repos.mjs, written by hand)
 //
 // plus an index page for each, and site/sitemap.xml. The pages are plain HTML with no script of their own; the
-// drawings are Bento's own (ui/IdeaArt.jsx, PatternArt in ui/Puzzles.jsx), rendered here to SVG. Each page ends in
+// drawings are Bento's own (ui/IdeaArt.jsx, ui/PatternArt.jsx), rendered here to SVG. Each page ends in
 // a link that opens the same thing in the browser version, where the code runs.
 //
 //   node scripts/build-pages.mjs            write the pages into site/
@@ -294,7 +294,7 @@ async function drawings() {
   });
   try {
     const { IdeaArt } = await vite.ssrLoadModule('/src/ui/IdeaArt.jsx');
-    const { PatternArt } = await vite.ssrLoadModule('/src/ui/Puzzles.jsx');
+    const { PatternArt } = await vite.ssrLoadModule('/src/ui/PatternArt.jsx');
     const svg = (component, kind) =>
       renderToStaticMarkup(createElement(component, { kind, big: true })).replace(
         'aria-hidden="true"',

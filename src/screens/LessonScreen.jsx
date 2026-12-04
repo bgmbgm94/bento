@@ -3,7 +3,7 @@ import { addWord } from '../progress.js';
 
 import { useStoryWidth, useTutor } from '../hooks/index.js';
 import Desk from '../ui/Desk.jsx';
-import { PuzzleEnd, PuzzlePanel } from '../ui/Puzzles.jsx';
+import { PuzzleEnd, PuzzlePanel } from '../ui/PuzzlePanel.jsx';
 import { DailyDone } from '../ui/Daily.jsx';
 import { RoundPanel } from '../ui/Rounds.jsx';
 import { isShaky, noteLearning } from '../learner.js';
