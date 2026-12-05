@@ -3,7 +3,7 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
-## Unreleased
+## 0.3.8
 
 - **The whole interview loop.** Practice now covers the rounds where you talk. **Behavioral:** nine stories in four boxes (situation, task, action, result). Bento times each one and says what's missing: too long, all "we" and no "I", no number in the result. **Deep dive:** seven questions about something you built, in the order interviewers go deeper. Pick a project Bento has taken apart and the questions name its real files.
 - **Say it out loud.** Every answer can be practised against a clock, with your notes hidden unless you peek. When you stop, you see what they'd ask next, and you say how it went. Nothing is recorded.
