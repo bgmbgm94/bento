@@ -3,9 +3,9 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
-## Unreleased
+## 0.3.9
 
-- **Honest about what it can read.** Taking a project apart without an AI used to guess, and say the guess as fact. Now it knows about 40 more languages (Nim, Haskell, OCaml, Erlang, Clojure and more), names the project's real main language, and when it can't follow a language's imports it says so and draws the project by folder.
+- **Honest about what it can read.** Taking a project apart without an AI used to guess, and say the guess as fact. Now it knows about 40 more languages (Objective-C, Nim, Haskell, OCaml, Erlang and more), names the project's real main language, and when it can't follow a language's imports it says so and draws the project by folder.
 - **No invented parts.** A command-line tool is no longer drawn with a screen and a server. A part only shows up when the project has real evidence of it.
 - **Other people's code isn't yours.** Libraries copied into a project, and generated files, are left out of "Worth a look" and the list of tools.
 - **Fewer words.** A file Bento knows nothing about now says nothing, where it used to say "Part of the inner workings". "Worth a look" states what was measured (the longest file, the one most others import) and stops there.
