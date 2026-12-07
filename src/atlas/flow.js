@@ -2,7 +2,7 @@
 // screens or a real server is drawn as you → its layers → its outside tools; anything else (a library, a command-line
 // tool, a compiler) is drawn as its biggest folders, or, all in one folder, its main files, because file names and
 // imports can't tell how its parts talk to each other.
-import { projectParts, areaOf, displayName, guessRole, fmtN } from './analyze.js';
+import { projectParts, areaOf, guessRole, fmtN } from './analyze.js';
 
 /**
  * @typedef {{ p: string, lang?: string | null, lines?: number, used?: number, entry?: boolean, layer?: string,
@@ -15,13 +15,14 @@ import { projectParts, areaOf, displayName, guessRole, fmtN } from './analyze.js
 const code = (f) =>
   !!f.lang && f.sub !== 'docs' && f.sub !== 'tests' && f.layer !== 'support' && !f.vendored;
 // (a file that only passes things on, or a drawer of helpers, says less about it than the files that do the work)
-const HELPER = /^(index|main|mod|lib|utils?|helpers?|common|constants?|types?|errors?|__init__)$/;
+const HELPER =
+  /^(index|main|mod|lib|utils?|helpers?|common|constants?|types?|typings?|errors?|exceptions?|globals?|compat|_compat|version|__init__)$/;
 /** @param {FileFact} f */
 const weight = (f) => {
   const base = (f.p.split('/').pop() || '').replace(/\.[^.]+$/, '').toLowerCase();
   if ((f.lines || 0) < 25) return f.lines || 0;
   const w = (f.used || 0) * 1000 + (f.lines || 0) + (f.entry ? 2000 : 0);
-  return HELPER.test(base) ? w / 4 : w;
+  return HELPER.test(base) ? w / 12 : w;
 };
 /** @param {FileFact[]} files */
 const mainFiles = (files, n = 4) =>
@@ -35,6 +36,14 @@ const plainName = (s) => {
     .replace(/[-_.]+/g, ' ')
     .trim();
   return w.charAt(0).toUpperCase() + w.slice(1);
+};
+/** a file's name on a box: a package's own file (__init__.py, index.js, mod.rs) is named after its folder @param {string} p */
+const boxName = (p) => {
+  const parts = p.split('/');
+  const file = parts.pop() || '';
+  const base = file.replace(/\.[^.]+$/, '');
+  if (/^(__init__|__main__|index|mod)$/i.test(base) && parts.length) return plainName(parts.pop());
+  return plainName(base) || file;
 };
 
 /**
@@ -131,11 +140,15 @@ function fileNodes(files) {
   const top = mainFiles(files, 4);
   if (!top.length)
     return [{ id: 'project', label: 'The project', kind: 'part', does: 'Its files', term: '' }];
-  return top.map((p) => {
+  const names = top.map(boxName);
+  return top.map((p, i) => {
     const f = files.find((x) => x.p === p);
+    // two files with the same name (app.py and sansio/app.py): the later one says which folder it's in
+    const twin = names.indexOf(names[i]) !== i;
+    const dir = p.split('/').slice(-2, -1)[0];
     return {
       id: `f-${p}`,
-      label: plainName(displayName(p).split('/').pop()) || p.split('/').pop(),
+      label: twin && dir ? `${plainName(dir)} ${names[i].toLowerCase()}` : names[i],
       kind: 'part',
       does: guessRole(f) || `${fmtN(f.lines || 0)} lines`,
       term: p.split('/').pop(),
