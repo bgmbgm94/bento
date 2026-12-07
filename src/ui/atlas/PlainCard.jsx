@@ -8,8 +8,8 @@ export function PlainCard({ atlas, onExplain }) {
   return (
     <div className="plain-card">
       <span>
-        <b>Read from the code itself.</b>
-        An AI can tell its story.
+        <b>A quick map, no AI.</b>
+        Made from file names, sizes and imports.
       </span>
       <button
         className="btn"

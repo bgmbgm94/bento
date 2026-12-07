@@ -4,7 +4,10 @@
 import { tap } from '../platform.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BY_ID } from '../atlas/catalog.js';
-import { LAYER, projectParts, areaOf, displayName, guessRole, fmtN } from '../atlas/analyze.js';
+import { LAYER } from '../atlas/analyze.js';
+import { fallbackFlow } from '../atlas/flow.js';
+
+export { fallbackFlow };
 import Brand from './Brand.jsx';
 import Md from './Md.jsx';
 
@@ -29,111 +32,6 @@ const KIND = {
     </g>,
   ],
 };
-
-// A sensible picture before the model has spoken: you → the layers this repo has → its outside tools. Each part
-// lists its main files, so pressing it leads somewhere. A project that's all one layer (a library, a tool, a kernel)
-// would be one box; it gets its biggest folders instead, or, all in one folder, its main files.
-const code = (f) => f.lang && f.sub !== 'docs' && f.sub !== 'tests' && f.layer !== 'support';
-// (a file that only passes things on, or a drawer of helpers, says less about it than the files that do the work)
-const HELPER = /^(index|main|mod|lib|utils?|helpers?|common|constants?|types?|errors?|__init__)$/;
-const weight = (f) => {
-  const base = (f.p.split('/').pop() || '').replace(/\.[^.]+$/, '').toLowerCase();
-  if ((f.lines || 0) < 25) return f.lines || 0;
-  const w = (f.used || 0) * 1000 + (f.lines || 0) + (f.entry ? 2000 : 0);
-  return HELPER.test(base) ? w / 4 : w;
-};
-const mainFiles = (files, n = 4) =>
-  [...files]
-    .sort((a, b) => weight(b) - weight(a))
-    .slice(0, n)
-    .map((f) => f.p);
-const plainName = (s) => {
-  const w = String(s)
-    .replace(/[-_.]+/g, ' ')
-    .trim();
-  return w.charAt(0).toUpperCase() + w.slice(1);
-};
-export function fallbackFlow(facts, tools) {
-  const files = facts.files.filter(code);
-  const has = (l) => files.some((f) => f.layer === l);
-  const app = has('ui') || has('server');
-  const nodes = [
-    app
-      ? { id: 'you', label: 'You', kind: 'person', does: 'Use the app', term: 'user' }
-      : { id: 'you', label: 'You', kind: 'person', does: 'Build on it', term: 'developer' },
-  ];
-  const layers = [
-    ['ui', 'What you see', 'Shows screens and buttons', 'front end'],
-    ['server', 'The front door', 'Takes requests in', 'server'],
-    ['logic', 'The brains', 'Does the real work', 'business logic'],
-    ['data', 'Memory', 'Remembers things', 'data layer'],
-  ].filter(([id]) => has(id));
-  const split = layers.length === 1 ? splitOne(files) : null;
-  if (split) nodes.push(...split);
-  else
-    for (const [id, label, does, term] of layers)
-      nodes.push({
-        id,
-        label,
-        kind: id === 'data' ? 'store' : 'part',
-        does,
-        term,
-        layer: id,
-        files: mainFiles(files.filter((f) => f.layer === id)),
-      });
-  const edges = split
-    ? split.map((n) => ({ from: 'you', to: n.id }))
-    : nodes.slice(1).map((n, i) => ({ from: nodes[i].id, to: n.id }));
-  const last = nodes[nodes.length - 1].id;
-  tools
-    .filter((t) =>
-      ['db', 'auth', 'pay', 'ai', 'mail', 'bot', 'files', 'host', 'api'].includes(t.cat),
-    )
-    .slice(0, 3)
-    .forEach((term) => {
-      nodes.push({
-        id: `t-${term.id}`,
-        label: term.name,
-        kind: 'outside',
-        stack: term.id,
-        does: term.what.split(/[.,:]/)[0].slice(0, 44),
-        term: term.cat,
-      });
-      edges.push({
-        from: nodes.find((n) => n.id === 'server') ? 'server' : last,
-        to: `t-${term.id}`,
-      });
-    });
-  return { nodes, edges, fallback: true };
-}
-// the one layer, as its parts: folders if it has several, else its main files
-function splitOne(files) {
-  const areas = projectParts({ files }, 5).filter((a) => a.files > 1);
-  if (areas.length >= 2)
-    return areas.slice(0, 4).map((a) => ({
-      id: `a-${a.area}`,
-      label: plainName(a.area.split('/').pop()),
-      kind: 'part',
-      does: `${a.files} files, ${fmtN(a.lines)} lines`,
-      term: `${a.area}/`,
-      layer: a.top?.layer || 'logic',
-      files: mainFiles(files.filter((f) => areaOf(f.p) === a.area)),
-    }));
-  const top = mainFiles(files, 4);
-  if (top.length < 2) return null;
-  return top.map((p) => {
-    const f = files.find((x) => x.p === p);
-    return {
-      id: `f-${p}`,
-      label: plainName(displayName(p).split('/').pop()),
-      kind: 'part',
-      does: guessRole(f),
-      term: p.split('/').pop(),
-      layer: f.layer || 'logic',
-      files: [p],
-    };
-  });
-}
 
 function layout(flow, width) {
   const nodes = flow.nodes.slice(0, 10);
@@ -339,7 +237,7 @@ export default function BigPicture({
                   .map((f) => (
                     <button key={f} className="file-chip" onClick={() => onOpen(f)}>
                       {f}
-                      <span>{role(f)}</span>
+                      {role(f) && <span>{role(f)}</span>}
                     </button>
                   ))}
               </div>

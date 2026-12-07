@@ -263,7 +263,7 @@ export function Drawer({
           </div>
         )}
         <div className="dr-path">{p}</div>
-        <h3 className="dr-role">{role(p)}</h3>
+        {role(p) && <h3 className="dr-role">{role(p)}</h3>}
         <div className="dr-meta">
           {file.lang && (
             <>

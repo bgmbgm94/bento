@@ -151,8 +151,37 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
     setCopied(t);
     setTimeout(() => setCopied(null), 1400);
   };
+  // step 1: whether to use the AI Bento found, said with a button (null: nothing said, so nothing changes). Some
+  // people have an AI signed in that they don't want Bento to use, like a work account.
+  const [useAI, setUseAI] = useState(/** @type {boolean | null} */ (null));
+  // AI switched off earlier (here or in Settings): this screen still sees the real AIs, and picking one turns it on
+  const wasOff = !!settings.noAI;
+  const teaches = anyModel && (useAI ?? !wasOff);
+  // step 1's main button and Enter do the same: with an AI ready, that's using it
+  // Pressed before the look is over (or after it failed), the button reads "Continue without AI": that's a choice
+  // too, so an AI found a moment later isn't used behind the person's back.
+  const next1 = () => {
+    if (anyModel) setUseAI(true);
+    else if (!scan) setUseAI(false);
+    setStep(2);
+  };
   const finish = (go) => {
-    setSettings({ onboarded: true, level, lang, interests, model, voice });
+    setSettings({
+      onboarded: true,
+      level,
+      lang,
+      interests,
+      model,
+      voice,
+      ...(useAI != null && { noAI: !useAI }),
+    });
+    // (told to the Mac now, before onDone looks for AIs again, so that look already leaves them out)
+    if (useAI != null)
+      api.setPrefs?.({
+        voice: voice || 'English',
+        fallback: !!settings.autoFallback,
+        noAI: !useAI,
+      });
     onDone(go);
   };
   const [more, setMore] = useState(false); // step 1: the other AIs, folded away once one is ready
@@ -180,7 +209,8 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
       if (e.key === 'Enter' && !/^(BUTTON|A)$/.test(e.target?.tagName || '')) {
         e.preventDefault();
         if (step === 0) setStep(1);
-        else if (step === 1 || step === 2) setStep(step + 1);
+        else if (step === 1) next1();
+        else if (step === 2) setStep(3);
         else finish(pick);
       }
       if (e.key === 'Escape' && step > 0) {
@@ -190,8 +220,8 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- these are everything finish() reads
-  }, [step, pick, level, lang, interests, model, voice]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- these are everything finish() and next1() read
+  }, [step, pick, level, lang, interests, model, voice, useAI, anyModel, settings.autoFallback]);
   const teacher =
     PROVIDERS.find((p) => p.id === model.split(':')[0])?.models.find((m) => m.id === model)
       ?.label || readyAIs[0]?.name;
@@ -290,7 +320,9 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
                 )}
               </h2>
               <p className="onb-sub small">
-                Bento teaches with the plan you already pay for. Nothing to set up.
+                {wasOff
+                  ? 'AI is off in Bento right now. Turn it on to teach with this plan.'
+                  : 'Bento teaches with the plan you already pay for. Nothing to set up.'}
               </p>
             </>
           )}
@@ -500,9 +532,23 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
                 {scanning ? 'Looking…' : 'Look again'}
               </button>
             </span>
-            <button className="onb-go small" onClick={() => setStep(2)}>
-              {anyModel ? 'Continue' : 'Continue without AI'} <span>→</span>
-            </button>
+            <span className="onb-tools">
+              {anyModel && (
+                <button
+                  className="btn ghost"
+                  onClick={() => {
+                    setUseAI(false);
+                    setStep(2);
+                  }}
+                >
+                  {wasOff ? 'Keep AI off' : 'Continue without AI'}
+                </button>
+              )}
+              <button className="onb-go small" onClick={next1}>
+                {anyModel ? (wasOff ? 'Turn AI on' : 'Continue') : 'Continue without AI'}{' '}
+                <span>→</span>
+              </button>
+            </span>
           </div>
         </div>
       )}
@@ -623,7 +669,7 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
           <div className="onb-k">all set</div>
           <h2>Where do you want to start?</h2>
           <p className="onb-recap">
-            {anyModel ? (
+            {teaches ? (
               <>
                 Teaching with <b>{teacher}</b>
               </>

@@ -21,7 +21,7 @@ const TIPS = {
   atlas: [
     [
       '.bigpic',
-      'This is the whole app as one picture. Click any part to see what it does and the real word for it.',
+      'This is the whole project as one picture. Click any part to see what it does and the real word for it.',
     ],
     [
       '.ab-nav',

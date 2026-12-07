@@ -227,4 +227,337 @@ fs.rmSync(root, { recursive: true, force: true });
   );
   fs.rmSync(dir, { recursive: true, force: true });
 }
+// what the reading says about projects it can't follow as well: other languages, command-line tools, big samples
+{
+  const { analyzeFiles, pickFiles } = require('../electron/atlas-core.cjs');
+  const { guessRole, measuredHotspots, mainLanguage, mapNote } =
+    await import('../src/atlas/analyze.js');
+  const { fallbackFlow } = await import('../src/atlas/flow.js');
+  /** @param {Record<string, string>} files */
+  const read = (name, files) =>
+    analyzeFiles({
+      all: Object.keys(files),
+      read: (p) => files[p] ?? null,
+      root: `/x/${name}`,
+      name,
+    });
+  const lines = (n, line = 'x = 1') => Array.from({ length: n }, () => line).join('\n');
+
+  // a compiler written in Nim, with a C library copied in and its docs' generated pages
+  const nimFiles = {
+    'readme.md': '# Nim',
+    'lib/wrappers/linenoise/linenoise.c': lines(1300, 'int x = 1;'),
+    'lib/wrappers/linenoise/linenoise.h': lines(60, 'int x;'),
+    'lib/nimbase.h': lines(200, '#define X 1'),
+    'doc/nimdoc.css': lines(400, 'a { color: red }'),
+    'nimdoc/testproject/expected/index.html': lines(300, '<p>x</p>'),
+    'nimdoc/testproject/expected/theindex.html': lines(300, '<p>x</p>'),
+    'tools/dochack/dochack.nim': lines(200),
+    'lib/wrappers/openssl.nim': lines(900),
+  };
+  for (let i = 0; i < 30; i++) nimFiles[`compiler/part${i}.nim`] = lines(300 + i * 10);
+  for (let i = 0; i < 12; i++) nimFiles[`lib/pure/mod${i}.nim`] = lines(200);
+  const nim = read('nim', nimFiles);
+  const nimBy = Object.fromEntries(nim.files.map((f) => [f.p, f]));
+  check(
+    'Nim files are read as Nim',
+    nimBy['compiler/part0.nim']?.lang === 'Nim',
+    nimBy['compiler/part0.nim'],
+  );
+  check('a Nim project’s main language is Nim', mainLanguage(nim) === 'Nim', nim.langs);
+  check(
+    'a Nim project says its picture is a map by folder',
+    /can’t follow Nim imports/.test(mapNote(nim)),
+    mapNote(nim),
+  );
+  const nimStack = detectStack(nim).map((s) => s.id);
+  check(
+    'a compiler’s doc styles don’t make it “built with plain CSS”',
+    !nimStack.includes('cssmod'),
+    nimStack,
+  );
+  check(
+    'copied-in C code is marked vendored',
+    nimBy['lib/wrappers/linenoise/linenoise.c']?.vendored === true,
+    nimBy['lib/wrappers/linenoise/linenoise.c'],
+  );
+  check('the project’s own C header is not vendored', !nimBy['lib/nimbase.h']?.vendored);
+  check(
+    'a wrapper written in the project’s own language is its own code',
+    nimBy['lib/wrappers/openssl.nim'] && !nimBy['lib/wrappers/openssl.nim'].vendored,
+    nimBy['lib/wrappers/openssl.nim'],
+  );
+  const nimHot = measuredHotspots(nim).map((h) => h.p);
+  check(
+    'copied-in code is never a hot spot',
+    !nimHot.includes('lib/wrappers/linenoise/linenoise.c'),
+    nimHot,
+  );
+  check(
+    'a long file is a plain fact, not a guess about how it’s written',
+    measuredHotspots(nim).every((h) => !/probably|hard to read|several jobs/i.test(h.md)),
+    measuredHotspots(nim).map((h) => h.md),
+  );
+  check(
+    'generated doc pages are not “what you see”',
+    nim.files.every((f) => f.layer !== 'ui'),
+    nim.files.filter((f) => f.layer === 'ui').map((f) => f.p),
+  );
+  const nimFlow = fallbackFlow(nim, []);
+  check(
+    'a compiler is drawn by its folders',
+    nimFlow.nodes.some((n) => n.term === 'compiler/') &&
+      !nimFlow.nodes.some((n) => ['ui', 'server'].includes(n.id)),
+    nimFlow.nodes.map((n) => n.label),
+  );
+
+  // a project whose own code lives in deps/ is still its own
+  const inDeps = read('indeps', {
+    'deps/core/a.c': lines(900, 'int a;'),
+    'deps/core/b.c': lines(400, 'int b;'),
+    'main.c': lines(30, 'int m;'),
+  });
+  check(
+    'code is only called vendored while it’s a small part of the project',
+    inDeps.files.every((f) => !f.vendored) &&
+      measuredHotspots(inDeps).some((h) => h.p === 'deps/core/a.c'),
+    inDeps.files.map((f) => [f.p, f.vendored]),
+  );
+
+  // a Go command-line tool with one HTML report template
+  const cli = read('tool', {
+    'go.mod': 'module example.com/tool\n\nrequire github.com/spf13/cobra v1.8.0\n',
+    'cmd/tool/main.go':
+      'package main\n\nimport "example.com/tool/internal/report"\n\nfunc main() { report.Run() }\n',
+    'cli/flags.go': 'package cli\n\nfunc Flags() {}\n',
+    'cli/root.go': 'package cli\n\nfunc Root() {}\n',
+    'internal/report/report.go': `package report\n\n${lines(120, '// x')}\nfunc Run() {}\n`,
+    'internal/report/table.go': 'package report\n\nfunc Table() {}\n',
+    'internal/scan/scan.go': `package scan\n\n${lines(200, '// x')}\n`,
+    'internal/scan/walk.go': 'package scan\n\nfunc Walk() {}\n',
+    'templates/report.html': '<html><body>{{.}}</body></html>\n',
+    'main.go': 'package main\n\nfunc main() {}\n',
+  });
+  const cliFlow = fallbackFlow(
+    cli,
+    detectStack(cli).filter((t) => !t.workshop),
+  );
+  const labels = cliFlow.nodes.map((n) => n.label);
+  check(
+    'a command-line tool gets no invented “front end” or “server”',
+    !cliFlow.nodes.some((n) => ['ui', 'server'].includes(n.id)) &&
+      !labels.some((l) => /what you see|front door|server/i.test(l)),
+    labels,
+  );
+  check(
+    'one HTML template doesn’t make a screen layer',
+    cli.files.every((f) => f.layer !== 'ui' && f.layer !== 'server'),
+    cli.files.map((f) => [f.p, f.layer]),
+  );
+  check(
+    'a command-line tool is drawn by its folders',
+    cliFlow.nodes.some((n) => n.term === 'internal/'),
+    cliFlow.nodes.map((n) => n.term),
+  );
+  // ...while a web app with real screens and routes keeps both
+  check(
+    'a Next.js app keeps its screens and its doors',
+    F.files.some((f) => f.layer === 'ui') && F.files.some((f) => f.layer === 'server'),
+  );
+
+  check(
+    'a file whose name says nothing gets no made-up job',
+    guessRole({ p: 'src/engine.go', lang: 'Go', layer: 'logic', lines: 300, used: 0 }) === '' &&
+      guessRole({ p: 'cmd/serve.go', lang: 'Go', layer: 'server', lines: 30, used: 0 }) === '' &&
+      guessRole({ p: 'web/panel.html', lang: 'HTML', layer: 'ui', lines: 30, used: 0 }) === '',
+  );
+  check(
+    'a file whose name does say gets its job',
+    guessRole({
+      p: 'src/components/Nav.tsx',
+      lang: 'TypeScript',
+      layer: 'ui',
+      lines: 30,
+      used: 1,
+    }) !== '',
+  );
+
+  // "no tests" only when Bento read every file, in a language whose tests it knows how to find
+  const untested = {
+    files: Array.from({ length: 12 }, (_, i) => ({
+      p: `src/f${i}.js`,
+      lang: 'JavaScript',
+      layer: 'logic',
+      lines: 40,
+      used: 0,
+      imp: [],
+    })),
+    langs: { JavaScript: 480 },
+    totals: { files: 12, lines: 480, code: 12 },
+    cycles: [],
+    sig: { npm: {} },
+  };
+  const kinds = (facts) => measuredHotspots(facts).map((h) => h.kind);
+  check(
+    'a small untested project says no test files were found',
+    kinds({ ...untested, readOf: 12 }).includes('tests'),
+  );
+  check(
+    '“no tests” is never said of a sample',
+    !kinds({ ...untested, readOf: 5000 }).includes('tests'),
+  );
+  check(
+    '“no tests” is never said of a language Bento doesn’t know (Rust keeps tests inside the code)',
+    !kinds({ ...untested, langs: { Rust: 480 }, readOf: 12 }).includes('tests'),
+  );
+
+  // GitHub's main language is only used when Bento read no code it can follow, and never a notebook or a style sheet
+  const notebook = read('nb', {
+    'train.py': 'import torch\nfrom model import Net\n',
+    'model.py': `import torch\n\n${lines(80)}\nclass Net: pass\n`,
+    'notebooks/explore.ipynb': '{"cells": []}',
+  });
+  check(
+    'a Python project GitHub calls “Jupyter Notebook” is Python, with no “can’t follow” note',
+    mainLanguage(notebook, 'Jupyter Notebook') === 'Python' &&
+      mapNote(notebook, 'Jupyter Notebook') === '',
+    [mainLanguage(notebook, 'Jupyter Notebook'), mapNote(notebook, 'Jupyter Notebook')],
+  );
+  check(
+    'a TypeScript project GitHub calls “SCSS” is TypeScript',
+    mainLanguage({ langs: { TypeScript: 900, CSS: 4000 } }, 'SCSS') === 'TypeScript' &&
+      mapNote({ langs: { TypeScript: 900, CSS: 4000 } }, 'SCSS') === '',
+  );
+  check(
+    'a C project whose docs site makes GitHub say JavaScript is still C, with the folder-map note',
+    mainLanguage({ langs: { C: 20000 } }, 'JavaScript') === 'C' &&
+      /C imports/.test(mapNote({ langs: { C: 20000 } }, 'JavaScript')),
+    [
+      mainLanguage({ langs: { C: 20000 } }, 'JavaScript'),
+      mapNote({ langs: { C: 20000 } }, 'JavaScript'),
+    ],
+  );
+  check(
+    'a page-only project gets no "can’t follow HTML imports" note',
+    mapNote({ langs: { HTML: 40 } }, 'HTML') === '' &&
+      mapNote({ langs: { HTML: 40 } }, null) === '',
+    mapNote({ langs: { HTML: 40 } }, 'HTML'),
+  );
+  check(
+    'the picture never throws on a project with nothing in it',
+    fallbackFlow({}, []).nodes.length >= 2 && fallbackFlow({ files: [] }).nodes.length >= 2,
+  );
+  check(
+    'a Python project with its own C helpers is still Python when GitHub says “Cython”',
+    mainLanguage({ langs: { Python: 900, C: 300 } }, 'Cython') === 'Python',
+  );
+  check(
+    'a language Bento doesn’t know is still named from GitHub, alias and all',
+    mainLanguage({ langs: { Shell: 40 } }, 'Pony') === 'Pony' &&
+      /can’t follow Pony imports/.test(mapNote({ langs: { Shell: 40 } }, 'Pony')) &&
+      mainLanguage({ langs: {} }, 'Cuda') === 'CUDA' &&
+      mainLanguage({ langs: { Python: 10 } }, 'Makefile') === 'Python',
+  );
+
+  // a project whose real code lives in wrappers/ or external/, big enough to be sampled: still its own code,
+  // whatever share of the sample its tests and examples take
+  for (const home of ['wrappers/engine', 'external/engine']) {
+    const paths = ['readme.md', 'main.c'];
+    for (let i = 0; i < 300; i++) paths.push(`${home}/f${i}.cpp`);
+    for (let i = 0; i < 200; i++) paths.push(`tests/t${i}.cpp`);
+    for (let i = 0; i < 200; i++) paths.push(`examples/e${i}.cpp`);
+    const facts = analyzeFiles({
+      all: paths,
+      read: (p) => (p.endsWith('.md') ? '# x' : lines(40, 'int x;')),
+      root: `/x/${home}`,
+      name: 'engine',
+      max: 300,
+    });
+    const inHome = facts.files.filter((f) => f.p.startsWith(`${home}/`));
+    check(
+      `own code in ${home}/ isn’t hidden as copied in, even in a sample`,
+      facts.readOf > facts.files.length &&
+        inHome.length >= 150 &&
+        inHome.every((f) => !f.vendored) &&
+        facts.langs['C++'] > 0,
+      [facts.files.length, inHome.length, inHome.filter((f) => f.vendored).length, facts.langs],
+    );
+  }
+
+  // a one-page site keeps its page: index.html alone, or with one script
+  const pageOnly = read('page', { 'index.html': lines(40, '<p>hello</p>') });
+  const pageFlow = fallbackFlow(pageOnly, detectStack(pageOnly));
+  check(
+    'index.html alone is a screen, drawn as one',
+    pageOnly.files.some((f) => f.layer === 'ui') && pageFlow.nodes.some((n) => n.id === 'ui'),
+    [pageOnly.files.map((f) => [f.p, f.layer]), pageFlow.nodes.map((n) => n.id)],
+  );
+  const pageApp = read('page2', {
+    'index.html': '<html><body><script src="app.js"></script></body></html>\n',
+    'app.js': lines(60, 'document.body.append("x");'),
+  });
+  const pageAppFlow = fallbackFlow(pageApp, detectStack(pageApp));
+  check(
+    'index.html with app.js keeps the page and the script',
+    pageAppFlow.nodes.some((n) => n.id === 'ui') && pageAppFlow.nodes.length >= 3,
+    pageAppFlow.nodes.map((n) => n.id),
+  );
+  const empty = fallbackFlow({ files: [{ p: 'readme.md', layer: 'support', sub: 'docs' }] }, []);
+  check(
+    'a project with no code still gets a box beside “You”',
+    empty.nodes.length >= 2 && empty.edges.length >= 1,
+    empty.nodes.map((n) => n.label),
+  );
+
+  // small servers written with what the language comes with, or with no requirements file, keep their server
+  const goServer = read('gosrv', {
+    'go.mod': 'module example.com/srv\n\ngo 1.22\n',
+    'main.go':
+      'package main\n\nimport "net/http"\n\nfunc main() {\n\thttp.HandleFunc("/", hello)\n\thttp.ListenAndServe(":8080", nil)\n}\n',
+    'handler.go':
+      'package main\n\nimport "net/http"\n\nfunc hello(w http.ResponseWriter, r *http.Request) {}\n',
+  });
+  check(
+    'a small Go net/http server has a server layer',
+    goServer.files.some((f) => f.layer === 'server') &&
+      fallbackFlow(goServer, []).nodes.some((n) => n.id === 'server' || n.layer === 'server'),
+    goServer.files.map((f) => [f.p, f.layer]),
+  );
+  const flaskApp = read('flaskapp', {
+    'app.py':
+      'from flask import Flask\n\napp = Flask(__name__)\n\n@app.route("/")\ndef home():\n    return "hi"\n',
+  });
+  check(
+    'a Flask app with no requirements file has a server layer',
+    flaskApp.files.some((f) => f.layer === 'server'),
+    flaskApp.files.map((f) => [f.p, f.layer]),
+  );
+  // ...while a command-line tool with one server.go (fzf's --listen) stays a command-line tool
+  const fzfFiles = {
+    'go.mod': 'module github.com/junegunn/fzf\n\nrequire github.com/mattn/go-runewidth v0.0.15\n',
+    'main.go':
+      'package main\n\nimport fzf "github.com/junegunn/fzf/src"\n\nfunc main() { fzf.Run() }\n',
+    'src/server.go':
+      'package fzf\n\nimport (\n\t"net"\n\t"net/http"\n)\n\nfunc startHttpServer() { http.ListenAndServe(":0", nil) }\n',
+  };
+  for (let i = 0; i < 20; i++)
+    fzfFiles[`src/part${i}.go`] = `package fzf\n\n${lines(100, '// x')}\n`;
+  const fzf = read('fzf', fzfFiles);
+  check(
+    'a command-line tool with one server.go is not a server',
+    fzf.files.every((f) => f.layer !== 'server') &&
+      !fallbackFlow(fzf, detectStack(fzf)).nodes.some((n) => n.id === 'server'),
+    fzf.files.filter((f) => f.layer === 'server').map((f) => f.p),
+  );
+
+  // a big project's sample is mostly its own code, not its docs
+  const big = [];
+  for (let i = 0; i < 2000; i++) big.push(`doc/page${i}.md`);
+  for (let i = 0; i < 2000; i++) big.push(`compiler/f${i}.nim`);
+  big.push('readme.md');
+  const { picked } = pickFiles(big, 400);
+  const docShare = picked.filter((p) => p.startsWith('doc/')).length / picked.length;
+  check('a big project’s sample is at most a fifth docs', docShare <= 0.2, docShare);
+  check('the readme is always read', picked.includes('readme.md'));
+}
 process.exit(fail ? 1 : 0);

@@ -195,24 +195,35 @@ document.addEventListener(
 const handheld =
   /iPhone|iPad|Android/.test(navigator.userAgent) ||
   (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-if (handheld) {
+// a Windows or Linux computer can't run the Mac app either: there, trying it in the browser comes first too, and the
+// Mac download stays second, for anyone who also has a Mac
+const otherComputer = !handheld && !/Macintosh|Mac OS X/.test(navigator.userAgent);
+if (handheld || otherComputer) {
   // (only the home page has these two; the other pages have just the download links)
   const tryIt = $('[data-try]');
-  if (tryIt) {
-    tryIt.classList.remove('ghost');
-    tryIt.textContent = 'Try it right here';
-  }
+  if (tryIt && handheld) tryIt.textContent = 'Try it right here';
   $$('[data-dl]').forEach((a) => {
-    // beside a button that already opens it in the browser, the download just goes
-    if (a.closest('.hero .ctas, .pg-last .ctas')) {
-      a.hidden = true;
+    const ctas = a.closest('.hero .ctas, .last .ctas');
+    if (ctas) {
+      // beside a button that already opens it in the browser: that one goes first, and on a phone the download goes
+      const inBrowser = ctas.querySelector('a[href*="try/"]');
+      if (inBrowser) {
+        inBrowser.classList.remove('ghost');
+        ctas.prepend(inBrowser);
+      }
+      if (handheld) a.hidden = true;
+      else a.classList.add('ghost');
       return;
     }
     a.textContent = 'Try it';
     a.href = '/try/';
   });
+  const eyebrow = $('.hero .eyebrow');
+  if (eyebrow) eyebrow.textContent = 'Free and open source · in your browser';
   const fine = $('.hero .fine');
-  if (fine) fine.textContent = 'Nothing to install. No account needed to start.';
+  if (fine) fine.textContent = 'Opens in your browser. The full app is for Mac. No account needed.';
+}
+if (handheld) {
   const send = $('[data-send]');
   if (send) send.hidden = false;
   send?.addEventListener('click', async () => {

@@ -117,12 +117,16 @@ function FileMap({ files, role, onOpen }) {
                 onMouseEnter={() => setHov(tile.f.p)}
                 onMouseLeave={() => setHov(null)}
                 onClick={() => onOpen(tile.f.p)}
-                title={`${tile.f.p}\n${role(tile.f.p)}\n${tile.f.lines} lines`}
+                title={[tile.f.p, role(tile.f.p), `${tile.f.lines} lines`]
+                  .filter(Boolean)
+                  .join('\n')}
               >
                 {tile.w > 64 && tile.h > 22 && (
                   <span className="fm-n">{tile.f.p.split('/').pop()}</span>
                 )}
-                {tile.w > 110 && tile.h > 44 && <span className="fm-r">{role(tile.f.p)}</span>}
+                {tile.w > 110 && tile.h > 44 && role(tile.f.p) && (
+                  <span className="fm-r">{role(tile.f.p)}</span>
+                )}
               </button>
             ))}
           </div>
@@ -176,7 +180,7 @@ export function FileList({ facts, role, onOpen }) {
       <div className="sec-head">
         <div>
           <div className="kicker">files</div>
-          <h2>Every file, in plain words</h2>
+          <h2>Every file Bento read</h2>
         </div>
         <div className="sec-tools">
           <div className="seg small">

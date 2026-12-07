@@ -38,6 +38,7 @@ export default function PhoneAtlas(props) {
     langs,
     totalL,
     mainLang,
+    mapNote,
     narrating,
     role,
     pathIdx,
@@ -169,7 +170,11 @@ export default function PhoneAtlas(props) {
       <section className="asec" id="sec-how">
         <Head
           title="How it works"
-          sub="From the person using it to everything behind the screen. Tap any box to see what it does."
+          sub={
+            !flow.fallback || flow.nodes.some((n) => n.id === 'ui' || n.id === 'server')
+              ? 'From the person using it to everything behind the screen. Tap any box to see what it does.'
+              : 'Its main parts. Tap any box to see what it does.'
+          }
         />
         <FlowMap flow={flow} toolOf={toolOf} onPick={(id) => pick('node', id)} />
         {flow.fallback && narrating && (
@@ -177,6 +182,7 @@ export default function PhoneAtlas(props) {
             <span className="lens-spin" /> Drawing the real picture…
           </p>
         )}
+        {flow.fallback && !narrating && mapNote && <p className="ph-foot">{mapNote}</p>}
         {journeys.length > 0 && (
           <Group title="Follow one thing through it">
             {journeys.map((j, i) => (

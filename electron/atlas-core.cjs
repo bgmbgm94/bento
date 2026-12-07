@@ -5,7 +5,7 @@
 
 // the version of what analyze() finds; saved projects from an older one are read again (keep it equal to
 // ANALYSIS_VERSION in src/atlas/analyze.js)
-const ANALYSIS_VERSION = 6;
+const ANALYSIS_VERSION = 7;
 
 const SKIP = new Set([
   'node_modules',
@@ -83,7 +83,62 @@ const LANG = {
   r: 'R',
   jl: 'Julia',
   zig: 'Zig',
+  nim: 'Nim',
+  nims: 'Nim',
+  hs: 'Haskell',
+  lhs: 'Haskell',
+  ml: 'OCaml',
+  mli: 'OCaml',
+  erl: 'Erlang',
+  hrl: 'Erlang',
+  clj: 'Clojure',
+  cljs: 'Clojure',
+  cljc: 'Clojure',
+  m: 'Objective-C',
+  mm: 'Objective-C',
+  fs: 'F#',
+  fsi: 'F#',
+  fsx: 'F#',
+  cr: 'Crystal',
+  odin: 'Odin',
+  gleam: 'Gleam',
+  nix: 'Nix',
+  pl: 'Perl',
+  pm: 'Perl',
+  f90: 'Fortran',
+  f95: 'Fortran',
+  f03: 'Fortran',
+  sol: 'Solidity',
+  sc: 'Scala',
+  kts: 'Kotlin',
+  groovy: 'Groovy',
+  elm: 'Elm',
+  purs: 'PureScript',
+  rkt: 'Racket',
+  scm: 'Scheme',
+  lisp: 'Lisp',
+  el: 'Emacs Lisp',
+  hx: 'Haxe',
+  ps1: 'PowerShell',
+  vb: 'Visual Basic',
+  pas: 'Pascal',
+  adb: 'Ada',
+  ads: 'Ada',
+  asm: 'Assembly',
+  cu: 'CUDA',
+  mojo: 'Mojo',
+  coffee: 'CoffeeScript',
 };
+// the languages whose imports Bento follows (file to file); in the others it sees files and folders, not links
+const READS_IMPORTS = new Set([
+  'TypeScript',
+  'JavaScript',
+  'Vue',
+  'Svelte',
+  'Astro',
+  'Python',
+  'Go',
+]);
 const DOC = /\.(md|mdx|markdown|txt|rst)$/i;
 const DATA =
   /\.(json|jsonc|ya?ml|toml|ini|cfg|csv|xml|env|example|lock|prisma|graphql|gql|proto)$/i;
@@ -91,6 +146,44 @@ const ASSET =
   /\.(png|jpe?g|gif|svg|webp|avif|ico|icns|bmp|tiff?|mp4|webm|mov|mp3|wav|ogg|m4a|woff2?|ttf|otf|eot|pdf|zip|gz|wasm|glb|gltf|obj|psd|sketch|fig)$/i;
 const LOCK =
   /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|poetry\.lock|Cargo\.lock|Gemfile\.lock|composer\.lock|go\.sum|uv\.lock)$/;
+
+// Code a project carries but didn't write: copied in from another project (vendor/, third_party/, deps/…) or made by
+// a tool (minified, bundled, generated from a schema). Still listed and openable, but not counted as the project's own
+// when Bento says what it's built with, which languages it uses, or where it could hurt.
+const VENDOR_D = new Set([
+  'vendor',
+  'vendored',
+  'third_party',
+  'third-party',
+  'thirdparty',
+  '3rdparty',
+  '3rd_party',
+  'extern',
+  'external',
+  'externals',
+  'deps',
+  'submodules',
+  'bundled',
+  'generated',
+  '__generated__',
+]);
+const MADE_BY_TOOL =
+  /\.(min|bundle|generated|pb)\.[a-z]+$|_pb2(_grpc)?\.py$|\.g\.dart$|\.freezed\.dart$|_generated\.[a-z]+$/i;
+// wrappers/ and contrib/ hold a project's own code (bindings, extensions) as often as a copied-in library: only a
+// library's own folder inside one (wrappers/linenoise/), in a language other than the project's, counts as copied in
+const SOFT_VENDOR_D = new Set(['wrappers', 'contrib']);
+/**
+ * Whether a file looks copied in or made by a tool, by its name and folders alone.
+ * @param {string} filePath @param {string} [main] the project's main language, when known
+ */
+const isVendored = (filePath, main) => {
+  if (MADE_BY_TOOL.test(filePath)) return true;
+  const dirs = filePath.toLowerCase().split('/').slice(0, -1);
+  if (dirs.some((d) => VENDOR_D.has(d))) return true;
+  const soft = dirs.findIndex((d) => SOFT_VENDOR_D.has(d));
+  const lang = LANG[extOf(filePath)];
+  return soft >= 0 && soft < dirs.length - 1 && !!lang && lang !== main;
+};
 
 // paths here always use "/", on every system (the two pieces of node:path this needs, so it also runs in a browser)
 const posix = {
@@ -139,6 +232,9 @@ const TEST_D = [
   '__mocks__',
   'fixtures',
   'testing',
+  'testdata',
+  'expected',
+  '__snapshots__',
 ];
 const DOC_D = ['docs', 'doc', 'documentation', 'examples', 'example', 'demo', 'demos', 'samples'];
 const SCRIPT_D = [
@@ -317,6 +413,168 @@ function classify(filePath, lang) {
   return ['logic', ''];
 }
 
+// what counts as evidence for a screen layer or a server layer (packages from any of the manifests Bento reads)
+const UI_DEPS = [
+  'react',
+  'react-dom',
+  'vue',
+  'svelte',
+  'preact',
+  'solid-js',
+  '@angular/core',
+  'next',
+  'nuxt',
+  'astro',
+  'lit',
+  'gatsby',
+  'react-native',
+  'expo',
+  'electron',
+  '@sveltejs/kit',
+  '@remix-run/react',
+  '@builder.io/qwik',
+  'ember-source',
+  'alpinejs',
+  'htmx.org',
+  'jquery',
+  '@tauri-apps/api',
+  'django',
+  'flask',
+  'streamlit',
+  'gradio',
+  'dash',
+  'nicegui',
+  'pyqt5',
+  'pyqt6',
+  'pyside6',
+  'kivy',
+  'rails',
+  'sinatra',
+  'laravel/framework',
+  'tauri',
+  'yew',
+  'leptos',
+  'dioxus',
+  'egui',
+  'eframe',
+  'iced',
+  'gtk',
+  'github.com/a-h/templ',
+  'fyne.io/fyne',
+  'github.com/wailsapp/wails',
+];
+const SERVER_DEPS = [
+  'express',
+  'fastify',
+  'koa',
+  'hono',
+  '@nestjs/core',
+  '@hapi/hapi',
+  'restify',
+  'polka',
+  'h3',
+  'elysia',
+  'next',
+  'nuxt',
+  '@remix-run/node',
+  '@sveltejs/kit',
+  'socket.io',
+  'ws',
+  '@apollo/server',
+  'apollo-server',
+  'graphql-yoga',
+  '@trpc/server',
+  'discord.js',
+  'telegraf',
+  'grammy',
+  '@slack/bolt',
+  'electron',
+  'firebase-functions',
+  '@netlify/functions',
+  '@vercel/node',
+  'wrangler',
+  'flask',
+  'django',
+  'fastapi',
+  'starlette',
+  'tornado',
+  'aiohttp',
+  'sanic',
+  'bottle',
+  'pyramid',
+  'falcon',
+  'quart',
+  'litestar',
+  'discord.py',
+  'python-telegram-bot',
+  'aiogram',
+  'slack-bolt',
+  'uvicorn',
+  'gunicorn',
+  'rails',
+  'sinatra',
+  'rack',
+  'hanami',
+  'roda',
+  'laravel/framework',
+  'symfony/http-kernel',
+  'slim/slim',
+  'github.com/gin-gonic/gin',
+  'github.com/labstack/echo',
+  'github.com/gofiber/fiber',
+  'github.com/go-chi/chi',
+  'github.com/gorilla/mux',
+  'github.com/julienschmidt/httprouter',
+  'github.com/bwmarrin/discordgo',
+  'google.golang.org/grpc',
+  'connectrpc.com/connect',
+  'actix-web',
+  'axum',
+  'rocket',
+  'warp',
+  'tide',
+  'poem',
+  'tonic',
+  'serenity',
+  'teloxide',
+];
+// folders and names that are a server's doors for certain (not cli/, cmd/ or main.go, which every command-line tool has)
+const DOOR_D = new Set([
+  'api',
+  'apis',
+  'server',
+  'servers',
+  'backend',
+  'routes',
+  'route',
+  'routers',
+  'router',
+  'controllers',
+  'controller',
+  'handlers',
+  'handler',
+  'endpoints',
+  'middleware',
+  'middlewares',
+  'lambda',
+  'lambdas',
+  'webhooks',
+  'resolvers',
+  'graphql',
+  'trpc',
+  'socket',
+  'sockets',
+  'bot',
+  'netlify',
+  'functions',
+  'electron',
+]);
+// a program serving the web with its language's own library: Go's net/http, Node's http, Python's http.server
+const SERVES =
+  /\bhttp\.(?:ListenAndServe(?:TLS)?|HandleFunc|NewServeMux)\(|\bhttps?\.createServer\(|\bHTTPServer\(\s*\(/;
+const DOOR_NAME =
+  /^(route|routes|server|api|urls|wsgi|asgi|views|handler|handlers|middleware|bot)\.[a-z]+$|^\+server\.[jt]s$/;
+
 // --------------------------------------------------------------------------- imports
 const JS_RX =
   /(?:^|[^\w.$])(?:import|export)\s+(?:type\s+)?(?:[\w*${}\s,]+\s+from\s+)?['"]([^'"\n]+)['"]|require\(\s*['"]([^'"\n]+)['"]\s*\)|import\(\s*['"]([^'"\n]+)['"]\s*\)/g;
@@ -403,7 +661,37 @@ const skipPath = (p) =>
 // with source before tests, examples and docs.
 const MONO =
   /^(apps|packages|libs|lib|services|crates|modules|plugins|extensions|projects|components|sdks|tools)$/;
-function pickFiles(all, max = 3000) {
+// Files every reading needs, whatever the sample: the readme and the manifests that name the project's tools.
+const ALWAYS =
+  /^([^/]+\/)?(readme[^/]*|package\.json|pyproject\.toml|requirements[^/]*\.txt|setup\.py|pipfile|go\.mod|cargo\.toml|gemfile|composer\.json|pubspec\.yaml|[^/]+\.nimble|tsconfig\.json|jsconfig\.json|dockerfile|(docker-)?compose[^/]*\.ya?ml|\.env\.(example|sample))$/i;
+const TESTY =
+  /(^|\/)(__tests__|tests?|spec|specs|e2e|fixtures?|__mocks__|mocks?|testing|stories|__snapshots__|testdata|expected)(\/|$)|\.(test|spec|stories)\.[a-z]+$/i;
+const DOCSY = /(^|\/)(docs?|examples?|demos?|samples?|benchmarks?)(\/|$)/i;
+const NOT_MAIN = new Set(['HTML', 'CSS', 'Shell', 'SQL']);
+/**
+ * What the project's own code is, decided on every file before any sampling (tests and docs left out): its main
+ * language, and whether the code that looks copied in is a small enough part to be called copied in. A project
+ * whose own code lives in deps/, external/ or wrappers/ is still its own.
+ * @param {string[]} all @returns {{ main: string, markVendored: boolean }}
+ */
+function ownCodeOf(all) {
+  const code = all.filter(
+    (p) => LANG[extOf(p)] && !skipPath(p) && !TESTY.test(p) && !DOCSY.test(p),
+  );
+  const top = (list) => {
+    const n = {};
+    for (const p of list) {
+      const lang = LANG[extOf(p)];
+      if (!NOT_MAIN.has(lang)) n[lang] = (n[lang] || 0) + 1;
+    }
+    return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+  };
+  const main = top(code.filter((p) => !isVendored(p))) || top(code);
+  const vendored = code.filter((p) => isVendored(p, main)).length;
+  return { main, markVendored: vendored > 0 && vendored < code.length - vendored };
+}
+/** @param {string[]} all @param {number} [max] @param {{ main: string, markVendored: boolean }} [own] */
+function pickFiles(all, max = 3000, own = ownCodeOf(all)) {
   const cands = all.filter((p) => !skipPath(p) && isTextPath(p));
   if (cands.length <= max) return { picked: cands, of: cands.length };
   const area = (p) => {
@@ -411,33 +699,37 @@ function pickFiles(all, max = 3000) {
     return s.length > 2 && MONO.test(s[0]) ? `${s[0]}/${s[1]}` : s.length > 1 ? s[0] : '.';
   };
   const rank = (filePath) =>
-    (/(^|\/)(__tests__|tests?|spec|specs|e2e|fixtures?|__mocks__|mocks?|testing|stories|__snapshots__|testdata)(\/|$)|\.(test|spec|stories)\.[a-z]+$/i.test(
-      filePath,
-    )
-      ? 3
-      : 0) +
-    (/(^|\/)(docs?|examples?|demos?|samples?|benchmarks?)(\/|$)/i.test(filePath) ? 2 : 0) +
+    (TESTY.test(filePath) ? 3 : 0) +
+    (DOCSY.test(filePath) ? 2 : 0) +
     (LANG[extOf(filePath)] ? 0 : 1) +
+    (own.markVendored && isVendored(filePath, own.main) ? 2 : 0) +
     filePath.split('/').length * 0.05;
-  const groups = new Map();
-  for (const p of cands) {
-    const a = area(p);
-    if (!groups.has(a)) groups.set(a, []);
-    groups.get(a).push(p);
-  }
-  const queues = [...groups.values()].map((g) => g.sort((x, y) => rank(x) - rank(y)));
-  const keep = new Set();
-  let i = 0;
-  while (keep.size < max) {
-    let added = false;
-    for (const q of queues)
-      if (i < q.length && keep.size < max) {
-        keep.add(q[i]);
-        added = true;
-      }
-    if (!added) break;
-    i++;
-  }
+  // the project's own code (not tests, docs, settings or copied-in code) is what a reading is for
+  const isOwn = (p) => rank(p) < 1;
+  const keep = new Set(cands.filter((p) => ALWAYS.test(p)).slice(0, Math.floor(max / 10)));
+  // every part of the project gets a fair turn, round by round, best files first
+  const fill = (list, upTo) => {
+    const groups = new Map();
+    for (const p of list) {
+      if (keep.has(p)) continue;
+      const a = area(p);
+      if (!groups.has(a)) groups.set(a, []);
+      groups.get(a).push(p);
+    }
+    const queues = [...groups.values()].map((g) => g.sort((x, y) => rank(x) - rank(y)));
+    for (let i = 0; keep.size < upTo; i++) {
+      let added = false;
+      for (const q of queues)
+        if (i < q.length && keep.size < upTo) {
+          keep.add(q[i]);
+          added = true;
+        }
+      if (!added) break;
+    }
+  };
+  // most of the sample is source; tests, docs and the rest share what's left (and all of it when there's little source)
+  fill(cands.filter(isOwn), Math.floor(max * 0.8));
+  fill(cands, max);
   return { picked: cands.filter((p) => keep.has(p)), of: cands.length };
 }
 
@@ -459,13 +751,24 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
         assetBytes += size(filePath);
       }
     }
-  const { picked, of } = pickFiles(all, max);
+  // copied-in code only counts as copied while it's a small part (decided on every file, before sampling)
+  const ownCode = ownCodeOf(all);
+  const { picked, of } = pickFiles(all, max, ownCode);
+  // .m is Objective-C beside C headers or an Xcode project, and MATLAB everywhere else
+  const objc = all.some((p) => /\.(h|mm|pbxproj)$/.test(p));
+  const langOf = (filePath) => {
+    const ext = extOf(filePath);
+    if (ext === 'm' && !objc) return 'MATLAB';
+    return LANG[ext] || null;
+  };
   for (const filePath of picked) {
-    const lang = LANG[extOf(filePath)] || null;
+    const lang = langOf(filePath);
     const text = read(filePath);
     const lines = text == null ? 0 : text.split('\n').length;
     const [layer, sub] = classify(filePath, lang);
     const file = { p: filePath, lang, lines, layer, sub, imp: [], ext: [] };
+    if (ownCode.markVendored && isVendored(filePath, ownCode.main)) file.vendored = true;
+    else if (MADE_BY_TOOL.test(filePath)) file.vendored = true;
     if (text && lang) file._t = text;
     idx.set(filePath, files.length);
     files.push(file);
@@ -652,7 +955,8 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
   for (const file of files) {
     const name = file.p.split('/').pop();
     const depth = file.p.split('/').length;
-    if (file.sub === 'docs' || file.sub === 'tests') continue; // examples/ and tests/ manifests aren't the app's own stack
+    // examples/, tests/ and copied-in projects' manifests aren't the app's own stack
+    if (file.sub === 'docs' || file.sub === 'tests' || file.vendored) continue;
     if (name === 'package.json' && depth <= 4) {
       const j = jsonLoose(read(file.p) || '');
       if (!j) continue;
@@ -729,13 +1033,59 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
   // env keys used in code even without an .env.example (not in tests, whose sample code would count as the project's)
   const envSeen = new Set(sig.env);
   for (const f of files)
-    if (f._t && f.sub !== 'tests')
+    if (f._t && f.sub !== 'tests' && !f.vendored)
       for (const m of f._t.matchAll(
         /(?:process\.env\.|import\.meta\.env\.|os\.environ(?:\.get)?\(\s*["']|os\.getenv\(\s*["']|getenv\(\s*["'])([A-Z][A-Z0-9_]{2,})/g,
       ))
         envSeen.add(m[1]);
   sig.env = [...envSeen].slice(0, 120);
   sig.pip = [...new Set(sig.pip)];
+
+  // A layer needs evidence: an .html file or a cmd/ folder alone doesn't make a command-line tool a website with a
+  // server. Without a UI tool, UI-only file types or enough screen files, "what you see" goes; without a server or
+  // bot tool or a few real route and handler files, so do "doors to the outside". What's left is drawn by folder.
+  // A tool counts when a manifest lists it or the project's own files import it (a Flask app with no
+  // requirements.txt is still a Flask app).
+  const own = files.filter((f) => f.lang && f.layer !== 'support' && !f.vendored);
+  const tiny = own.length <= 8;
+  const deps = new Set([
+    ...Object.keys(sig.npm),
+    ...sig.pip,
+    ...sig.gem,
+    ...sig.cargo,
+    ...sig.composer,
+    ...own.flatMap((f) => f.ext),
+  ]);
+  // Go modules match by whole path segments: github.com/labstack/echo/v4 is echo, echo-contrib isn't
+  const goDeps = [...sig.go, ...own.filter((f) => f.lang === 'Go').flatMap((f) => f.ext)];
+  const anyDep = (list) =>
+    list.some((d) => deps.has(d) || goDeps.some((g) => g === d || g.startsWith(`${d}/`)));
+  const uiFiles = own.filter((f) => f.layer === 'ui');
+  const uiOk =
+    anyDep(UI_DEPS) ||
+    uiFiles.some((f) => /\.(jsx|tsx|vue|svelte|astro)$/.test(f.p)) ||
+    (uiFiles.length >= 2 && uiFiles.length >= own.length * 0.1) ||
+    // a one-page site: index.html at the top of a tiny project, or pages making up half of a small one
+    (tiny && uiFiles.some((f) => /^index\.html?$/i.test(f.p))) ||
+    (own.length <= 12 && uiFiles.length >= own.length / 2);
+  if (!uiOk)
+    for (const f of uiFiles) {
+      if (/\.(html?|css|scss|sass|less)$/.test(f.p)) [f.layer, f.sub] = ['support', 'assets'];
+      else f.layer = 'logic';
+    }
+  const serverFiles = own.filter((f) => f.layer === 'server');
+  const doors = serverFiles.filter((f) => {
+    const parts = segs(f.p);
+    return parts.slice(0, -1).some((d) => DOOR_D.has(d)) || DOOR_NAME.test(parts[parts.length - 1]);
+  });
+  // a server written with only the language's own library (Go's net/http, Node's http) is seen by what it calls,
+  // where a program starts or in a tiny project: a command-line tool with a --listen option isn't a web server
+  const START =
+    /^(cmd\/[^/]+\/)?main\.go$|^(server|index|app|main)\.[cm]?[jt]s$|^(app|main|server)\.py$/;
+  const serves = own.some((f) => f._t && SERVES.test(f._t) && (tiny || START.test(f.p)));
+  const serverOk =
+    anyDep(SERVER_DEPS) || serves || doors.length >= 2 || (tiny && doors.length >= 1);
+  if (!serverOk) for (const f of serverFiles) f.layer = 'logic';
 
   // entry points: the files you'd open first
   const ENTRY =
@@ -756,7 +1106,7 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
   // languages by lines (code only)
   const langs = {};
   for (const f of files)
-    if (f.lang && f.sub !== 'docs') langs[f.lang] = (langs[f.lang] || 0) + f.lines;
+    if (f.lang && f.sub !== 'docs' && !f.vendored) langs[f.lang] = (langs[f.lang] || 0) + f.lines;
 
   // cycles (a ↔ b)
   const cycles = [];
@@ -815,8 +1165,13 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
 // --------------------------------------------------------------------------- search, file lists, sizes
 // Which files actually talk about this? A plain word search through the project's files (no AI), so a question like
 // "where does it copy the last answer" finds the message components even when no file is called "copy".
-const SEARCH_CODE =
-  /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|rb|java|kt|swift|c|cc|cpp|h|hpp|cs|php|vue|svelte|astro|scala|ex|exs|dart|lua|sql|sh)$/i;
+// code files worth searching: every language Bento reads, but pages and styles
+const SEARCH_CODE = new RegExp(
+  `\\.(${Object.keys(LANG)
+    .filter((ext) => !['HTML', 'CSS'].includes(LANG[ext]))
+    .join('|')})$`,
+  'i',
+);
 const SEARCH_NOISE =
   /(^|\/)(__tests__|tests?|spec|specs|e2e|evals?|fixtures?|__mocks__|mocks?|testing|examples?|docs?|stories|benchmarks?|dist[\w-]*|build|out|vendor|pyodide)(\/|$)|\.(test|spec|stories|d|min)\.[a-z]+$/i;
 /**
@@ -859,4 +1214,12 @@ function searchFiles(all, ws, read) {
   return out.sort((a, b) => b.score - a.score).slice(0, 30);
 }
 
-module.exports = { ANALYSIS_VERSION, analyzeFiles, pickFiles, searchFiles, skipName };
+module.exports = {
+  ANALYSIS_VERSION,
+  READS_IMPORTS,
+  analyzeFiles,
+  isVendored,
+  pickFiles,
+  searchFiles,
+  skipName,
+};

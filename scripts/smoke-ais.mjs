@@ -130,6 +130,58 @@ const AIS = createRequire(import.meta.url)('../electron/ai-catalog.json').provid
     if (!/Claude Sonnet/.test(said) || said.includes('If it runs out')) throw new Error(said);
     return 'selected provider shown';
   });
+  // someone whose signed-in AI isn't one Bento should use (a work account): they can say so, and then none starts
+  await step(p, '“Continue without AI” leaves every AI out, even signed-in ones', async () => {
+    await p.getByRole('button', { name: 'Continue without AI', exact: true }).click();
+    await p.waitForSelector('.levels');
+    await p.keyboard.press('Enter'); // about you → where to start
+    await p.waitForTimeout(400);
+    await p.keyboard.press('Enter'); // the door suggested for you
+    await p.waitForFunction(() => !document.querySelector('.onb-pane'), null, { timeout: 10000 });
+    const found = await p.evaluate(() => window.bento.providers());
+    const on = AIS.map((a) => a.id).filter((id) => found[id]);
+    if (on.length) throw new Error(`still ready: ${on.join(', ')}`);
+    return `${AIS.length} AIs left out`;
+  });
+  // and changing their mind isn't a dead end: "Connect an AI" still sees the real AIs, and picking one turns AI on
+  await step(p, '“Connect an AI” with AI off can turn it back on', async () => {
+    await p.click('.model-pick.none');
+    await p.waitForSelector('.conn.ai.s-ok', { timeout: 30000 });
+    const n = await p.locator('.conn.ai.s-ok').count();
+    if (n !== AIS.length) throw new Error(`${n} ready while off`);
+    await p.getByRole('button', { name: 'Keep AI off' }).waitFor();
+    await p.getByRole('button', { name: /Turn AI on/ }).click();
+    await p.waitForSelector('.levels');
+    await p.getByRole('button', { name: 'Back', exact: true }).click(); // back, then Enter: still "use it"
+    await p.waitForSelector('.conn.ai.s-ok');
+    await p.locator('.onb-k').click(); // focus off the buttons, so Enter is the screen's
+    await p.keyboard.press('Enter'); // your AI → about you
+    await p.waitForSelector('.levels');
+    await p.locator('.onb-k').click();
+    await p.keyboard.press('Enter'); // about you → where to start
+    await p.waitForSelector('.onb-recap');
+    if (!/Teaching with/.test(await p.locator('.onb-recap').innerText()))
+      throw new Error('recap still says no AI');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => !document.querySelector('.onb-pane'), null, { timeout: 10000 });
+    await p.waitForSelector('.model-pick:not(.none)', { timeout: 30000 });
+    const found = await p.evaluate(() => window.bento.providers());
+    const off = AIS.map((a) => a.id).filter((id) => !found[id]);
+    if (off.length) throw new Error(`still off: ${off.join(', ')}`);
+    return `${AIS.length} AIs back`;
+  });
+  // the switch flipped while a look is under way: the answer is the new way, not the look already in flight
+  await step(p, 'turning AI off mid-look isn’t undone by that look', async () => {
+    const found = await p.evaluate(async () => {
+      const inFlight = window.bento.providers();
+      window.bento.setPrefs({ voice: 'English', fallback: false, noAI: true });
+      const [before, after] = await Promise.all([inFlight, window.bento.providers()]);
+      window.bento.setPrefs({ voice: 'English', fallback: false, noAI: false });
+      return { before, after };
+    });
+    const on = AIS.map((a) => a.id).filter((id) => found.before[id] || found.after[id]);
+    if (on.length) throw new Error(`ready after off: ${on.join(', ')}`);
+  });
   await step(p, 'nothing went wrong on the page', async () => {
     if (errors.length) throw new Error(errors[0]);
   });

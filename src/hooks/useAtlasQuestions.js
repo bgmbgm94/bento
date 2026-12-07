@@ -1,6 +1,6 @@
 // Questions about whole projects: comparing two of them side by side (Compare), and asking about one project's
 // code, answered from the files that matter for the question.
-import { filesForQuestion, guessRole } from '../atlas/analyze.js';
+import { fileLine, filesForQuestion, guessRole } from '../atlas/analyze.js';
 import { api } from '../bridge.js';
 import { FEATURED } from './useLibrary.js';
 
@@ -21,7 +21,7 @@ export default function useAtlasQuestions({ askLesson, projects, setPair, setVie
         files: site.facts.files
           .filter((f) => f.lang)
           .slice(0, 80)
-          .map((f) => `${f.p} — ${site.narr?.roles?.[f.p] || guessRole(f)}`),
+          .map((f) => fileLine(f.p, site.narr?.roles?.[f.p] || guessRole(f))),
       };
     };
     const [sideA, sideB] = await Promise.all([side(atlasA), side(atlasB)]);
@@ -66,7 +66,7 @@ export default function useAtlasQuestions({ askLesson, projects, setPair, setVie
     const tree = atlas.facts.files
       .filter((f) => f.lang || f.layer !== 'support')
       .slice(0, 200)
-      .map((f) => `${f.p} — ${atlas.narr?.roles?.[f.p] || guessRole(f)}`);
+      .map((f) => fileLine(f.p, atlas.narr?.roles?.[f.p] || guessRole(f)));
     const lang = /\.py$/.test(paths[0] || '') ? 'python' : 'javascript';
     askLesson(question, {
       mode: 'code',

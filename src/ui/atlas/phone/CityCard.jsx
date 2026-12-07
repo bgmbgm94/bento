@@ -11,7 +11,7 @@ export function Chapter() {
         <I n="code" s={22} w={2.2} />
       </span>
       <h2>Under the hood</h2>
-      <p>The technical side: the code itself, where it could break, and how to read it.</p>
+      <p>The technical side: the code itself, what stands out, and how to read it.</p>
     </div>
   );
 }

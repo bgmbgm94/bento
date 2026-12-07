@@ -8,7 +8,7 @@ import { tint, I, Chev, Sheet, Group, FileRow, base, lc } from './kit.jsx';
 // the boxes in "how it works": who uses it, the app's own parts, where it keeps things, and the services outside it
 const KIND = {
   person: ['var(--accent)', 'Who uses it'],
-  part: ['var(--violet)', 'Part of the app'],
+  part: ['var(--violet)', 'Part of the project'],
   store: ['var(--mint)', 'Keeps things'],
   outside: ['var(--sky)', 'Outside service'],
 };

@@ -136,6 +136,11 @@ const HOT_ICON = {
   complex: ['≋', 'Hard to read'],
   security: ['⛨', 'Security'],
   scale: ['⇡', 'Scale'],
+  // (what Bento measures itself: analyze.js measuredHotspots)
+  size: ['≋', 'Long file', 'long files'],
+  hub: ['⇶', 'Widely used'],
+  loop: ['↻', 'Import loop', 'import loops'],
+  tests: ['?', 'Tests'],
 };
 
 export function Hotspots({ hot, role, onOpen, narrating, facts, pathIdx }) {
@@ -153,31 +158,29 @@ export function Hotspots({ hot, role, onOpen, narrating, facts, pathIdx }) {
       <div className="sec-head">
         <div>
           <div className="kicker">hot spots</div>
-          <h2>Where it could hurt</h2>
+          <h2>Worth a look</h2>
           <p className="sec-sub">
-            Bottlenecks, fragile spots and things that get hard as it grows. Some are measured, some
-            come from reading the code.
+            Measured from file sizes and imports.
+            {hot.some((h) => !h.measured) && ' The rest is what an AI noticed reading the code.'}
           </p>
         </div>
       </div>
       {kinds.length > 0 && (
         <div className="hot-sum">
           {kinds.map(([kind, count]) => {
-            const [ic, label] = HOT_ICON[kind] || HOT_ICON.fragile;
+            const [ic, label, many] = HOT_ICON[kind] || HOT_ICON.fragile;
             return (
               <span key={kind} className={`hs k-${kind}`}>
                 <i>{ic}</i>
                 <b>{count}</b>
-                {label.toLowerCase()}
+                {count > 1 && many ? many : label.toLowerCase()}
               </span>
             );
           })}
         </div>
       )}
       <div className="hots">
-        {hot.length === 0 && !narrating && (
-          <p className="muted">Nothing stands out. Clean little codebase.</p>
-        )}
+        {hot.length === 0 && !narrating && <p className="muted">Nothing measured stands out.</p>}
         {hot.map((spot, i) => {
           const [ic, label] = HOT_ICON[spot.kind] || HOT_ICON.fragile;
           return (
@@ -206,7 +209,7 @@ export function Hotspots({ hot, role, onOpen, narrating, facts, pathIdx }) {
                 {spot.p && (
                   <button className="file-chip" onClick={() => onOpen(spot.p)}>
                     {spot.p}
-                    <span>{role(spot.p)}</span>
+                    {role(spot.p) && <span>{role(spot.p)}</span>}
                   </button>
                 )}
               </div>
@@ -234,9 +237,9 @@ function MiniBuilding({ file, maxL, maxU, kind }) {
   const h = 10 + 34 * Math.sqrt(Math.min(1, file.lines / maxL));
   const usedShare = file.used / maxU;
   const color =
-    kind === 'complex'
+    kind === 'complex' || kind === 'size'
       ? 'var(--violet)'
-      : kind === 'scale'
+      : kind === 'scale' || kind === 'hub'
         ? 'var(--accent)'
         : kind === 'bottleneck'
           ? 'var(--butter)'

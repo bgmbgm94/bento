@@ -93,6 +93,18 @@ export default function App() {
     load('bento.progress', { concepts: {}, coins: 5 }),
   );
   const { providers, providersRef, pyReady, setProviders, user } = useConnections();
+  // AI turned off or on again in Settings: the Mac now counts its AIs differently, so look again (useSettings has
+  // already told it, a step earlier in this same update)
+  const noAIWas = useRef(settings.noAI);
+  useEffect(() => {
+    if (noAIWas.current === settings.noAI) return;
+    noAIWas.current = settings.noAI;
+    api
+      .providers()
+      .then(setProviders)
+      .catch(() => setProviders({ scanFailed: true }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- looks again only when AI is turned off or on
+  }, [settings.noAI]);
   const [repos, setRepos] = useState(null);
   const [project, setProjectRaw] = useState(null);
   useT(); // re-render when the interface's own words arrive in your language

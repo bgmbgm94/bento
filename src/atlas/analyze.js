@@ -1,6 +1,6 @@
 // Turns the raw facts from electron/atlas.cjs into things people understand:
-// the stack (with icons and alternatives), plain-English guesses for every file,
-// hot spots, and the prompt that asks the model to narrate the whole thing.
+// the stack (with icons and alternatives), plain-English guesses for the files whose names say what they do,
+// measured hot spots, and the prompt that asks the model to narrate the whole thing.
 import { CATALOG, CATS, BY_ID, LANGS } from './catalog.js';
 
 export const LAYERS = [
@@ -16,9 +16,11 @@ const CAT_ORDER = Object.keys(CATS);
 
 // the version of what electron/atlas.cjs finds in a project (its facts.v); a saved project from an older version is
 // read again when it's opened. Keep the two equal.
-export const ANALYSIS_VERSION = 6;
+export const ANALYSIS_VERSION = 7;
 
 const norm = (s) => String(s).toLowerCase().replace(/_/g, '-');
+
+const SIDE_PATH = /^(website|docs?|site|examples?|demos?|playground|benchmarks?)\//i;
 
 export function detectStack(facts) {
   const sig = facts.sig || {};
@@ -26,18 +28,20 @@ export function detectStack(facts) {
   const pip = new Set((sig.pip || []).map(norm));
   const env = sig.env || [];
   // package → the files that import it; docs and tests don't count, since a test's sample code isn't the project's
+  // (nor does code copied in from another project: electron/atlas-core.cjs marks it vendored)
   const extUse = new Map();
   facts.files.forEach(
     (file, i) =>
       file.sub !== 'docs' &&
       file.sub !== 'tests' &&
+      !file.vendored &&
       (file.ext || []).forEach((e) => {
         const k = norm(e);
         if (!extUse.has(k)) extUse.set(k, []);
         extUse.get(k).push(i);
       }),
   );
-  const paths = facts.files.map((f) => f.p);
+  const paths = facts.files.filter((f) => !f.vendored).map((f) => f.p);
   const out = [];
   for (const e of CATALOG) {
     const ev = [];
@@ -87,13 +91,21 @@ export function detectStack(facts) {
   // implied tools
   if (ids.has('django'))
     out.push({ ...BY_ID.djangoorm, evidence: ['comes with Django'], used: [] });
-  if (
+  // plain CSS only for a project with screens of its own, with the file as evidence (so a docs site's CSS stays aside)
+  const css =
     !ids.has('tailwind') &&
     !ids.has('sass') &&
     !ids.has('styled') &&
-    facts.files.some((f) => /\.css$/.test(f.p) && f.sub !== 'docs')
-  )
-    out.push({ ...BY_ID.cssmod, evidence: ['.css files'], used: [] });
+    facts.files.find(
+      (f) =>
+        /\.css$/.test(f.p) &&
+        f.layer === 'ui' &&
+        f.sub !== 'docs' &&
+        f.sub !== 'tests' &&
+        !f.vendored &&
+        !SIDE_PATH.test(f.p),
+    );
+  if (css) out.push({ ...BY_ID.cssmod, evidence: [css.p], used: [] });
   if (ids.has('rn') || ids.has('expo')) {
     const r = out.find((x) => x.id === 'react');
     if (r) r.hideAsUi = true;
@@ -105,12 +117,11 @@ export function detectStack(facts) {
   if (ids.has('supabase') && !ids.has('postgres'))
     out.push({ ...BY_ID.postgres, evidence: ['inside Supabase'], used: [] });
   // Tools that only live in the project's docs site or examples (h3's website/ is React, but h3 is a C library).
-  const SIDE = /^(website|docs?|site|examples?|demos?|playground|benchmarks?)\//i;
   for (const x of out)
     x.side =
       x.evidence.length > 0 &&
-      x.evidence.every((e) => SIDE.test(e)) &&
-      x.used.every((i) => SIDE.test(facts.files[i]?.p || ''));
+      x.evidence.every((e) => SIDE_PATH.test(e)) &&
+      x.used.every((i) => SIDE_PATH.test(facts.files[i]?.p || ''));
   for (const x of out)
     x.workshop =
       x.side ||
@@ -191,6 +202,7 @@ export function guessRole(filePath) {
   if (/\.github\/workflows/.test(lowerPath)) return 'A robot job that runs on GitHub';
   if (filePath.sub === 'config') return 'Project settings';
   if (filePath.sub === 'scripts') return 'A helper script for developers';
+  if (filePath.sub === 'assets' || filePath.vendored) return '';
   if (/\.(css|scss|sass|less)$/.test(name))
     return /global|app|main|index/.test(name)
       ? 'The site-wide styles'
@@ -217,16 +229,19 @@ export function guessRole(filePath) {
   if (/migrations?/.test(lowerPath)) return 'A change to the database structure';
   if (/store|state/.test(lowerPath)) return 'Keeps track of data the app shares';
   if (/auth|login|session/.test(lowerPath)) return 'Handles logging in and who you are';
-  if (filePath.layer === 'server') return 'Handles requests coming in';
   if (filePath.entry) return 'Where the program starts';
-  if (filePath.layer === 'ui') return 'Part of what you see';
-  if (filePath.layer === 'data') return 'Part of how data is stored';
-  return 'Part of the inner workings';
+  // nothing in its name or place says what it does: say nothing rather than guess
+  return '';
 }
 
+/** "path — what it does", or just the path when nothing is known about it @param {string} p @param {string} [role] */
+export const fileLine = (p, role) => (role ? `${p} — ${role}` : p);
+
 // --------------------------------------------------------------------- hot spots you can measure
+// Only what the files show (sizes, who imports whom, test files, package counts), each said as a plain fact. Bento
+// can't tell from a line count whether a file is badly written, so it doesn't say so.
 export function measuredHotspots(facts) {
-  const code = facts.files.filter((f) => f.lang && f.layer !== 'support');
+  const code = facts.files.filter((f) => f.lang && f.layer !== 'support' && !f.vendored);
   const length = Math.max(1, code.length);
   const out = [];
   const hubs = [...code]
@@ -236,40 +251,50 @@ export function measuredHotspots(facts) {
   for (const hub of hubs)
     out.push({
       p: hub.p,
-      kind: 'fragile',
-      title: `${hub.used} files lean on this one`,
-      md: `A change in ${displayName(hub.p)} ripples into ${hub.used} other files. Keep it small and well tested, or split it so each part has fewer dependents.`,
+      kind: 'hub',
+      title: `Imported by ${hub.used} files`,
+      md: `${hub.used} other files import ${displayName(hub.p)}, so a change to it reaches all of them.`,
       measured: true,
     });
   const big = [...code]
-    .filter((f) => f.lines > 450 && !/\.(css|scss|json|html|sql)$/.test(f.p))
+    .filter((f) => f.lines > 800 && !/\.(css|scss|json|html|sql)$/.test(f.p))
     .sort((a, b) => b.lines - a.lines)
     .slice(0, 2);
-  for (const file of big)
+  big.forEach((file, i) =>
     out.push({
       p: file.p,
-      kind: 'complex',
+      kind: 'size',
       title: `${file.lines.toLocaleString()} lines in one file`,
-      md: `Long files are hard to read and easy to break. It probably does several jobs; splitting it by job would make it easier to change safely.`,
+      md: `The ${i ? 'second ' : ''}longest code file Bento read here.`,
       measured: true,
-    });
+    }),
+  );
   if ((facts.cycles || []).length) {
     const [from, to] = facts.cycles[0];
+    const more = facts.cycles.length - 1;
     out.push({
       p: facts.files[from].p,
       p2: facts.files[to].p,
-      kind: 'fragile',
+      kind: 'loop',
       title: `${facts.cycles.length} import loop${facts.cycles.length > 1 ? 's' : ''}`,
-      md: `${displayName(facts.files[from].p)} and ${displayName(facts.files[to].p)} import each other. Loops like this make load order surprising; moving shared bits into a third file breaks the loop.`,
+      md: `${displayName(facts.files[from].p)} and ${displayName(facts.files[to].p)} import each other${more ? `, and ${more} more pair${more > 1 ? 's' : ''} do too` : ''}.`,
       measured: true,
     });
   }
-  if (code.length > 8 && !facts.files.some((f) => f.sub === 'tests'))
+  // test files are found by name and folder; a sample of a big project, or a language whose tests often sit inside
+  // the code (Rust) or that Bento doesn't know well, can't show they're missing
+  const sampled = (facts.readOf || 0) > (facts.totals?.files || 0);
+  if (
+    code.length > 8 &&
+    !sampled &&
+    READS_IMPORTS.has(mainLanguage(facts)) &&
+    !facts.files.some((f) => f.sub === 'tests')
+  )
     out.push({
       p: null,
-      kind: 'fragile',
-      title: 'No automated tests',
-      md: 'Nothing checks the code automatically, so every change has to be tested by hand. A handful of tests on the core files would catch regressions early.',
+      kind: 'tests',
+      title: 'No test files found',
+      md: 'None of the files Bento read look like tests, by name or by folder.',
       measured: true,
     });
   const deps = Object.keys(facts.sig?.npm || {}).filter((k) => !k.startsWith('@types/')).length;
@@ -278,10 +303,98 @@ export function measuredHotspots(facts) {
       p: 'package.json',
       kind: 'scale',
       title: `${deps} outside packages`,
-      md: 'Every package is code someone else maintains: more to update, more to download, more ways to break. Worth checking which ones are still used.',
+      md: `The package.json files list ${deps} packages this project needs from outside.`,
       measured: true,
     });
   return out;
+}
+
+// --------------------------------------------------------------------- what the reading can and can't see
+// the languages whose imports electron/atlas-core.cjs follows (keep equal to READS_IMPORTS there)
+export const READS_IMPORTS = new Set([
+  'TypeScript',
+  'JavaScript',
+  'Vue',
+  'Svelte',
+  'Astro',
+  'Python',
+  'Go',
+]);
+const MARKUP = new Set(['HTML', 'CSS', 'Shell', 'SQL']);
+// what GitHub may call a project's main language that isn't code you follow file to file: notebooks, styles, build
+// files, documents. Bento says the language it read instead.
+const NOT_CODE = new Set([
+  'Jupyter Notebook',
+  'SCSS',
+  'Sass',
+  'Less',
+  'Stylus',
+  'PostCSS',
+  'Makefile',
+  'CMake',
+  'Meson',
+  'M4',
+  'Dockerfile',
+  'Batchfile',
+  'MDX',
+  'Markdown',
+  'TeX',
+  'Roff',
+  'Nunjucks',
+  'Handlebars',
+  'Jinja',
+  'Liquid',
+  'EJS',
+  'Smarty',
+  'Twig',
+  'Pug',
+]);
+// GitHub's name for a language, said the way Bento's own reading names it (electron/atlas-core.cjs LANG)
+const GITHUB_ALIAS = {
+  TSX: 'TypeScript',
+  JSX: 'JavaScript',
+  'Objective-C++': 'Objective-C',
+  'Common Lisp': 'Lisp',
+  Cuda: 'CUDA',
+  'Fortran Free Form': 'Fortran',
+  'Visual Basic .NET': 'Visual Basic',
+  PLpgSQL: 'SQL',
+  PLSQL: 'SQL',
+  TSQL: 'SQL',
+  'Vim Script': 'Vim script',
+};
+/**
+ * The language most of the project is written in: by lines Bento read, or GitHub's own answer when Bento read no
+ * code it can follow and GitHub names a real language (a project in a language Bento doesn't know yet).
+ * @param {{ langs?: Record<string, number> }} facts @param {string | null} [github] GitHub's main language
+ */
+export function mainLanguage(facts, github) {
+  const langs = Object.entries(facts.langs || {})
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const theirs = github ? GITHUB_ALIAS[github] || github : '';
+  const followed = langs.some(([l]) => READS_IMPORTS.has(l));
+  // GitHub's answer only counts for a language Bento has no name for at all. When GitHub names one Bento does know
+  // and Bento read none of it (a C project whose docs site is JavaScript), what Bento read is the better answer.
+  if (
+    theirs &&
+    !followed &&
+    !langs.some(([l]) => l === theirs) &&
+    !MARKUP.has(theirs) &&
+    !NOT_CODE.has(theirs) &&
+    !(LANGS[theirs] && langs.some(([l]) => !MARKUP.has(l)))
+  )
+    return theirs;
+  return langs.find(([l]) => !MARKUP.has(l))?.[0] || langs[0]?.[0] || '';
+}
+/**
+ * One honest line when the picture is only a map by folder, because Bento can't follow this language's imports.
+ * @param {{ langs?: Record<string, number> }} facts @param {string | null} [github]
+ */
+export function mapNote(facts, github) {
+  const main = mainLanguage(facts, github);
+  if (!main || READS_IMPORTS.has(main) || MARKUP.has(main)) return '';
+  return `Bento can’t follow ${main} imports yet, so this is a map by folder.`;
 }
 
 export function heat(f, maxUsed) {
@@ -402,7 +515,13 @@ export const areaOf = (p) => {
 export function projectParts(facts, max = 10) {
   const by = new Map();
   for (const file of facts.files) {
-    if (!file.lang || file.layer === 'support' || file.sub === 'docs' || file.sub === 'tests')
+    if (
+      !file.lang ||
+      file.layer === 'support' ||
+      file.sub === 'docs' ||
+      file.sub === 'tests' ||
+      file.vendored
+    )
       continue;
     const area = areaOf(file.p);
     if (area === '.' || /^(\.github|docs?|scripts|infra|evals?|third-party.*)$/.test(area))

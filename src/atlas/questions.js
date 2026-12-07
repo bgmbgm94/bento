@@ -3,6 +3,7 @@
 // function gets the bridge calls it needs as arguments, so it can be tested without the app.
 import { parseJSONLoose } from '../lesson.js';
 import {
+  fileLine as pathLine,
   filesForQuestion,
   guessRole,
   isOverviewQuestion,
@@ -23,7 +24,7 @@ import {
 const folderOf = (filePath) => filePath.split('/').slice(0, -1).join('/');
 const gistOf = (atlas) => (atlas.narr?.gist?.one ? ` (${atlas.narr.gist.one})` : '');
 /** @param {Atlas} atlas @param {FileFact} file */
-const fileLine = (atlas, file) => `${file.p} — ${atlas.narr?.roles?.[file.p] || guessRole(file)}`;
+const fileLine = (atlas, file) => pathLine(file.p, atlas.narr?.roles?.[file.p] || guessRole(file));
 
 /**
  * Up to `max` search hits that together cover every word of the question ("Claude or Codex" needs a file for

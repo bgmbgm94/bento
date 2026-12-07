@@ -22,7 +22,7 @@ export function Parts({ facts, tools, onPick }) {
     <section className="asec" id="sec-parts">
       <Head
         title="What it’s made of"
-        sub="Every app has the same few kinds of part. This is how much of this one each kind is."
+        sub="Projects are made of the same few kinds of part. This is how much of this one each kind is."
       />
       <div className="pk-card">
         <div className="pk-top">

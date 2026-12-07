@@ -9,6 +9,11 @@ const HOT = {
   complex: ['tangle', 'Hard to read', 'var(--violet)'],
   security: ['shield', 'Security', 'var(--accent)'],
   scale: ['up', 'Scale', 'var(--sky)'],
+  // (what Bento measures itself: analyze.js measuredHotspots)
+  size: ['tangle', 'Long files', 'var(--violet)'],
+  hub: ['up', 'Widely used', 'var(--sky)'],
+  loop: ['warn', 'Import loops', 'var(--rose)'],
+  tests: ['warn', 'Tests', 'var(--rose)'],
 };
 
 const hotOf = (h) => HOT[h.kind] || HOT.fragile;
@@ -24,8 +29,8 @@ export function Risks({ hot, narrating, onPick }) {
   return (
     <section className="asec" id="sec-hot">
       <Head
-        title="Where it could break"
-        sub="Fragile spots, security gaps and things that get hard as it grows. Some are measured, some come from reading the code."
+        title="Worth a look"
+        sub={`Measured from file sizes and imports.${hot.some((h) => !h.measured) ? ' The rest is what an AI noticed reading the code.' : ''}`}
       />
       {kinds.length > 0 && (
         <div className="hs-tiles" role="group" tabIndex={0} aria-label="How many of each kind">
@@ -83,7 +88,7 @@ export function Risks({ hot, narrating, onPick }) {
                 <I n="check" s={15} w={2.6} />
               </span>
               <span className="ph-ct">
-                <b className="reg">Nothing stands out. A clean little codebase.</b>
+                <b className="reg">Nothing measured stands out.</b>
               </span>
             </div>
           </div>

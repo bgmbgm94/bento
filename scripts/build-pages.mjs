@@ -28,7 +28,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(root, 'site');
 const LOCK = path.join(root, 'scripts/pages/repos.lock.json');
 const ORIGIN = 'https://takeitapart.app';
-const UPDATED = '2026-12-04'; // the day the pages' words last changed (the sitemap's lastmod)
+const UPDATED = '2026-12-07'; // the day the pages' words last changed (the sitemap's lastmod)
 const MODE = process.argv[2] || '';
 
 // ─────────────────────────────────────────────── small helpers
@@ -390,7 +390,7 @@ function puzzlePage(p, art) {
       'Solve it yourself.',
       `/try/?puzzle=${p.id}&from=page`,
       'Open this puzzle in your browser',
-      'It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, nothing to install.',
+      'It runs right in the page: the tests, the gremlins that try to break it, and a race up to a billion. Free, in your browser.',
     ),
     same.length
       ? section(
@@ -478,7 +478,7 @@ function ideaPageHtml(idea, art) {
       'Run it. Then change it.',
       `/try/?idea=${idea.id}&from=page`,
       'Open this lesson in your browser',
-      'The code runs right in the page and draws as it goes. Free, nothing to install.',
+      'The code runs right in the page and draws as it goes. Free, in your browser.',
     ),
     same.length
       ? section(
@@ -589,7 +589,7 @@ function designPage(d) {
       'Break it yourself.',
       `/try/?design=${d.id}&from=page`,
       'Open this design in your browser',
-      'The diagram is live: press Break it, watch what goes wrong, and pick the fix. Free, nothing to install.',
+      'The diagram is live: press Break it, watch what goes wrong, and pick the fix. Free, in your browser.',
     ),
     section(
       'More designs',
@@ -677,7 +677,7 @@ function repoPage(r) {
       `Take ${r.name} apart yourself.`,
       `/try/?repo=${r.repo}&from=page`,
       `Open ${r.repo} in your browser`,
-      'Free and open source. Nothing to install, no account.',
+      'Free and open source. Opens in your browser, no account.',
     ),
     see.length
       ? section(
@@ -740,7 +740,7 @@ function hub({ url, name, h1, sub, title, desc, groups }) {
       'Or bring your own.',
       '/try/?from=page',
       'Open Bento in your browser',
-      'Paste any public GitHub link and see how it’s built. Free, nothing to install.',
+      'Paste any public GitHub link and see how it’s built. Free, in your browser.',
     ),
   ].join('\n\n');
   return page({

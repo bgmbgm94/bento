@@ -96,15 +96,19 @@
   background: var(--butter-soft);
   color: var(--butter-ink);
 }
-.k-fragile .hot-ic {
+.k-fragile .hot-ic,
+.k-loop .hot-ic,
+.k-tests .hot-ic {
   background: var(--rose-soft);
   color: var(--rose-ink);
 }
-.k-complex .hot-ic {
+.k-complex .hot-ic,
+.k-size .hot-ic {
   background: var(--violet-soft);
   color: var(--violet-ink);
 }
-.k-scale .hot-ic {
+.k-scale .hot-ic,
+.k-hub .hot-ic {
   background: var(--accent-soft);
   color: var(--accent-ink);
 }

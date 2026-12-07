@@ -3,6 +3,15 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## Unreleased
+
+- **Honest about what it can read.** Taking a project apart without an AI used to guess, and say the guess as fact. Now it knows about 40 more languages (Nim, Haskell, OCaml, Erlang, Clojure and more), names the project's real main language, and when it can't follow a language's imports it says so and draws the project by folder.
+- **No invented parts.** A command-line tool is no longer drawn with a screen and a server. A part only shows up when the project has real evidence of it.
+- **Other people's code isn't yours.** Libraries copied into a project, and generated files, are left out of "Worth a look" and the list of tools.
+- **Fewer words.** A file Bento knows nothing about now says nothing, where it used to say "Part of the inner workings". "Worth a look" states what was measured (the longest file, the one most others import) and stops there.
+- **Continue without AI.** Setup on the Mac no longer has to use the AI it finds. Say no and Bento starts none; turn it back on in Settings or from "Connect an AI".
+- **On the website.** On Windows and Linux the first button opens Bento in your browser, since the app is for Mac.
+
 ## 0.3.8
 
 - **The whole interview loop.** Practice now covers the rounds where you talk. **Behavioral:** nine stories in four boxes (situation, task, action, result). Bento times each one and says what's missing: too long, all "we" and no "I", no number in the result. **Deep dive:** seven questions about something you built, in the order interviewers go deeper. Pick a project Bento has taken apart and the questions name its real files.

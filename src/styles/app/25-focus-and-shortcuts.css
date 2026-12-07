@@ -320,6 +320,12 @@ label.set-row > span:first-child {
 .stack-strip {
   margin-top: 22px;
 }
+/* (under the picture: it's only a map by folder, when Bento can't follow the language's imports) */
+.map-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
 .ss-row {
   display: flex;
   flex-wrap: wrap;
@@ -832,11 +838,13 @@ label.set-row > span:first-child {
   color: var(--rose-ink);
   font-size: 11px;
 }
-.hs.k-complex i {
+.hs.k-complex i,
+.hs.k-size i {
   background: var(--violet-soft);
   color: var(--violet-ink);
 }
-.hs.k-scale i {
+.hs.k-scale i,
+.hs.k-hub i {
   background: var(--accent-soft);
   color: var(--accent-ink);
 }

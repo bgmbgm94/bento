@@ -66,7 +66,7 @@ export function Code({ facts, role, onOpen, name }) {
     <section className="asec" id="sec-files" ref={top}>
       <Head
         title="The code"
-        sub="Every file, with what it does in plain words. Open one to read it, or to ask about it."
+        sub="The files Bento read, by folder. Open one to read it, or to ask about it."
       />
       <label className="ph-search">
         <I n="search" s={17} w={2.2} />

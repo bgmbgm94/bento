@@ -21,7 +21,12 @@ export default function useSettings() {
       return n;
     });
   useEffect(() => {
-    api.setPrefs?.({ voice: settings.voice || 'English', fallback: !!settings.autoFallback });
+    api.setPrefs?.({
+      voice: settings.voice || 'English',
+      fallback: !!settings.autoFallback,
+      // "without AI" (setup or Settings): the Mac treats every AI as missing, so none can start ("unsaid" leaves it be)
+      ...(typeof settings.noAI === 'boolean' && { noAI: settings.noAI }),
+    });
     const CODES = {
       English: 'en',
       Español: 'es',
@@ -47,7 +52,7 @@ export default function useSettings() {
       Kiswahili: 'sw',
     };
     document.documentElement.lang = CODES[settings.voice] || 'en'; // read-aloud picks a matching voice
-  }, [settings.voice, settings.autoFallback]);
+  }, [settings.voice, settings.autoFallback, settings.noAI]);
   useEffect(() => {
     // menus and buttons in the same language: translated once by your own AI, then kept on this Mac
     setUILanguage(settings.voice || 'English', async (strings, language) =>

@@ -40,15 +40,26 @@ module.exports = function registerConnections(ctx) {
     );
   // an AI can be named by its id ("antigravity") or its program ("agy")
   const idOfBin = (cmd) => providers.IDS.find((id) => providers.BY[id].bin === cmd) || cmd;
-  const isHidden = (cmd) =>
+  // "Continue without AI" (the welcome) or AI off (Settings): every AI counts as missing, exactly as on a Mac without
+  // one, so nothing can start one and use a plan the person didn't want used (a work account, say). GitHub stays.
+  // Only a message that says so changes it: a paired phone's settings leave it be. The setup screen alone still sees
+  // the real AIs (evenOff), so "Connect an AI" there can turn one back on.
+  let aiOff = false;
+  ipcMain.on('prefs', (_e, p) => {
+    if (typeof p?.noAI !== 'boolean' || p.noAI === aiOff) return;
+    aiOff = p.noAI;
+    scanGen++;
+    scans.clear(); // a look started before the switch counted the AIs the old way
+  });
+  const isHidden = (cmd, evenOff = false) =>
     HIDDEN.has(cmd) ||
     HIDDEN.has(idOfBin(cmd)) ||
-    (HOOKS.hideAllAIs && providers.IDS.includes(idOfBin(cmd)));
+    ((HOOKS.hideAllAIs || (aiOff && !evenOff)) && providers.IDS.includes(idOfBin(cmd)));
   const isFake = (cmd) => !!FAKE_AI && (FAKE_AS.has(cmd) || FAKE_AS.has(idOfBin(cmd)));
   const viaFake = (cmd, args) =>
     isFake(cmd) ? ['node', [FAKE_AI, '--as', cmd, ...args]] : [cmd, args];
-  async function which(cmd) {
-    if (isHidden(cmd)) return null;
+  async function which(cmd, evenOff = false) {
+    if (isHidden(cmd, evenOff)) return null;
     if (isFake(cmd)) return FAKE_AI;
     await envReady;
     return new Promise((res) =>
@@ -157,8 +168,9 @@ module.exports = function registerConnections(ctx) {
     spawnJson: (args, msgs, wait) => spawnJson(providers.BY[id].bin, args, msgs, wait),
   });
 
-  // what each AI tool says about itself: installed, a version Bento can talk to, signed in (and with which plan)
-  async function scanConnections() {
+  // what each AI tool says about itself: installed, a version Bento can talk to, signed in (and with which plan).
+  // evenOff: the setup screen, which shows the real AIs even while AI is off, so one can be picked to turn it on.
+  async function scanConnections(evenOff = false) {
     await ctx.limitsReady;
     const bins = [
       ...providers.IDS.map((id) => providers.BY[id].bin),
@@ -167,7 +179,9 @@ module.exports = function registerConnections(ctx) {
       'brew',
       ...(WIN ? ['winget'] : []),
     ];
-    const at = Object.fromEntries(await Promise.all(bins.map(async (b) => [b, await which(b)])));
+    const at = Object.fromEntries(
+      await Promise.all(bins.map(async (b) => [b, await which(b, evenOff)])),
+    );
     // which installers this Mac already has, so the welcome only suggests commands that will work here
     /** @type {Record<string, any>} what is installed and signed in, per AI and tool */
     const report = {
@@ -209,15 +223,28 @@ module.exports = function registerConnections(ctx) {
     ctx.refreshLimits().catch(() => {});
     return report;
   }
-  let connectionScan;
-  function scanOnce() {
-    return (connectionScan ??= scanConnections().finally(() => {
-      connectionScan = null;
-    }));
+  // one look at a time per way of counting; switching AI off or on forgets the look in flight (scanGen)
+  /** @type {Map<string, Promise<Record<string, any>>>} */
+  const scans = new Map();
+  let scanGen = 0;
+  function scanOnce(evenOff = false) {
+    const key = evenOff || !aiOff ? 'all' : 'off';
+    let pending = scans.get(key);
+    if (!pending) {
+      pending = scanConnections(key === 'all').finally(() => {
+        if (scans.get(key) === pending) scans.delete(key);
+      });
+      scans.set(key, pending);
+    }
+    return pending;
   }
-  ipcMain.handle('scan', scanOnce);
+  ipcMain.handle('scan', () => scanOnce(true));
   ipcMain.handle('providers', async () => {
-    const scan = await scanOnce();
+    let scan, gen;
+    do {
+      gen = scanGen;
+      scan = await scanOnce();
+    } while (gen !== scanGen); // AI turned off or on while looking: look again the new way
     const ready = {},
       accounts = {};
     for (const id of providers.IDS) {

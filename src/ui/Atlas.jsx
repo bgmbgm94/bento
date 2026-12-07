@@ -2,7 +2,15 @@
 // Hot spots, Files, Study it, Help out) with the ask box at the bottom and the file drawer on the right. Each section
 // lives in src/ui/atlas/; this file lays them out and keeps the state they share. AtlasPhone.jsx is the phone version.
 import { useRef, useState, useMemo, useEffect, useLayoutEffect } from 'react';
-import { fmtN, setDupes, detectStack, measuredHotspots, guessRole } from '../atlas/analyze.js';
+import {
+  fmtN,
+  setDupes,
+  detectStack,
+  measuredHotspots,
+  guessRole,
+  mainLanguage,
+  mapNote,
+} from '../atlas/analyze.js';
 import { LANGS, BY_ID, CATS } from '../atlas/catalog.js';
 import { t } from '../i18n.js';
 import PhoneAtlas, { PHONE_SECTIONS } from './AtlasPhone.jsx';
@@ -187,7 +195,11 @@ export default function Atlas({
   const mainLang =
     narration?.lang?.name && LANGS[narration.lang.name]
       ? narration.lang.name
-      : langs.find(([l]) => !['HTML', 'CSS', 'Shell', 'SQL'].includes(l))?.[0] || langs[0]?.[0];
+      : facts
+        ? mainLanguage(facts, meta.language)
+        : '';
+  // when the picture is Bento's own and it can't follow this language's imports, it says it's only a map by folder
+  const note = facts && !narration?.flow ? mapNote(facts, meta.language) : '';
 
   // a fresh download keeps the three steps on screen long enough to read; reopening a saved project stays instant
   const shownAt = useRef(Date.now());
@@ -507,6 +519,7 @@ export default function Atlas({
           langs={langs}
           totalL={totalL}
           mainLang={mainLang}
+          mapNote={note}
           narrating={narrating}
           role={role}
           pathIdx={pathIdx}
@@ -616,6 +629,7 @@ export default function Atlas({
               narrating={narrating}
               role={role}
             />
+            {note && !narrating && <p className="map-note">{note}</p>}
             {tools.length > 0 && (
               <div className="stack-strip">
                 <span className="mini-h">built with</span>

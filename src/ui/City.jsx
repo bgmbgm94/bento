@@ -436,7 +436,7 @@ export default function City({
             />
             <div className="cap-main">
               <div className="cap-where">{hovered.p}</div>
-              <div className="cap-md">{role(hovered.p)}</div>
+              {role(hovered.p) && <div className="cap-md">{role(hovered.p)}</div>}
             </div>
             <div className="cap-stats">
               <b>{hovered.lines.toLocaleString()}</b> lines
@@ -472,9 +472,7 @@ export default function City({
               {GLYPH[hoveredD]}
             </span>
             <div className="cap-main">
-              <div className="cap-where">
-                {LAYER[hoveredD][1]} · {LAYER[hoveredD][2].toLowerCase()}
-              </div>
+              <div className="cap-where">{LAYER[hoveredD][1]}</div>
               <div className="cap-md">
                 {narration?.layers?.[hoveredD] ? (
                   <Md text={narration.layers[hoveredD]} />

@@ -8,6 +8,7 @@ import { PlanList, usePlans, AIMark } from './Plans.jsx';
 import { useDialog } from './a11y.js';
 import { agentCommand } from '../agent.js';
 import DevicesRow, { ThisDeviceRow } from './Devices.jsx';
+import { WEB } from '../web.js';
 
 const REMOTE = !!window.bentoRemote;
 const VOICES = [
@@ -254,6 +255,26 @@ export default function Settings({
             <button className="btn ghost" onClick={onSetup}>
               {t('Check again')}
             </button>
+          </div>
+        )}
+        {!REMOTE && !WEB && (
+          <div className="set-row">
+            <div>
+              <b>{t('Use an AI')}</b>
+              <span>
+                {settings.noAI
+                  ? 'Off: Bento starts no AI, so no plan is used. Built-in lessons and taking projects apart still work.'
+                  : 'Lessons, answers and explanations come from the AI signed in on this Mac, on its plan.'}
+              </span>
+            </div>
+            <Seg
+              value={settings.noAI ? 'off' : 'on'}
+              options={[
+                ['on', 'on'],
+                ['off', 'off'],
+              ]}
+              onChange={(v) => setSettings({ noAI: v === 'off' })}
+            />
           </div>
         )}
         {REMOTE ? (
