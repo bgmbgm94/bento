@@ -128,3 +128,5 @@ Node 20+ and one signed-in AI CLI. Working with an AI agent? Point it at [AGENTS
 <p align="center"><b>⭐ Star the repo to follow along.</b> New lessons, new puzzles, and Windows and iPhone on the way.</p>
 
 <p align="center"><sub>Made by <a href="https://github.com/lhz56">Lin Zaw</a> · MIT</sub></p>
+
+<p align="center"><sub>Feedback, collaborations and work: <a href="mailto:maxzaw2017@gmail.com">maxzaw2017@gmail.com</a> · <a href="https://www.linzaw.com/">linzaw.com</a></sub></p>
