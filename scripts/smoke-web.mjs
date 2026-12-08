@@ -318,12 +318,15 @@ for (const { label, type, device, launch = {} } of browsers) {
     await press('.wst-again');
     await page.locator('.guide-card', { hasText: 'a food delivery app' }).waitFor();
     await page.locator('.atlas').waitFor();
+    // wander off: the project goes out of sight until the tour notices, however slow the machine is (a fixed five
+    // seconds was too short on a busy runner, and the step timed out waiting for the way back)
     await page.evaluate(() => {
-      const el = /** @type {HTMLElement} */ (document.querySelector('.atlas'));
-      el.style.display = 'none';
-      setTimeout(() => (el.style.display = ''), 5000);
+      /** @type {HTMLElement} */ (document.querySelector('.atlas')).style.display = 'none';
     });
-    await page.locator('.guide-back').waitFor({ timeout: 8000 });
+    await page.locator('.guide-back').waitFor({ timeout: 30000 });
+    await page.evaluate(() => {
+      /** @type {HTMLElement} */ (document.querySelector('.atlas')).style.display = '';
+    });
     await press('.guide-back');
     await page
       .locator('.guide-card', { hasText: 'a food delivery app' })
@@ -347,9 +350,15 @@ for (const { label, type, device, launch = {} } of browsers) {
       if (/daily/.test(page.url())) throw new Error('the link’s ?daily stayed in the address');
       await page.goto(`${base}/try/?design=payments`);
       await page.locator('.ds-top').waitFor({ timeout: 15000 });
+      // Escape closes it; the check waits for it to go, since Explore is already there underneath
       await page.keyboard.press('Escape');
+      await page
+        .locator('.ds-top')
+        .waitFor({ state: 'detached', timeout: 15000 })
+        .catch(() => {
+          throw new Error('the design didn’t close');
+        });
       await page.locator('.dy').waitFor();
-      if (await page.locator('.ds-top').count()) throw new Error('the design didn’t close');
       await page.evaluate(() => localStorage.setItem('bento.web.seen', '1'));
     },
   );

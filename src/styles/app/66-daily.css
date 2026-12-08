@@ -142,17 +142,19 @@
   .dy {
     grid-template-columns: minmax(0, 1fr) auto;
   }
+  /* the week and the streak get the whole second row: beside the button they were wider than their column on a
+     phone, and the streak ran underneath it */
   .dy-m {
-    grid-column: 1;
+    grid-column: 1 / -1;
     grid-row: 2;
-    justify-items: start;
-    grid-auto-flow: column;
+    display: flex;
+    flex-wrap: wrap; /* on the narrowest phones the streak goes under the week */
     align-items: center;
-    gap: 12px;
+    gap: 6px 12px;
   }
   .dy-r {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1;
   }
   .dy-hook {
     white-space: normal;
