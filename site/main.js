@@ -201,7 +201,7 @@ const handheld =
 const otherComputer = !handheld && !/Macintosh|Mac OS X/.test(navigator.userAgent);
 const windows = otherComputer && /Windows/.test(navigator.userAgent);
 const WINDOWS_BUILD =
-  'https://github.com/lhz56/bento-releases/releases/download/v0.3.10/Bento-0.3.10-x64.exe';
+  'https://github.com/lhz56/bento-releases/releases/download/v0.3.11/Bento-0.3.11-x64.exe';
 if (handheld || otherComputer) {
   // (only the home page has these two; the other pages have just the download links)
   const tryIt = $('[data-try]');
