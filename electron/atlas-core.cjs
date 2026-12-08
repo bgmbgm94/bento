@@ -793,14 +793,17 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
       ['@/', set.has('src') || all.some((p) => p.startsWith('src/')) ? 'src/' : ''],
       ['~/', all.some((p) => p.startsWith('src/')) ? 'src/' : ''],
     );
+  aliases.sort(([a], [b]) => Number(!a) - Number(!b)); // try catch-all paths last
 
   const resolveJs = (from, spec) => {
     let base = null;
+    let catchAll = false;
     if (spec.startsWith('.')) base = posix.join(posix.dirname(from), spec);
     else
       for (const [a, to] of aliases)
         if (spec.startsWith(a)) {
           base = posix.join(to, spec.slice(a.length));
+          catchAll = a === '';
           break;
         }
     if (base == null) return null;
@@ -813,7 +816,7 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
       const c = stripped + e;
       if (idx.has(c)) return c;
     }
-    return '';
+    return catchAll ? null : '';
   };
   const pyRoots = ['', 'src/', 'app/'];
   const resolvePy = (from, mod, names) => {
@@ -1010,8 +1013,10 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
         sig.gem.push(m[1]);
     if (name === 'Cargo.toml') {
       const t = read(file.p) || '';
-      const d = /\[(?:dev-)?dependencies\]([\s\S]*?)(\n\[|$)/.exec(t)?.[1] || '';
-      for (const m of d.matchAll(/^([\w-]+)\s*=/gm)) sig.cargo.push(m[1]);
+      for (const [, deps] of t.matchAll(
+        /(?:^|\n)[ \t]*\[(?:dev-)?dependencies\]([\s\S]*?)(?=\n[ \t]*\[|$)/g,
+      ))
+        for (const m of deps.matchAll(/^[ \t]*([\w-]+)[ \t]*=/gm)) sig.cargo.push(m[1]);
     }
     if (name === 'composer.json') {
       const j = jsonLoose(read(file.p) || '');
