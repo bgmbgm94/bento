@@ -184,6 +184,7 @@ document.addEventListener(
     if (!a) return;
     const h = a.getAttribute('href') || '';
     if (/\.dmg$/.test(h)) count('click', 'download');
+    else if (/\.exe$/.test(h)) count('click', 'download-win');
     else if (/^\/?try\/?$/.test(h)) count('click', 'try');
     else if (/github\.com\/lhz56\/bento(\/|$)/.test(h)) count('click', 'github');
   },
@@ -198,6 +199,9 @@ const handheld =
 // a Windows or Linux computer can't run the Mac app either: there, trying it in the browser comes first too, and the
 // Mac download stays second, for anyone who also has a Mac
 const otherComputer = !handheld && !/Macintosh|Mac OS X/.test(navigator.userAgent);
+const windows = otherComputer && /Windows/.test(navigator.userAgent);
+const WINDOWS_BUILD =
+  'https://github.com/lhz56/bento-releases/releases/download/v0.3.9/Bento-0.3.9-x64.exe';
 if (handheld || otherComputer) {
   // (only the home page has these two; the other pages have just the download links)
   const tryIt = $('[data-try]');
@@ -212,7 +216,14 @@ if (handheld || otherComputer) {
         ctas.prepend(inBrowser);
       }
       if (handheld) a.hidden = true;
-      else a.classList.add('ghost');
+      else {
+        a.classList.add('ghost');
+        // Windows has an early build of its own (not signed yet: Windows asks before it runs)
+        if (windows) {
+          a.textContent = 'Download for Windows (early)';
+          a.href = WINDOWS_BUILD;
+        }
+      }
       return;
     }
     a.textContent = 'Try it';
@@ -221,7 +232,10 @@ if (handheld || otherComputer) {
   const eyebrow = $('.hero .eyebrow');
   if (eyebrow) eyebrow.textContent = 'Free and open source · in your browser';
   const fine = $('.hero .fine');
-  if (fine) fine.textContent = 'Opens in your browser. The full app is for Mac. No account needed.';
+  if (fine)
+    fine.textContent = windows
+      ? 'The Windows app is an early build and not signed yet, so Windows asks before it runs. No account needed.'
+      : 'Opens in your browser. The full app is for Mac, with an early Windows build. No account needed.';
 }
 if (handheld) {
   const send = $('[data-send]');

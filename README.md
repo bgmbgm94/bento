@@ -125,7 +125,7 @@ Node 20+ and one signed-in AI CLI. Working with an AI agent? Point it at [AGENTS
 
 <p align="center"><a href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"><img src="docs/media/end.png" width="100%" alt="What will you take apart first? Download Bento for Mac."></a></p>
 
-<p align="center"><b>⭐ Star the repo to follow along.</b> New lessons, new puzzles, and Windows and iPhone on the way.</p>
+<p align="center"><b>⭐ Star the repo to follow along.</b> New lessons, new puzzles, an early Windows build, and iPhone on the way.</p>
 
 <p align="center"><sub>Made by <a href="https://github.com/lhz56">Lin Zaw</a> · MIT</sub></p>
 

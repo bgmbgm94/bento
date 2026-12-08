@@ -66,6 +66,20 @@ to try first. `--arch arm64` builds one architecture (quicker). Without a certif
 unsigned build (people would have to right-click → Open the first time, and it can't update itself);
 `npm run verify-release -- --unsigned` checks such a build, minus the Developer ID and notarization.
 
+## Windows (early, unsigned)
+
+There is no Windows certificate, so the Windows installer is not signed: Windows shows "Windows protected your PC" and
+the person presses More info → Run anyway. After a Mac release is out:
+
+1. Actions → **windows** → Run workflow, with the tag (for example `v0.3.9`). It builds the x64 installer from that
+   tag on GitHub's Windows machine, installs it silently, starts it once, and keeps it as the `bento-windows` artifact.
+2. `gh run download <run id> -n bento-windows -D <folder>`, check `shasum -a 256` against `SHA256SUMS-windows.txt`,
+   then `gh release upload <tag> Bento-<version>-x64.exe Bento-<version>-x64.exe.blockmap latest.yml SHA256SUMS-windows.txt --repo lhz56/bento-releases`.
+3. Point the site at it: `WINDOWS_BUILD` in `site/main.js` and the Windows link in the FAQ in `site/index.html`.
+
+`latest.yml` is what installed Windows copies read to update themselves, so every release from now on needs these
+steps, or Windows copies stay on the version they have.
+
 ## How updates work
 
 `electron/updater.cjs` uses `electron-updater` with the GitHub feed baked into the app (`app-update.yml`):
