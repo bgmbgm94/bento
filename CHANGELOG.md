@@ -3,11 +3,13 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
-## Unreleased
+## 0.3.10
 
 - **A lesson opens after a puzzle.** Opening an interview round right after the daily bug showed "Something went wrong drawing this screen". Fixed. Thanks to Tu V. Tran.
 - **Home fits a phone.** On an iPhone, Home was shifted sideways and the language and level menu ran off the right edge, so "engineer" couldn't be tapped. Both fit the screen now. Thanks to Tu V. Tran.
 - **In Safari, the mode menu opens on top.** "Explain my code" and "Challenge me" were drawn underneath the idea cards. Thanks to Tu V. Tran.
+- **The daily puzzle fits a phone.** On a small screen, "Start" sat on top of the streak count. They have a row each now.
+- **Up to date underneath.** The engine Bento is built on is updated, with its latest security fixes.
 - **On Windows.** An early Windows version, for 64-bit Windows 10 and 11. It isn't signed yet, so Windows asks before it runs.
 
 ## 0.3.9
