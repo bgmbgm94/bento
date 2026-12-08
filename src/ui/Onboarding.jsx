@@ -424,7 +424,8 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
                                 ? conn.plan
                                 : conn.what)}
                         </div>
-                        {conn.endpoint && scan && (
+                        {/* (kept on screen while Bento looks again, so a half-typed address isn't lost) */}
+                        {conn.endpoint && (
                           <LocalSetup api={api} setUp={!!found?.installed} onChanged={doScan} />
                         )}
                         {how && (
