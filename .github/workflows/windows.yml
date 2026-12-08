@@ -1,0 +1,62 @@
+name: windows
+# Builds the Windows installer for a released version, by hand (Actions → windows → Run workflow). It is NOT signed:
+# Windows shows "Windows protected your PC" the first time, and the person presses More info → Run anyway. The same
+# source already passed the full app suites on windows-latest in ci.yml; here the real installer is built, installed
+# silently and started once, so what gets uploaded is known to open. The maintainer downloads the artifact and attaches
+# it to the release by hand (see docs/RELEASING.md), so no release token lives in GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag or commit to build (for example v0.3.9)'
+        required: true
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+      - name: Build the installer (x64, unsigned)
+        shell: bash
+        run: npx electron-builder --win nsis --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Install it silently and start it once
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release -Filter '*.exe' | Where-Object { $_.Name -notmatch 'uninstall' } | Select-Object -First 1
+          if (-not $setup) { throw 'no installer was built' }
+          Write-Host "installer: $($setup.Name) ($([math]::Round($setup.Length / 1MB)) MB)"
+          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Bento.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw 'the installer ran but Bento.exe is not installed' }
+          Write-Host "installed: $($exe.FullName)"
+          $env:BENTO_HIDDEN = '1'
+          $env:BENTO_DISABLE_UPDATES = '1'
+          $env:BENTO_USERDATA = Join-Path $env:RUNNER_TEMP 'bento-profile'
+          $app = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 20
+          if ($app.HasExited) { throw "Bento closed by itself within 20 seconds (exit code $($app.ExitCode))" }
+          Write-Host 'Bento is still running after 20 seconds'
+          Get-Process Bento -ErrorAction SilentlyContinue | Stop-Process -Force
+      - name: Checksums
+        shell: bash
+        run: cd release && ls -la && sha256sum *.exe $(ls latest.yml 2>/dev/null) | tee SHA256SUMS-windows.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bento-windows
+          path: |
+            release/*.exe
+            release/*.exe.blockmap
+            release/latest.yml
+            release/SHA256SUMS-windows.txt
+          if-no-files-found: error
