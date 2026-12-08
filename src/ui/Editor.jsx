@@ -19,6 +19,7 @@ import {
   EditorView,
   keymap,
   lineNumbers,
+  gutters,
   highlightActiveLine,
   highlightActiveLineGutter,
   drawSelection,
@@ -46,6 +47,7 @@ import { css } from '@codemirror/lang-css';
 import { tags as t } from '@lezer/highlight';
 import { haptic } from './touch.js';
 import { t as tr } from '../i18n.js';
+import { WEB } from '../web.js';
 
 // ---------------------------------------------------------------- theme
 const hl = HighlightStyle.define([
@@ -790,6 +792,7 @@ const Editor = forwardRef(function Editor(/** @type {EditorProps} */ props, ref)
         doc: value || '',
         extensions: [
           lineNumbers(),
+          WEB ? [EditorView.lineWrapping, gutters({ fixed: false })] : [],
           highlightActiveLine(),
           highlightActiveLineGutter(),
           drawSelection(),
