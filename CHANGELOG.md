@@ -3,6 +3,13 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## Unreleased
+
+- **A lesson opens after a puzzle.** Opening an interview round right after the daily bug showed "Something went wrong drawing this screen". Fixed. Thanks to Tu V. Tran.
+- **Home fits a phone.** On an iPhone, Home was shifted sideways and the language and level menu ran off the right edge, so "engineer" couldn't be tapped. Both fit the screen now. Thanks to Tu V. Tran.
+- **In Safari, the mode menu opens on top.** "Explain my code" and "Challenge me" were drawn underneath the idea cards. Thanks to Tu V. Tran.
+- **On Windows.** An early Windows version, for 64-bit Windows 10 and 11. It isn't signed yet, so Windows asks before it runs.
+
 ## 0.3.9
 
 - **Honest about what it can read.** Taking a project apart without an AI used to guess, and say the guess as fact. Now it knows about 40 more languages (Objective-C, Nim, Haskell, OCaml, Erlang and more), names the project's real main language, and when it can't follow a language's imports it says so and draws the project by folder.
