@@ -45,7 +45,11 @@ export default function WebStart({ builtins, onAsk, onOpenAt, onOpenRepo, onOpen
     <div className="wst">
       <div className="wst-in">
         <h1 className="wst-h">{t('Open any app.')}</h1>
-        <p className="wst-sub">{t('Paste a GitHub link. See how it works, down to the code.')}</p>
+        <p className="wst-sub">
+          {t(
+            'Paste a GitHub link for a quick map of it, made without AI. Add an AI to have it explained.',
+          )}
+        </p>
         <form className={`wst-box ${repo ? 'is-repo' : ''}`} onSubmit={go}>
           <input
             ref={box}
