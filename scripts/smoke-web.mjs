@@ -429,6 +429,10 @@ for (const { label, type, device, launch = {} } of browsers) {
   });
 
   await step('editing code never brings up the sheet', async () => {
+    // the page was just loaded: wait until the app has put its test hook there (it once wasn't, on a slow runner)
+    await page.waitForFunction(() => typeof window.__openLesson === 'function', null, {
+      timeout: 30000,
+    });
     await page.evaluate(() =>
       window.__openLesson({
         id: 'web-edit',
