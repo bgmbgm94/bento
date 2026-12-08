@@ -7,12 +7,16 @@ import WEB_AI from './web/catalog.json';
 // (takeitapart.app/try talks to one AI service, straight from the browser: web/ai.js)
 /** @type {typeof CAT.providers} */
 export const PROVIDERS =
-  import.meta.env?.VITE_BENTO_WEB === '1' ? [/** @type {any} */ (WEB_AI)] : CAT.providers;
+  import.meta.env?.VITE_BENTO_WEB === '1'
+    ? [/** @type {any} */ (WEB_AI)]
+    : [...CAT.providers, .../** @type {any[]} */ (CAT.endpoints || [])];
 export const GITHUB = CAT.github;
 const BY = Object.fromEntries(PROVIDERS.map((p) => [p.id, p]));
 export const MODELS = PROVIDERS.flatMap((p) => p.models.map((m) => ({ ...m, prov: p.id })));
 
 export const provider = (id) => BY[id] || null;
+// an AI that is a model server at an address you gave (a local model), not a command-line tool with a plan
+export const isEndpoint = (id) => !!(/** @type {any} */ (BY[id])?.endpoint);
 export const provOf = (model) => {
   const id = String(model || '').split(':')[0];
   return BY[id] ? id : PROVIDERS[0].id;

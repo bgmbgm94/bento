@@ -35,6 +35,19 @@ contextBridge.exposeInMainWorld('bento', {
       winget: !!tools?.winget,
       brewInstalled: !!tools?.brewInstalled,
     }),
+  // a model you run yourself (Ollama, LM Studio…): its address, model and optional key, set only at this computer
+  local: {
+    get: () => call('local:get'),
+    models: (base, key) =>
+      call('local:models', { base: String(base), key: key == null ? null : String(key) }),
+    save: (o) =>
+      call('local:save', {
+        base: String(o?.base || ''),
+        model: String(o?.model || ''),
+        key: o?.key == null ? null : String(o.key),
+      }),
+    forget: () => call('local:forget'),
+  },
   exportLesson: (l) => call('lesson:export', l),
   saveWeb: (html, title) => call('web:save', html, title),
   publishWeb: (html, title) => call('web:publish', html, title),

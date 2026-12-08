@@ -539,3 +539,35 @@
   font-family: var(--mono);
   font-weight: 600;
 }
+
+/* a model you run yourself: address, key, model (ui/LocalSetup.jsx) */
+.local-setup {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  max-width: 420px;
+}
+.local-setup .cmd-row {
+  margin-top: 0;
+}
+.local-setup .set-input {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ls-known {
+  display: flex;
+  gap: 6px;
+}
+.ls-err {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--rose-ink);
+}

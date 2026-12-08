@@ -6,6 +6,11 @@ import { ICONS as SI } from '../atlas/icons.js';
 const ICONS = {
   ...SI,
   codexcli: ['111111', 'M3.3 6.7 4.7 5.3 11.4 12l-6.7 6.7-1.4-1.4L8.6 12zM12 16.5h8.5v2H12z'],
+  // a model on your own computer: a desktop computer, in ink like Codex's
+  localmodel: [
+    '111111',
+    'M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-6.5v1.5H16v1.5H8v-1.5h2.5V16.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zm1 2v8h14v-8z',
+  ],
 };
 
 const lum = (hex) => {

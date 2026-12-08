@@ -2138,4 +2138,176 @@ if (process.platform !== 'win32') {
   );
 }
 
+// ---------------------------------------------------------------- a model you run yourself (electron/endpoint.cjs)
+// A pretend model server on this computer stands in for Ollama or LM Studio, so nothing real is asked.
+{
+  const { createRequire } = await import('node:module');
+  const http = await import('node:http');
+  const req = createRequire(import.meta.url);
+  const E = req('../electron/endpoint.cjs');
+  const P = req('../electron/providers.cjs');
+  check(
+    E.cleanBase('localhost:11434') === 'http://localhost:11434/v1' &&
+      E.cleanBase(' http://localhost:1234/v1/ ') === 'http://localhost:1234/v1' &&
+      E.cleanBase('http://box:8000/v1/chat/completions') === 'http://box:8000/v1' &&
+      E.cleanBase('https://x.example/api/v1/models') === 'https://x.example/api/v1',
+    'local model: an address is tidied to the part every request starts with',
+  );
+  const refuses = (x) => {
+    try {
+      E.cleanBase(x);
+      return false;
+    } catch (e) {
+      return e.message.length > 10;
+    }
+  };
+  check(
+    refuses('') && refuses('file:///etc/passwd') && refuses('http://me:secret@localhost/v1'),
+    'local model: only http addresses, and never a key inside the address',
+  );
+  check(
+    P.isEndpoint('local') &&
+      !P.IDS.includes('local') &&
+      P.parseModel('local:default').id === 'local:default' &&
+      P.BY.local.default === 'local:default',
+    'local model: it is an AI Bento knows, but never one it starts as a command',
+  );
+  const split = (pieces) => {
+    let text = '',
+      think = '';
+    const sp = E.thinkSplitter(
+      (t) => (text += t),
+      (t) => (think += t),
+    );
+    pieces.forEach((x) => sp.push(x));
+    sp.end();
+    return [text, think];
+  };
+  const a = split(['<th', 'ink>let me see</thi', 'nk>\n\nTITLE: Loops', ' <b>']);
+  const b = split(['TITLE: x <think>not thinking</think>']);
+  check(
+    a[0] === 'TITLE: Loops <b>' && a[1] === 'let me see' && b[0].includes('<think>') && !b[1],
+    'local model: thinking written before the answer is kept out of the lesson',
+    JSON.stringify([a, b]),
+  );
+
+  let asked = null;
+  const server = http.createServer((rq, rs) => {
+    let body = '';
+    rq.on('data', (d) => (body += d));
+    rq.on('end', () => {
+      if (rq.url === '/v1/models') {
+        if (rq.headers.authorization !== 'Bearer k1') {
+          rs.writeHead(401, { 'content-type': 'application/json' });
+          return rs.end('{"error":{"message":"bad key"}}');
+        }
+        rs.writeHead(200, { 'content-type': 'application/json' });
+        return rs.end(JSON.stringify({ data: [{ id: 'qwen:7b' }, { id: 'mlx-community/tiny' }] }));
+      }
+      if (rq.url === '/v1/chat/completions') {
+        asked = JSON.parse(body);
+        if (asked.model === 'gone') {
+          rs.writeHead(404, { 'content-type': 'application/json' });
+          return rs.end('{"error":{"message":"model \\"gone\\" not found"}}');
+        }
+        if (asked.model === 'whole') {
+          rs.writeHead(200, { 'content-type': 'application/json' });
+          return rs.end(
+            JSON.stringify({
+              choices: [{ message: { content: 'All at once.' } }],
+              usage: { prompt_tokens: 9, completion_tokens: 3 },
+            }),
+          );
+        }
+        rs.writeHead(200, { 'content-type': 'text/event-stream' });
+        const say = (d) => rs.write(`data: ${JSON.stringify({ choices: [{ delta: d }] })}\n\n`);
+        say({ role: 'assistant', content: '' });
+        say({ reasoning_content: 'pondering' });
+        say({ content: '<think>hm' });
+        say({ content: 'm</think>TITLE: ' });
+        rs.write(': keep-alive\n\n');
+        say({ content: 'Loops\nA loop repeats.' });
+        rs.write('data: [DONE]\n\n');
+        return rs.end();
+      }
+      rs.writeHead(404);
+      return rs.end('no');
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/v1`;
+  try {
+    const models = await E.listModels(base, 'k1');
+    const noKey = await E.listModels(base, '').then(
+      () => '',
+      (e) => e.message,
+    );
+    check(
+      models.join() === 'qwen:7b,mlx-community/tiny' && /refused the key/.test(noKey),
+      'local model: the server lists its models, and a wrong key is said plainly',
+      noKey,
+    );
+    let live = '',
+      thought = '';
+    const got = await E.streamChat({
+      base,
+      model: 'qwen:7b',
+      system: 'SYS',
+      prompt: 'How do loops work?',
+      onText: (t) => (live += t),
+      onThink: (t) => (thought += t),
+    });
+    check(
+      got.text === 'TITLE: Loops\nA loop repeats.' &&
+        live === got.text &&
+        thought === 'ponderinghmm' &&
+        asked.stream === true &&
+        asked.messages[0].role === 'system' &&
+        asked.messages[0].content === 'SYS' &&
+        asked.messages[1].content === 'How do loops work?' &&
+        !('tools' in asked),
+      'local model: a lesson streams in as text, with no tools offered',
+      JSON.stringify({ got, thought }),
+    );
+    const whole = await E.streamChat({ base, model: 'whole', system: 's', prompt: 'p' });
+    check(
+      whole.text === 'All at once.' && whole.tokens.in === 9 && whole.tokens.out === 3,
+      'local model: a server that answers all at once works too',
+    );
+    const gone = await E.streamChat({ base, model: 'gone', system: 's', prompt: 'p' }).then(
+      () => '',
+      (e) => e.message,
+    );
+    check(
+      /has no model called “gone”/.test(gone),
+      'local model: a missing model is said plainly',
+      gone,
+    );
+    const stop = new AbortController();
+    stop.abort();
+    const stopped = await E.streamChat({
+      base,
+      model: 'qwen:7b',
+      system: 's',
+      prompt: 'p',
+      signal: stop.signal,
+    }).then(
+      () => '',
+      (e) => e.message,
+    );
+    check(stopped === 'Stopped.', 'local model: stopping stops it', stopped);
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+  const down = await E.streamChat({ base, model: 'x', system: 's', prompt: 'p' }).then(
+    () => '',
+    (e) => e.message,
+  );
+  check(
+    /Couldn’t reach your model server at 127\.0\.0\.1/.test(down),
+    'local model: a server that is off is said plainly',
+    down,
+  );
+}
+
 process.exit(fail ? 1 : 0);

@@ -1,5 +1,5 @@
 {
-  "about": "Every AI Bento can teach with. Read by the app (electron/providers.cjs) and by its screens (src/ai.js). Order is the order Bento prefers them in, and the order it falls back through when one can't answer. A model name like \"antigravity:flash\" can stand for whatever that tool's newest matching model is (see the adapter). \"win\" holds what differs on Windows (PowerShell, winget, npm instead of Homebrew).",
+  "about": "Every AI Bento can teach with. Read by the app (electron/providers.cjs) and by its screens (src/ai.js). Order is the order Bento prefers them in, and the order it falls back through when one can't answer. A model name like \"antigravity:flash\" can stand for whatever that tool's newest matching model is (see the adapter). \"win\" holds what differs on Windows (PowerShell, winget, npm instead of Homebrew). \"endpoints\" are AIs with no command-line tool: a model server the person gave the address of (electron/endpoint.cjs). The screens list them after the others; code that starts a command-line tool never sees them.",
   "providers": [
     {
       "id": "claude",
@@ -257,6 +257,34 @@
         ],
         "updateBrew": null
       }
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "local",
+      "name": "Local model",
+      "short": "Local",
+      "maker": "Your computer",
+      "endpoint": true,
+      "plan": "A model you run yourself (Ollama, LM Studio, oMLX and others). No plan, and nothing leaves your computer.",
+      "slug": "localmodel",
+      "color": "#7A6F66",
+      "install": [],
+      "signIn": "",
+      "update": "",
+      "slow": true,
+      "default": "local:default",
+      "fast": "local:default",
+      "models": [
+        {
+          "id": "local:default",
+          "label": "Local model",
+          "short": "Local",
+          "what": "The model you run yourself. How good and how fast it is depends on that model.",
+          "speed": 2,
+          "depth": 2
+        }
+      ]
     }
   ],
   "github": {

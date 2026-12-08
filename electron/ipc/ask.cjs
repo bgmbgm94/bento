@@ -12,6 +12,7 @@ const { app, ipcMain } = require('electron');
 const { spawn } = require('node:child_process');
 const { SYSTEM, QUICK_SYSTEM, ATLAS_SYSTEM, SITE_SYSTEM } = require('../prompts.cjs');
 const { writeSafeAsync } = require('../safewrite.cjs');
+const endpoint = require('../endpoint.cjs');
 
 /** @param {Record<string, any>} ctx what main.cjs shares with this module (see "const ctx" there) */
 module.exports = function registerAsk(ctx) {
@@ -25,6 +26,7 @@ module.exports = function registerAsk(ctx) {
     ghToken,
     isHidden,
     launch,
+    localAI,
     optStr,
     readJson,
     refreshLimits,
@@ -109,6 +111,46 @@ module.exports = function registerAsk(ctx) {
     );
     return (said.length ? said : ls).slice(-3).join(' ');
   };
+  // The same for a model server of your own (a local model): no program to start, just a request to its address.
+  // Off, hidden or not set up, it is never contacted, exactly as a hidden command-line AI is never started.
+  function runEndpoint(prov, modelId, purpose, system, prompt, onText, onThink) {
+    const t0 = Date.now();
+    const stop = new AbortController();
+    const promise = (async () => {
+      const cfg = await localAI();
+      if (!cfg)
+        throw new Error(
+          `${providers.label(prov)} isn’t set up. Open Settings → Connections to give Bento its address.`,
+        );
+      let got = null;
+      try {
+        got = await endpoint.streamChat({
+          base: cfg.base,
+          key: cfg.key,
+          model: cfg.model,
+          system: withVoice(system),
+          prompt,
+          signal: stop.signal,
+          onText,
+          onThink: (t) => onThink?.(t, 0),
+        });
+        return got.text;
+      } finally {
+        noteUsage({
+          at: t0,
+          what: purpose,
+          model: modelId,
+          prov,
+          ms: Date.now() - t0,
+          ok: !!got,
+          in: got?.tokens?.in ?? Math.round((system.length + String(prompt).length) / 4),
+          out: got?.tokens?.out ?? Math.round((got?.text.length || 0) / 4),
+          est: !got?.tokens,
+        });
+      }
+    })();
+    return { promise, kill: () => stop.abort() };
+  }
   // Runs one request on the chosen AI and streams its text to onText. Returns { promise, kill }.
   function runModel(model, system, prompt, onText, onThink) {
     const purpose =
@@ -120,6 +162,8 @@ module.exports = function registerAsk(ctx) {
             ? 'reading a website'
             : 'writing a lesson';
     const { prov, name, id: modelId } = providers.parseModel(model);
+    if (providers.isEndpoint(prov))
+      return runEndpoint(prov, modelId, purpose, system, prompt, onText, onThink);
     const adapter = providers.ADAPTERS[prov],
       bin = providers.BY[prov].bin;
     // a hidden CLI (tests, demos of a brand-new Mac) is never started: hiding it must not quietly spend your plan

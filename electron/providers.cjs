@@ -11,8 +11,17 @@ const path = require('node:path');
 const os = require('node:os');
 const CAT = require('./ai-catalog.json');
 
-const BY = Object.fromEntries(CAT.providers.map((p) => [p.id, p]));
+// IDS: the AIs that are command-line tools. ENDPOINT_IDS: the ones that are a model server at an address the person
+// gave (a local model), which nothing here starts or checks: electron/endpoint.cjs talks to those.
+const ENDPOINTS = CAT.endpoints || [];
+// (typed as a command-line AI's entry: an endpoint's has no `bin`, and nothing reads one for it)
+/** @type {Record<string, (typeof CAT.providers)[number]>} */
+const BY = Object.fromEntries(
+  /** @type {any[]} */ ([...CAT.providers, ...ENDPOINTS]).map((p) => [p.id, p]),
+);
 const IDS = CAT.providers.map((p) => p.id);
+const ENDPOINT_IDS = ENDPOINTS.map((p) => p.id);
+const isEndpoint = (id) => ENDPOINT_IDS.includes(id);
 const label = (id) => {
   const p = BY[id];
   return p ? (p.via ? `${p.name} (${p.via})` : p.name) : id;
@@ -765,6 +774,8 @@ module.exports = {
   CAT,
   BY,
   IDS,
+  ENDPOINT_IDS,
+  isEndpoint,
   ADAPTERS,
   label,
   parseModel,

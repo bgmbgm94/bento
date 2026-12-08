@@ -65,6 +65,7 @@ for c in claude codex agy gemini copilot; do command -v $c >/dev/null && echo "f
 | Gemini | `agy` | Google AI Pro (free for students) | the Antigravity app from Google |
 | Gemini API | `gemini` | a free Gemini API key | `brew install gemini-cli` or `npm i -g @google/gemini-cli` |
 | Copilot | `copilot` | free with GitHub | `brew install copilot-cli` or `npm i -g @github/copilot` |
+| Local model | none: a server's address (Ollama, LM Studio, oMLX, anything that speaks the OpenAI chat protocol) | none, it runs on their computer | in Bento: Connections → Local model → Set up |
 
 - **If you're one of these tools yourself** (for example you're Claude Code, so `claude` is already signed in), say so: the person is already set up.
 - **Never sign in for the person,** and never ask for their password or a token. Signing in is theirs to do. Tell them to run the tool once (`claude`, then `/login`; `codex login`; `copilot login`) or to press **Sign in** inside Bento, which opens Terminal for them.

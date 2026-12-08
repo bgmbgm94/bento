@@ -91,6 +91,7 @@ Any one is enough. Bento drives the official tool already signed in on your Mac,
 | **ChatGPT** | `codex` | Plus, Pro or Business |
 | <img src="site/img/googlegemini.svg" width="16"> **Gemini** | `agy` or `gemini` | AI Pro (free for students), or an API key |
 | <img src="site/img/githubcopilot.svg" width="16"> **Copilot** | `copilot` | Free with GitHub |
+| **A local model** | its address (Ollama, LM Studio, oMLX…) | None: it runs on your computer |
 
 Missing one? Bento installs it in Terminal, where you can watch every step.
 

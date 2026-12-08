@@ -2,7 +2,8 @@
 // Nothing gets installed or signed in for them; we only look, and show the exact command when something is missing.
 import { useEffect, useState } from 'react';
 import Brand from './Brand.jsx';
-import { PROVIDERS, GITHUB } from '../ai.js';
+import { PROVIDERS, GITHUB, isEndpoint } from '../ai.js';
+import LocalSetup from './LocalSetup.jsx';
 
 const WIN =
   typeof navigator !== 'undefined' && /Win/.test(navigator.platform || navigator.userAgent || '');
@@ -19,6 +20,7 @@ const CONNS = [...PROVIDERS.map((p) => ({ ...p, ai: true })), { ...GITHUB, ai: f
 const howTo = (conn, state, scan) => {
   const tl = scan?.tools || {};
   const found = scan?.[conn.id] || {};
+  if (conn.endpoint) return null; // no command to run: the row has its own small form (LocalSetup.jsx)
   if (state === 'missing') {
     const i = conn.install.find((x) => !x.needs || tl[x.needs]);
     return i
@@ -45,6 +47,7 @@ const HINT_MAC = {
   copilot:
     'Signs in with your GitHub account in the browser. Copilot Free is included with GitHub.',
   gh: 'Lets Bento read your repos, and gives Copilot a sign-in.',
+  local: 'Its server isn’t answering right now. Start it, then press Scan again.',
 };
 const HINT = Object.fromEntries(
   Object.entries(HINT_MAC).map(([k, v]) => [k, WIN ? v.replace(/Terminal/g, 'PowerShell') : v]),
@@ -322,7 +325,9 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
               <p className="onb-sub small">
                 {wasOff
                   ? 'AI is off in Bento right now. Turn it on to teach with this plan.'
-                  : 'Bento teaches with the plan you already pay for. Nothing to set up.'}
+                  : readyAIs.every((p) => isEndpoint(p.id))
+                    ? 'Bento teaches with the model on your own computer. No plan needed.'
+                    : 'Bento teaches with the plan you already pay for. Nothing to set up.'}
               </p>
             </>
           )}
@@ -419,6 +424,9 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
                                 ? conn.plan
                                 : conn.what)}
                         </div>
+                        {conn.endpoint && scan && (
+                          <LocalSetup api={api} setUp={!!found?.installed} onChanged={doScan} />
+                        )}
                         {how && (
                           <div className="cmd-row">
                             {how.cmd && api.aiTerminal && /Mac|Win/.test(navigator.platform) && (
@@ -508,7 +516,8 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
                   ) : (
                     '.'
                   )}{' '}
-                  Quick answers use a faster model from the same AI.
+                  {!isEndpoint(model.split(':')[0]) &&
+                    'Quick answers use a faster model from the same AI.'}
                 </>
               ) : (
                 <>

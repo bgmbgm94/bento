@@ -3,6 +3,10 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## Unreleased
+
+- **Teach with a model on your own computer.** Running Ollama, LM Studio, oMLX or another local model server? Open Connections, choose **Local model**, give Bento its address and pick a model. No plan is used and nothing leaves your computer. How good the lessons are depends on the model you run.
+
 ## 0.3.10
 
 - **A lesson opens after a puzzle.** Opening an interview round right after the daily bug showed "Something went wrong drawing this screen". Fixed. Thanks to Tu V. Tran.

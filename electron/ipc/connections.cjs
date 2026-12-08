@@ -5,7 +5,9 @@
 const path = require('node:path');
 const fsp = require('node:fs').promises;
 const logger = require('../log.cjs');
-const { app, ipcMain, nativeTheme } = require('electron');
+const { app, ipcMain, nativeTheme, safeStorage } = require('electron');
+const endpoint = require('../endpoint.cjs');
+const { writeSafeAsync } = require('../safewrite.cjs');
 const { spawn, execFile } = require('node:child_process');
 
 /** @param {Record<string, any>} ctx what main.cjs shares with this module (see "const ctx" there) */
@@ -54,7 +56,8 @@ module.exports = function registerConnections(ctx) {
   const isHidden = (cmd, evenOff = false) =>
     HIDDEN.has(cmd) ||
     HIDDEN.has(idOfBin(cmd)) ||
-    ((HOOKS.hideAllAIs || (aiOff && !evenOff)) && providers.IDS.includes(idOfBin(cmd)));
+    ((HOOKS.hideAllAIs || (aiOff && !evenOff)) &&
+      (providers.IDS.includes(idOfBin(cmd)) || providers.isEndpoint(cmd)));
   const isFake = (cmd) => !!FAKE_AI && (FAKE_AS.has(cmd) || FAKE_AS.has(idOfBin(cmd)));
   const viaFake = (cmd, args) =>
     isFake(cmd) ? ['node', [FAKE_AI, '--as', cmd, ...args]] : [cmd, args];
@@ -168,6 +171,78 @@ module.exports = function registerConnections(ctx) {
     spawnJson: (args, msgs, wait) => spawnJson(providers.BY[id].bin, args, msgs, wait),
   });
 
+  // A model you run yourself: the address of its server, which model to ask for, and a key if the server wants one.
+  // Kept in Bento's own folder, readable only by you; the key is encrypted with this computer's keychain when it has
+  // one. Only this computer's Bento window can read or change it (a paired phone uses it, but can't see or set it).
+  const LOCAL_FILE = path.join(app.getPath('userData'), 'local-ai.json');
+  /** @type {Promise<{ base: string, model: string, key: string } | null> | null} */
+  let localCfg = null;
+  const loadLocal = () =>
+    (localCfg ??= fsp
+      .readFile(LOCAL_FILE, 'utf8')
+      .then((text) => {
+        const j = JSON.parse(text);
+        if (typeof j?.base !== 'string' || typeof j?.model !== 'string' || !j.model) return null;
+        let key = '';
+        try {
+          if (typeof j.keyEnc === 'string' && safeStorage.isEncryptionAvailable())
+            key = safeStorage.decryptString(Buffer.from(j.keyEnc, 'base64'));
+          else if (typeof j.key === 'string') key = j.key;
+        } catch {}
+        return { base: endpoint.cleanBase(j.base), model: j.model.slice(0, 200), key };
+      })
+      .catch(() => null));
+  // what the app asks with (null when none is set up, or when AI is off or hidden, exactly as for the other AIs)
+  const localAI = async (evenOff = false) => (isHidden('local', evenOff) ? null : loadLocal());
+  const forgetScans = () => {
+    scanGen++;
+    scans.clear();
+  };
+  ipcMain.handle('local:get', async () => {
+    const c = await loadLocal();
+    return c ? { base: c.base, model: c.model, hasKey: !!c.key } : null;
+  });
+  // the key the person typed, or (when they typed none) the saved one, but only for the saved address: a key is never
+  // sent to an address it wasn't given for
+  const keyFor = async (base, key) => {
+    if (typeof key === 'string') return key.trim().slice(0, 500);
+    const c = await loadLocal();
+    return c && c.base === base ? c.key : '';
+  };
+  ipcMain.handle('local:models', async (_e, o) => {
+    const base = endpoint.cleanBase(typeof o?.base === 'string' ? o.base.slice(0, 500) : '');
+    return { base, models: await endpoint.listModels(base, await keyFor(base, o?.key)) };
+  });
+  ipcMain.handle('local:save', async (_e, o) => {
+    const base = endpoint.cleanBase(typeof o?.base === 'string' ? o.base.slice(0, 500) : '');
+    const model = typeof o?.model === 'string' ? o.model.trim().slice(0, 200) : '';
+    if (!model) throw new Error('Pick the model to use.');
+    const key = await keyFor(base, o?.key);
+    /** @type {Record<string, string>} */
+    const saved = { base, model };
+    if (key) {
+      let enc = null;
+      try {
+        if (safeStorage.isEncryptionAvailable())
+          enc = safeStorage.encryptString(key).toString('base64');
+      } catch {}
+      if (enc) saved.keyEnc = enc;
+      else saved.key = key;
+    }
+    if (await writeSafeAsync(LOCAL_FILE, JSON.stringify(saved)))
+      throw new Error('Bento couldn’t save that. Check that your disk isn’t full.');
+    await fsp.chmod(LOCAL_FILE, 0o600).catch(() => {});
+    localCfg = Promise.resolve({ base, model, key });
+    forgetScans();
+    return { base, model, hasKey: !!key };
+  });
+  ipcMain.handle('local:forget', async () => {
+    await fsp.rm(LOCAL_FILE, { force: true }).catch(() => {});
+    localCfg = Promise.resolve(null);
+    forgetScans();
+    return true;
+  });
+
   // what each AI tool says about itself: installed, a version Bento can talk to, signed in (and with which plan).
   // evenOff: the setup screen, which shows the real AIs even while AI is off, so one can be picked to turn it on.
   async function scanConnections(evenOff = false) {
@@ -212,6 +287,18 @@ module.exports = function registerConnections(ctx) {
           const limits = ctx.limitsAll()[id];
           if (limits?.plan && !x.plan) x.plan = limits.plan;
         }),
+        // a model server of your own: set up means "installed", answering right now means "ready"
+        ...providers.ENDPOINT_IDS.map(async (id) => {
+          const c = await localAI(evenOff);
+          const x = (report[id] = /** @type {Record<string, any>} */ ({ installed: !!c }));
+          if (!c) return;
+          x.method = `${c.model} at ${endpoint.hostOf(c.base)}`;
+          x.model = c.model;
+          x.loggedIn = await endpoint.listModels(c.base, c.key, { timeout: 2500 }).then(
+            () => true,
+            () => false,
+          );
+        }),
         at.gh &&
           (async () => {
             const a = await runQuiet('gh', ['api', 'user', '--jq', '.login']);
@@ -247,7 +334,7 @@ module.exports = function registerConnections(ctx) {
     } while (gen !== scanGen); // AI turned off or on while looking: look again the new way
     const ready = {},
       accounts = {};
-    for (const id of providers.IDS) {
+    for (const id of [...providers.IDS, ...providers.ENDPOINT_IDS]) {
       const state = scan[id];
       ready[id] = !!(state.installed && state.loggedIn && !state.outdated);
       accounts[id] = [state.method, state.plan].filter(Boolean).join(' · ');
@@ -309,5 +396,6 @@ module.exports = function registerConnections(ctx) {
     runQuiet,
     ghToken,
     aiCtx,
+    localAI,
   };
 };

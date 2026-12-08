@@ -104,6 +104,7 @@ const NO_READING = {
   antigravity: 'Antigravity doesn’t share how much is left, so Bento counts its own use.',
   gemini: 'Google doesn’t share how much is left, so Bento counts its own use.',
   copilot: 'Connect GitHub (⌘K → Connections & setup) to see your monthly allowance here.',
+  local: 'Runs on your own computer, so there is no plan to use up.',
 };
 // one AI: its plan, how full, when it resets, and what Bento used of it today
 function PlanRow({ id, limits, today, now = Date.now() }) {
