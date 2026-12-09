@@ -167,3 +167,57 @@ body.mac .app.side-closed .atlas-bar {
 .app.side-closed .story-inner {
   padding-top: 20px;
 }
+
+/* an answer with no AI: the files that say it, each with its line (questions.js answerFromCode) */
+.aq-found {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.aq-hit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-2);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.aq-hit:hover {
+  background: var(--bg-3, var(--bg-2));
+}
+.aq-hit b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 650 13px var(--mono);
+}
+.aq-hit span {
+  font: 500 12px var(--sans);
+  color: var(--ink-3);
+}
+.aq-hit code {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 12.5px var(--mono);
+  color: var(--ink-2);
+}
+.aq-plain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font: 500 12.5px var(--sans);
+  color: var(--ink-3);
+}

@@ -110,7 +110,7 @@ const saveThread = (k, th) => {
   } catch {}
 }; // also mirrored to disk
 
-export function AskBar({ name, threadKey, onAsk, onQuick, onOpen, initial, onFeature }) {
+export function AskBar({ name, threadKey, onAsk, onQuick, onNeedAI, onOpen, initial, onFeature }) {
   const [value, setValue] = useState('');
   const [thread, setThread] = useState(() => loadThread(threadKey)); // [{ id, q, loading, a, files }]
   useEffect(() => {
@@ -294,6 +294,34 @@ export function AskBar({ name, threadKey, onAsk, onQuick, onOpen, initial, onFea
                     <div className="aq-a">
                       <Md text={x.a} />
                     </div>
+                    {x.found?.length > 0 && (
+                      <div className="aq-found">
+                        {x.found
+                          .filter((f) => okPath(f.p))
+                          .map((f) => (
+                            <button
+                              key={f.p}
+                              className="aq-hit"
+                              aria-label={`Open ${f.p}`}
+                              onClick={() => onOpen(f.p)}
+                            >
+                              <b title={f.p}>
+                                {f.p.split('/').length > 2
+                                  ? `…/${f.p.split('/').slice(-2).join('/')}`
+                                  : f.p}
+                              </b>
+                              {(f.line || f.note) && (
+                                <span>
+                                  {[f.line ? `${t('line')} ${f.line}` : '', f.note]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </span>
+                              )}
+                              {f.text && <code>{f.text}</code>}
+                            </button>
+                          ))}
+                      </div>
+                    )}
                     {x.files?.filter(okPath).length > 0 && (
                       <div className="aq-files">
                         {x.files.filter(okPath).map((file) => (
@@ -311,14 +339,26 @@ export function AskBar({ name, threadKey, onAsk, onQuick, onOpen, initial, onFea
                         ))}
                       </div>
                     )}
-                    {onFeature && DO.test(x.q) ? (
+                    {x.plain && (
+                      <div className="aq-plain">
+                        <span>{t('Found by searching the code. No AI read it.')}</span>
+                        {onNeedAI && (
+                          <button className="btn tiny" onClick={onNeedAI}>
+                            {t('Have an AI explain it')}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    {x.plain ? null : onFeature && DO.test(x.q) ? (
                       <button className="btn tiny aq-do" onClick={() => onFeature(x.q)}>
                         ✦ {t('Build it with me, step by step')} →
                       </button>
                     ) : null}
-                    <button className="qa-more" onClick={() => onAsk(x.q)}>
-                      {t('Turn this into a full lesson with the code')} →
-                    </button>
+                    {!x.plain && (
+                      <button className="qa-more" onClick={() => onAsk(x.q)}>
+                        {t('Turn this into a full lesson with the code')} →
+                      </button>
+                    )}
                   </>
                 )}
               </div>

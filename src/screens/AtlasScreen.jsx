@@ -2,12 +2,14 @@
 import { noAI } from '../ai.js';
 import {
   answerAboutProject,
+  answerFromCode,
   buildLanguage,
   compareWithOthers,
   lessonLanguage,
   planIssue,
 } from '../atlas/questions.js';
 import { TOUCH, keys } from '../platform.js';
+import { aiReady, needsMac, used, WEB } from '../web.js';
 import Atlas from '../ui/Atlas.jsx';
 import { modelLabel } from '../ui/Side.jsx';
 
@@ -94,8 +96,19 @@ export default function AtlasScreen({
             }
           : null
       }
-      onQuick={(question, history = []) =>
-        answerAboutProject({
+      onQuick={async (question, history = []) => {
+        // the web version with no AI yet: where the code says it, found by searching (and counted, never what was asked)
+        if (WEB && !aiReady()) {
+          const reply = await answerFromCode({
+            atlas,
+            question,
+            readFile: api.readFile,
+            search: api.atlasSearch,
+          });
+          used(reply.found.length ? 'repo-ask' : 'repo-ask-none');
+          return reply;
+        }
+        return answerAboutProject({
           quick: api.quick,
           model: settings.model,
           level: settings.level,
@@ -108,8 +121,9 @@ export default function AtlasScreen({
             phone || TOUCH
               ? 'No answer this time. Turn it into a full lesson below.'
               : `No answer this time. Try a full lesson (${keys('⌘↵')}).`,
-        })
-      }
+        });
+      }}
+      onNeedAI={WEB ? () => needsMac('quick', { repo: atlas.src?.full || atlas.name }) : null}
       onExplainFile={(p, text) =>
         askLesson(`Explain ${p}`, {
           mode: 'code',

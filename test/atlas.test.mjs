@@ -211,6 +211,57 @@ fs.rmSync(root, { recursive: true, force: true });
     JSON.stringify(answer),
   );
 }
+// with no AI, a question is answered by where the code says it
+{
+  const { answerFromCode, lineFor } = await import('../src/atlas/questions.js');
+  const text =
+    '// charge a card\nimport x from "y";\n\nexport function charge(card) {\n  return card;\n}\n';
+  const at = lineFor(text, ['charge']);
+  check(
+    'the line shown is the one that defines the thing, not the first mention',
+    at.line === 4 && at.text === 'export function charge(card) {',
+    JSON.stringify(at),
+  );
+  const atlas = {
+    key: 'me/demo',
+    name: 'me/demo',
+    src: { root: '/tmp/demo' },
+    facts: {
+      files: [
+        { p: 'src/pay.js', lang: 'JavaScript', used: 3, lines: 6 },
+        { p: 'src/app/cart.js', lang: 'JavaScript', used: 0, lines: 9 },
+      ],
+      langs: { JavaScript: 2 },
+    },
+  };
+  const found = await answerFromCode({
+    atlas,
+    question: 'where is the card charged?',
+    readFile: async () => text,
+    search: async () => [{ p: 'src/pay.js', score: 3, words: ['charge'], at: 0 }],
+  });
+  check(
+    'with no AI, a question gets the file, its line and how many files use it',
+    found.plain &&
+      found.found.length === 1 &&
+      found.found[0].p === 'src/pay.js' &&
+      found.found[0].line === 4 &&
+      found.found[0].note === '3 files use it' &&
+      /mentions/.test(found.a),
+    JSON.stringify(found),
+  );
+  const none = await answerFromCode({
+    atlas,
+    question: 'where is the zebra?',
+    readFile: async () => text,
+    search: async () => [],
+  });
+  check(
+    'and when nothing matches it says so',
+    none.found.length === 0 && /Nothing in the code mentions \*\*zebra\*\*/.test(none.a),
+    none.a,
+  );
+}
 // the words a question is searched for, and the files the search may return
 {
   const { searchWords } = await import('../src/atlas/analyze.js');

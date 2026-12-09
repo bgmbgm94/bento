@@ -3,6 +3,10 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## Unreleased
+
+- **In the browser, a question about a project gets an answer with no AI.** Ask where something is and Bento shows the files that say it, each with its line and how many other files use it. “How does this work?” shows the main parts and the file to start reading in each. An AI can still explain it, one press away.
+
 ## 0.3.12
 
 - **On Linux.** An early Linux version: an AppImage for 64-bit Intel and AMD computers. Download it, mark it as runnable and open it.

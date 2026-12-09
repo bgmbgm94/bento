@@ -133,6 +133,123 @@ export async function answerAboutProject({
   return { a: reply?.answer || noAnswer, files: reply?.files || paths };
 }
 
+// folders of tests under other names (test-d, test_utils), which a search for where something lives should pass over
+const TEST_FOLDER = /(^|\/)(test|tests|spec|e2e)[-_][\w-]+\//i;
+// words that ask, and name nothing in the code
+const ASKING = new Set(
+  'where what which who when why how does did are was were the this that these those and for with from into about file files code function defined used use find show can you tell there here has have its it is'.split(
+    ' ',
+  ),
+);
+// a line that says what something is (a function, a class, a route), which is the line worth showing first
+const DEFINES =
+  /^\s*(export\s+)?(default\s+)?(async\s+)?(function|class|def|func|fn|const|let|var|type|interface|struct|enum|impl|module|public|private|protected|static)\b|^\s*@?(app|router|server)\.\w+\(/;
+
+/**
+ * The line of a file to show for these words: one that defines something named after a word if there is one,
+ * otherwise the first line that mentions a word.
+ * @param {string} text @param {string[]} words @returns {{ line: number, text: string } | null}
+ */
+export function lineFor(text, words) {
+  const lines = String(text).split('\n');
+  // best: a line that names its thing after a word (function retry, const retryOptions =); then any line that
+  // defines something and mentions a word; then the first mention
+  const naming = new RegExp(
+    `\\b(function|class|def|func|fn|type|interface|struct|enum|const|let|var)\\s+\\w*(${words
+      .map((w) => w.replace(/[^a-z0-9_]/gi, ''))
+      .filter(Boolean)
+      .join('|')})`,
+    'i',
+  );
+  let best = -1;
+  let rank = -1;
+  for (let i = 0; i < lines.length && i < 20000 && rank < 2; i++) {
+    const low = lines[i].toLowerCase();
+    if (!words.some((w) => low.includes(w))) continue;
+    const r = naming.test(lines[i]) ? 2 : DEFINES.test(lines[i]) ? 1 : 0;
+    if (r > rank) [best, rank] = [i, r];
+  }
+  if (best < 0) return null;
+  const shown = lines[best].trim();
+  return { line: best + 1, text: shown.length > 140 ? `${shown.slice(0, 139)}…` : shown };
+}
+
+/**
+ * A question about the project answered with no AI: where the code says it. An overview question gets the main
+ * parts and the file to start from in each; any other gets the files that mention its words, each with the line.
+ * @param {{ atlas: Atlas, question: string,
+ *   readFile: (root: string, path: string) => Promise<string>,
+ *   search?: (root: string, words: string[], files: string[]) => Promise<SearchHit[]> }} args
+ * @returns {Promise<{ a: string, files: string[], plain: true,
+ *   found: { p: string, line?: number, text?: string, note?: string }[] }>}
+ */
+export async function answerFromCode({ atlas, question, readFile, search }) {
+  const usedBy = new Map(atlas.facts.files.map((f) => [f.p, /** @type {any} */ (f).used || 0]));
+  const uses = (p) => {
+    const n = usedBy.get(p) || 0;
+    return n > 1 ? `${n} files use it` : '';
+  };
+  if (isOverviewQuestion(question)) {
+    const parts = projectParts(atlas.facts, 8)
+      .filter((part) => !TEST_FOLDER.test(`${part.area}/`))
+      .slice(0, 5);
+    if (parts.length)
+      return {
+        plain: true,
+        a: `**${atlas.name}** has ${parts.length === 1 ? 'one main part' : `${parts.length} main parts`}. For each, this is the file the rest of it leans on most, so it’s a good place to start reading.`,
+        files: [],
+        found: parts.map((part) => ({
+          p: part.top.p,
+          note: [`${part.area} · ${part.files} files`, uses(part.top.p)]
+            .filter(Boolean)
+            .join(' · '),
+        })),
+      };
+  }
+  // (a tutor's search skips everyday words like "add" and "list"; here they may be the very name being asked about)
+  const named = searchWords(question);
+  const words = named.length
+    ? named
+    : (
+        String(question)
+          .toLowerCase()
+          .match(/[a-z_][a-z0-9_]{2,}/g) || []
+      )
+        .filter((w) => !ASKING.has(w))
+        .slice(0, 4);
+  const code = atlas.facts.files
+    .filter((f) => f.lang && f.sub !== 'tests' && f.sub !== 'docs')
+    .map((f) => f.p);
+  const hits =
+    words.length && search ? await search(atlas.src.root, words, code).catch(() => []) : [];
+  const found = [];
+  for (const hit of pickFiles(hits.filter((h) => !TEST_FOLDER.test(h.p)))) {
+    try {
+      const at = lineFor(
+        await readFile(atlas.src.root, hit.p),
+        hit.words?.length ? hit.words : words,
+      );
+      found.push({ p: hit.p, ...(at || {}), note: uses(hit.p) });
+    } catch {}
+  }
+  // name the words that were found, not every word that was asked
+  const matched = [...new Set(hits.flatMap((hit) => hit.words || []))].filter((w) =>
+    found.some((f) => (f.text || f.p).toLowerCase().includes(w)),
+  );
+  const said = (matched.length ? matched : words).slice(0, 2).map((w) => `**${w}**`);
+  const list = said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0];
+  return {
+    plain: true,
+    a: found.length
+      ? `The code mentions ${list} here.`
+      : words.length
+        ? `Nothing in the code mentions ${list}. Try the word the code itself would use.`
+        : 'Ask about something in the code: a feature, a file, a word you saw.',
+    files: [],
+    found,
+  };
+}
+
 /**
  * A first open-source contribution: what an open issue asks for, the files likely to change, and the steps.
  * @param {{ quick: Quick, model: string, level: string, atlas: Atlas,

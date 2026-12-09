@@ -72,6 +72,7 @@ export default function Atlas({
   onBig,
   onOthers,
   onQuick,
+  onNeedAI,
   initialFile,
   onInitialFileShown,
   onBuild,
@@ -724,6 +725,7 @@ export default function Atlas({
         threadKey={atlas.key}
         onAsk={onAsk}
         onQuick={onQuick}
+        onNeedAI={onNeedAI}
         onOpen={openFile}
         initial={asked && atlas.src?.root ? asked : null}
         onFeature={onFeature}

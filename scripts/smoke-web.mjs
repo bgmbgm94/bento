@@ -634,6 +634,21 @@ for (const { label, type, device, launch = {} } of browsers) {
     },
   );
 
+  await step('a question about a project, with no AI, shows where the code says it', async () => {
+    await page.evaluate(() => localStorage.removeItem('bento.web.ai'));
+    await page.goto(`${base}/try/?repo=me/tiny`);
+    await page.locator('.plain-card').waitFor({ timeout: 15000 });
+    await page.locator('#atlas-ask').fill('where is add?');
+    await page.locator('#atlas-ask').press('Enter');
+    const hit = page.locator('.aq-hit').first();
+    await hit.waitFor({ timeout: 15000 });
+    const said = await hit.textContent();
+    if (!/add\.js/.test(said) || !/export const add/.test(said))
+      throw new Error(`the wrong place: ${said}`);
+    await noSheet();
+    if (!(await page.locator('.aq-plain').count())) throw new Error('it doesn’t say no AI read it');
+  });
+
   await step('/try opens again', async () => {
     await page.goto(`${base}/try/`);
     await page.locator('.ex-start-i').first().waitFor();
