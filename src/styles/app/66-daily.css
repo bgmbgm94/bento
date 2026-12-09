@@ -160,3 +160,31 @@
     white-space: normal;
   }
 }
+
+/* "Remind me": one chip that becomes the two kinds of calendar */
+.dy-cal {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dy-cal a.chip {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+/* on the web a finished day has more to offer (send it, be reminded, go for all three): those get a row of their
+   own under the title and the week, so the title keeps its room */
+body.web .dy.done {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+body.web .dy.done .dy-r {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-content: flex-start;
+}
+/* on the web's first screen, under the box: the same width as the box, a little apart */
+.wst .dy {
+  margin-top: 22px;
+  text-align: left;
+}

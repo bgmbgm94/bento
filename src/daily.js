@@ -104,3 +104,58 @@ export function shareText({ n, puzzle }, stars = [], streak = 0) {
   return `Bento Daily #${n}: ${puzzle.title}\n${got}${streak > 1 ? `   🔥 ${streak}` : ''}`;
 }
 export const shareUrl = (n) => `https://takeitapart.app/try/?daily=${n}`;
+
+// "Remind me": a calendar event that repeats every day and links to today's puzzle. Bento has no account, no email
+// and no notifications of its own, so the reminder lives in the person's own calendar, where they can change its time
+// or delete it. 9 in the morning wherever they are (a time with no zone), starting tomorrow.
+export const TODAY_URL = 'https://takeitapart.app/try/?daily=today';
+const REMIND = {
+  title: 'Bento: today’s puzzle',
+  text: `One small coding puzzle, new every day. ${TODAY_URL}`,
+};
+const stamp = (d, h, m) =>
+  `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}T${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}00`;
+const tomorrow = (at) => {
+  const d = new Date(at);
+  d.setDate(d.getDate() + 1);
+  return d;
+};
+/** an .ics file (Apple Calendar, Outlook and most others open it) @param {number} [at] */
+export function reminderIcs(at = Date.now()) {
+  const day = tomorrow(at);
+  const esc = (s) => s.replace(/[\\;,]/g, (c) => `\\${c}`);
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Bento//Daily puzzle//EN',
+    'BEGIN:VEVENT',
+    'UID:daily-puzzle@takeitapart.app',
+    `DTSTAMP:${new Date(at).toISOString().replace(/[-:]|\.\d+/g, '')}`,
+    `DTSTART:${stamp(day, 9, 0)}`,
+    'DURATION:PT5M',
+    'RRULE:FREQ=DAILY',
+    `SUMMARY:${esc(REMIND.title)}`,
+    `DESCRIPTION:${esc(REMIND.text)}`,
+    `URL:${TODAY_URL}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${esc(REMIND.title)}`,
+    'TRIGGER:PT0M',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+    '',
+  ].join('\r\n');
+}
+/** the same event as a Google Calendar link @param {number} [at] */
+export function reminderGoogle(at = Date.now()) {
+  const day = tomorrow(at);
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: REMIND.title,
+    details: REMIND.text,
+    dates: `${stamp(day, 9, 0)}/${stamp(day, 9, 5)}`,
+    recur: 'RRULE:FREQ=DAILY',
+  });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}

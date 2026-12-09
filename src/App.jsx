@@ -49,7 +49,7 @@ import FindBar from './ui/FindBar.jsx';
 import Home from './ui/Home.jsx';
 import WebStart from './ui/WebStart.jsx';
 import Showcase, { firstVisit } from './ui/Showcase.jsx';
-import { dailyNo, streakOf } from './daily.js';
+import { dailyAt, dailyNo, streakOf } from './daily.js';
 import { puzzleById } from './puzzles.js';
 import { IDEAS, ideaById } from './ideas.js';
 import { DailyCard } from './ui/Daily.jsx';
@@ -352,7 +352,8 @@ export default function App() {
     askLesson,
     openRepo,
     openDaily: (n) => {
-      const sent = dailyNo(n);
+      // (a reminder's link says "today": whichever puzzle that is on the day it's pressed)
+      const sent = n === 'today' ? dailyAt() : dailyNo(n);
       if (sent) openPuzzle(sent.puzzle);
     },
     openDesign: (id) => {
@@ -782,6 +783,7 @@ export default function App() {
         {view === 'home' && WEB && (
           <WebStart
             builtins={builtins}
+            daily={<DailyCard slim progress={progress} lessons={lessons} onOpen={openPuzzle} />}
             onAsk={onAsk}
             onOpenAt={openRepoAt}
             onOpenRepo={openRepo}

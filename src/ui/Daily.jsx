@@ -3,9 +3,17 @@
 // number, one button.
 import { useState } from 'react';
 import { t } from '../i18n.js';
-import { dailyAt, shareText, shareUrl, streakOf, weekOf } from '../daily.js';
+import {
+  dailyAt,
+  reminderGoogle,
+  reminderIcs,
+  shareText,
+  shareUrl,
+  streakOf,
+  weekOf,
+} from '../daily.js';
 import { TIERS } from '../puzzles.js';
-import { used } from '../web.js';
+import { used, WEB } from '../web.js';
 
 /** Send it: the phone's own share sheet where there is one, otherwise copied (and it says so) */
 export function useShare() {
@@ -54,6 +62,51 @@ function Share({ today, stars, streak }) {
   );
 }
 
+// "Remind me" (the web version, once today's is done): a calendar event of your own that repeats every day and opens
+// today's puzzle. One press shows the two kinds of calendar; Bento keeps nothing and sends nothing.
+function Remind() {
+  const [open, setOpen] = useState(false);
+  if (!WEB) return null;
+  if (!open)
+    return (
+      <button
+        className="chip dy-remind"
+        onClick={() => {
+          used('daily-remind');
+          setOpen(true);
+        }}
+      >
+        <span aria-hidden="true">🔔</span> {t('Remind me')}
+      </button>
+    );
+  const file = () => {
+    used('daily-remind-ics');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([reminderIcs()], { type: 'text/calendar' }));
+    link.download = 'bento-daily-puzzle.ics';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  };
+  return (
+    <span className="dy-cal" role="group" aria-label={t('Add a daily reminder to your calendar')}>
+      <button className="chip" onClick={file}>
+        {t('Apple or Outlook')}
+      </button>
+      <a
+        className="chip"
+        href={reminderGoogle()}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => used('daily-remind-google')}
+      >
+        {t('Google Calendar')}
+      </a>
+    </span>
+  );
+}
+
 /**
  * @param {{ progress?: Record<string, any>, lessons?: any[], onOpen: (puzzle: any) => void, slim?: boolean }} props
  */
@@ -94,6 +147,7 @@ export function DailyCard({ progress = {}, lessons = [], onOpen, slim }) {
               ))}
             </span>
             <Share today={today} stars={rec.s} streak={streak} />
+            <Remind />
             {!rec.s?.every(Boolean) && (
               <button className="link" onClick={() => onOpen(puzzle)}>
                 {t('Go for all three')} →
@@ -138,6 +192,7 @@ export function DailyDone({ progress = {}, lessons = [], puzzleId }) {
         <b>{streak}</b> {t('day streak')}
       </span>
       <Share today={today} stars={rec.s} streak={streak} />
+      <Remind />
     </div>
   );
 }

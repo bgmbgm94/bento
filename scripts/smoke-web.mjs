@@ -348,6 +348,10 @@ for (const { label, type, device, launch = {} } of browsers) {
       await page.locator('.pz-card').waitFor({ timeout: 15000 });
       if (await page.locator('.guide-card').count()) throw new Error('the tour is in the way');
       if (/daily/.test(page.url())) throw new Error('the link’s ?daily stayed in the address');
+      // a reminder's link names no day: it opens whichever puzzle is today's
+      await page.goto(`${base}/try/?daily=today`);
+      await page.locator('.pz-card').waitFor({ timeout: 15000 });
+      if (/daily/.test(page.url())) throw new Error('the reminder’s ?daily stayed in the address');
       await page.goto(`${base}/try/?design=payments`);
       await page.locator('.ds-top').waitFor({ timeout: 15000 });
       // Escape closes it; the check waits for it to go, since Explore is already there underneath
@@ -504,6 +508,47 @@ for (const { label, type, device, launch = {} } of browsers) {
     await page.locator('.plain-card').waitFor({ timeout: 15000 });
     limited = false;
   });
+
+  await step(
+    'a finished day offers a reminder: a calendar file, or a Google Calendar link',
+    async () => {
+      await page.goto(`${base}/try/`);
+      await page.evaluate(() => {
+        const d = new Date();
+        const two = (n) => String(n).padStart(2, '0');
+        const key = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+        const progress = JSON.parse(localStorage.getItem('bento.progress') || '{}');
+        progress.dailies = {
+          ...progress.dailies,
+          [key]: { s: [true, false, false], at: Date.now() },
+        };
+        localStorage.setItem('bento.progress', JSON.stringify(progress));
+      });
+      await page.goto(`${base}/try/`);
+      await page.locator('.ex-start-i').first().waitFor();
+      await learn();
+      await page.locator('.wst .dy.done').waitFor({ timeout: 15000 });
+      await press('.wst .dy-remind');
+      const google = await page.locator('.wst .dy-cal a').getAttribute('href');
+      const u = new URL(google);
+      if (
+        u.hostname !== 'calendar.google.com' ||
+        u.searchParams.get('recur') !== 'RRULE:FREQ=DAILY'
+      )
+        throw new Error(google);
+      const [file] = await Promise.all([
+        page.waitForEvent('download', { timeout: 15000 }),
+        press('.wst .dy-cal button'),
+      ]);
+      if (!/\.ics$/.test(file.suggestedFilename())) throw new Error(file.suggestedFilename());
+      await page.evaluate(() => {
+        const progress = JSON.parse(localStorage.getItem('bento.progress') || '{}');
+        delete progress.dailies;
+        localStorage.setItem('bento.progress', JSON.stringify(progress));
+      });
+      return file.suggestedFilename();
+    },
+  );
 
   await step(
     'a question a ready-made lesson answers opens that lesson, and the exact question is one press away',

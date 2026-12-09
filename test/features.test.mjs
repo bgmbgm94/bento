@@ -2351,4 +2351,31 @@ if (process.platform !== 'win32') {
   );
 }
 
+// ---------------------------------------------------------------- the daily puzzle's reminder
+{
+  const D = await import('../src/daily.js');
+  const at = new Date(2026, 11, 31, 22, 30).getTime(); // New Year's Eve, late: tomorrow is next year
+  const ics = D.reminderIcs(at);
+  check(
+    ics.startsWith('BEGIN:VCALENDAR\r\n') &&
+      ics.includes('\r\nDTSTART:20270101T090000\r\n') &&
+      ics.includes('\r\nRRULE:FREQ=DAILY\r\n') &&
+      ics.includes(`\r\nURL:${D.TODAY_URL}\r\n`) &&
+      ics.includes('new every day') &&
+      ics.endsWith('END:VCALENDAR\r\n') &&
+      !/\n(?<!\r\n)/.test(ics.replace(/\r\n/g, '')),
+    'daily reminder: a calendar event every day at 9, from tomorrow, that opens today’s puzzle',
+    ics,
+  );
+  const g = new URL(D.reminderGoogle(at));
+  check(
+    g.hostname === 'calendar.google.com' &&
+      g.searchParams.get('dates') === '20270101T090000/20270101T090500' &&
+      g.searchParams.get('recur') === 'RRULE:FREQ=DAILY' &&
+      g.searchParams.get('details').includes(D.TODAY_URL),
+    'daily reminder: the same event as a Google Calendar link',
+    g.search,
+  );
+}
+
 process.exit(fail ? 1 : 0);

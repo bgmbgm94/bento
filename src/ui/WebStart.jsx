@@ -17,7 +17,15 @@ const IOS = /iPhone|iPad/.test(navigator.userAgent);
 const STANDALONE =
   matchMedia('(display-mode: standalone)').matches || /** @type {any} */ (navigator).standalone;
 
-export default function WebStart({ builtins, onAsk, onOpenAt, onOpenRepo, onOpenSite, onShow }) {
+export default function WebStart({
+  builtins,
+  daily,
+  onAsk,
+  onOpenAt,
+  onOpenRepo,
+  onOpenSite,
+  onShow,
+}) {
   const [text, setText] = useState('');
   const box = useRef(null);
   const value = text.trim();
@@ -74,6 +82,7 @@ export default function WebStart({ builtins, onAsk, onOpenAt, onOpenRepo, onOpen
             </button>
           ))}
         </div>
+        {daily}
         <button className="wst-again" onClick={onShow}>
           {t('Take the tour')}
         </button>
