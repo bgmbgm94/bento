@@ -560,4 +560,64 @@ fs.rmSync(root, { recursive: true, force: true });
   check('a big project’s sample is at most a fifth docs', docShare <= 0.2, docShare);
   check('the readme is always read', picked.includes('readme.md'));
 }
+// a Python monorepo: each project's packages live in its own folder or its src/, beside a pyproject.toml or setup.py
+{
+  const { analyzeFiles } = require('../electron/atlas-core.cjs');
+  const files = {
+    'README.md': '# shop',
+    'apps/api/pyproject.toml': '[project]\nname = "shopapi"\n',
+    'apps/api/src/shopapi/__init__.py': '',
+    'apps/api/src/shopapi/store.py': 'from .db import connect\n',
+    'apps/api/src/shopapi/db.py': 'import sqlalchemy\n',
+    'apps/api/src/shopapi/main.py':
+      'from shopapi.store import get_store\nfrom shared.money import cents\nimport fastapi\n',
+    'apps/api/src/shopapi/auth.py': 'import shopapi.db\n',
+    'apps/worker/setup.py': 'from setuptools import setup\nsetup(name="app")\n',
+    'apps/worker/app/__init__.py': '',
+    'apps/worker/app/jobs.py': 'from app.config import settings\n',
+    'apps/worker/app/config.py': 'settings = {}\n',
+    'apps/web/pyproject.toml': '[project]\nname = "app"\n',
+    'apps/web/app/__init__.py': '',
+    'apps/web/app/config.py': 'settings = {}\n',
+    'apps/web/app/views.py': 'from app.config import settings\n',
+    'packages/shared/pyproject.toml': '[project]\nname = "shared"\n',
+    'packages/shared/src/shared/__init__.py': '',
+    'packages/shared/src/shared/money.py': 'def cents(x):\n    return x\n',
+  };
+  const facts = analyzeFiles({
+    all: Object.keys(files),
+    read: (p) => files[p] ?? null,
+    root: '/x/shop',
+    name: 'shop',
+  });
+  const at = new Map(facts.files.map((f, i) => [f.p, i]));
+  /** @param {string} p */
+  const importsOf = (p) => facts.files[at.get(p)].imp.map((i) => facts.files[i].p).sort();
+  /** @param {string} p */
+  const outsideOf = (p) => facts.files[at.get(p)].ext;
+  check(
+    'a monorepo app’s own package is followed from its src/ folder, not called an outside library',
+    importsOf('apps/api/src/shopapi/main.py').includes('apps/api/src/shopapi/store.py') &&
+      importsOf('apps/api/src/shopapi/auth.py').includes('apps/api/src/shopapi/db.py') &&
+      !outsideOf('apps/api/src/shopapi/main.py').includes('shopapi') &&
+      outsideOf('apps/api/src/shopapi/main.py').includes('fastapi'),
+    [importsOf('apps/api/src/shopapi/main.py'), outsideOf('apps/api/src/shopapi/main.py')],
+  );
+  check(
+    'an app importing the repo’s shared package finds it in that package’s own folder',
+    importsOf('apps/api/src/shopapi/main.py').includes('packages/shared/src/shared/money.py'),
+    importsOf('apps/api/src/shopapi/main.py'),
+  );
+  check(
+    'two apps that each have a package called “app” each find their own',
+    importsOf('apps/worker/app/jobs.py').join() === 'apps/worker/app/config.py' &&
+      importsOf('apps/web/app/views.py').join() === 'apps/web/app/config.py',
+    [importsOf('apps/worker/app/jobs.py'), importsOf('apps/web/app/views.py')],
+  );
+  check(
+    'so the ripple counts every file that uses a module',
+    facts.files[at.get('apps/api/src/shopapi/db.py')].used === 2,
+    facts.files[at.get('apps/api/src/shopapi/db.py')].used,
+  );
+}
 process.exit(fail ? 1 : 0);
