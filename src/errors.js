@@ -13,7 +13,7 @@ const NOUN = {
   set: 'a set',
   function: 'a function',
 };
-const aValue = (t) => NOUN[t] || `a ${inCode(t)} value`;
+const aValue = (t) => (Object.hasOwn(NOUN, t) ? NOUN[t] : `a ${inCode(t)} value`);
 const PY_NAMES = {
   push: '.append(x)',
   length: 'len(x)',
@@ -29,8 +29,7 @@ const PY_NAMES = {
 /** @typedef {{ plain: string, fix?: string, word?: string }} Explained */
 /** Each rule: an error message pattern, and how to explain a match
  * @type {Array<[RegExp, (m: RegExpMatchArray) => Explained]>} */
-const RULES = [
-  // Python
+const PY_RULES = [
   [
     /NameError: name '(\w+)' is not defined/,
     (m) => ({
@@ -48,7 +47,7 @@ const RULES = [
     }),
   ],
   [
-    /IndentationError|TabError|indent/,
+    /^(?:(?:IndentationError|TabError):|SyntaxError: (?:expected an indented block|unexpected indent|unindent does not match|inconsistent use of tabs and spaces))/,
     () => ({
       plain:
         'Python uses indentation (the spaces at the start of a line) to know which lines belong together. One line is shifted the wrong amount.',
@@ -125,7 +124,7 @@ const RULES = [
     /AttributeError: '(\w+)' object has no attribute '(\w+)'/,
     (m) => ({
       plain: `${aValue(m[1]).replace(/^a/, 'A')} doesn’t have anything called ${inCode(m[2])}.`,
-      fix: PY_NAMES[m[2]]
+      fix: Object.hasOwn(PY_NAMES, m[2])
         ? `In Python that’s ${inCode(PY_NAMES[m[2]])} (${inCode(m[2])} is the JavaScript name).`
         : `Check the spelling, or check that the value really is what you think. Print it with \`print(type(x))\`.`,
       word: 'attribute',
@@ -205,7 +204,7 @@ const RULES = [
     }),
   ],
   [
-    /RecursionError|recursion went more than/,
+    /^RecursionError:/,
     () => ({
       plain:
         'A function kept calling itself and never stopped, until Python ran out of room to remember the calls.',
@@ -221,16 +220,10 @@ const RULES = [
       word: 'module',
     }),
   ],
-  [
-    /(step limit|too many steps|infinite loop|took too long)/i,
-    () => ({
-      plain:
-        'The code ran for so long that Bento stopped it. Usually a loop whose condition never becomes false.',
-      fix: 'Check that something inside the loop moves it towards the end (like `i += 1`).',
-      word: 'infinite loop',
-    }),
-  ],
-  // JavaScript
+];
+
+/** @type {typeof PY_RULES} */
+const JS_RULES = [
   [
     /ReferenceError: (\w+) is not defined/,
     (m) => ({
@@ -283,17 +276,40 @@ const RULES = [
     }),
   ],
   [
-    /SyntaxError: (Unexpected token|Unexpected end of input|missing \) after|Unterminated)/,
+    /^(?:SyntaxError|TypeScript):/,
     () => ({
-      plain: 'JavaScript couldn’t read the code: a bracket, quote or comma is missing or extra.',
-      fix: 'Count the ( { [ and quotes near the marked line.',
+      plain: 'The code has a syntax mistake, so it couldn’t run.',
+      fix: 'Check the marked line and the one above for missing or extra brackets, quotes or punctuation.',
       word: 'syntax',
     }),
   ],
 ];
 
-export function explainLocal(msg = '') {
-  for (const [rx, fn] of RULES) {
+/** @type {typeof PY_RULES} */
+const SHARED_RULES = [
+  [
+    /^Stopped: recursion went more than/,
+    () => ({
+      plain: 'Bento stopped the code after a function called itself too many times.',
+      fix: 'Add a base case that returns without calling itself.',
+      word: 'recursion',
+    }),
+  ],
+  [
+    /(step limit|too many steps|infinite loop|took too long)/i,
+    () => ({
+      plain:
+        'The code ran for so long that Bento stopped it. Usually a loop whose condition never becomes false.',
+      fix: 'Check that something inside the loop moves it towards the end (like `i += 1`).',
+      word: 'infinite loop',
+    }),
+  ],
+];
+
+export function explainLocal(msg = '', lang = '') {
+  const rules =
+    lang === 'python' ? PY_RULES : lang === 'javascript' || lang === 'typescript' ? JS_RULES : [];
+  for (const [rx, fn] of [...rules, ...SHARED_RULES]) {
     const m = String(msg).match(rx);
     if (m) return { ...fn(m), local: true };
   }

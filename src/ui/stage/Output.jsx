@@ -223,7 +223,9 @@ export function Output({
           {(() => {
             const explained =
               ex ||
-              (document.documentElement.lang.startsWith('en') ? explainLocal(error.msg) : null);
+              (document.documentElement.lang.startsWith('en')
+                ? explainLocal(error.msg, lang)
+                : null);
             return explained ? (
               <div className="err-ex">
                 <b>What happened:</b> <Tick text={explained.plain} />

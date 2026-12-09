@@ -458,7 +458,7 @@ for (const { label, type, device, launch = {} } of browsers) {
         kicker: '',
         concepts: [],
         story: [{ t: 'p', md: '.' }],
-        code: 'show([1, 2])',
+        code: 'show([1, 2])\n// ' + 'longword'.repeat(160),
         file: 'a.js',
         pseudo: ['show two bars'],
         notes: [],
@@ -469,6 +469,18 @@ for (const { label, type, device, launch = {} } of browsers) {
       }),
     );
     await page.locator('.cm-content').first().waitFor({ state: 'attached' });
+    await page.waitForFunction(() => {
+      const scroller = document.querySelector('.cm-scroller');
+      const line = scroller?.querySelector('.cm-line:last-child');
+      const gutter = scroller?.querySelector('.cm-gutters');
+      return (
+        line?.textContent.includes('longword') &&
+        gutter &&
+        getComputedStyle(gutter).position !== 'sticky' &&
+        line.getBoundingClientRect().height > 2 * parseFloat(getComputedStyle(line).lineHeight) &&
+        scroller.scrollWidth <= scroller.clientWidth + 1
+      );
+    });
     await page.evaluate(() => {
       const el = document.querySelector('.cm-content');
       /** @type {any} */ (el).cmTile?.view?.dispatch?.({

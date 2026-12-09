@@ -21,7 +21,15 @@ put(
     devDependencies: { vitest: '1' },
   }),
 );
-put('tsconfig.json', JSON.stringify({ compilerOptions: { paths: { '@/*': ['./src/*'] } } }));
+put(
+  'tsconfig.json',
+  JSON.stringify({ compilerOptions: { paths: { '*': ['./src/*'], '@/*': ['./src/*'] } } }),
+);
+put('src/start.ts', "import 'lib/utils';\nimport '@prisma/client/runtime';\n");
+put(
+  'Cargo.toml',
+  '[dev-dependencies]\ncriterion = "0.5"\n\n[dependencies]\nserde = "1"\n\n[build-dependencies]\ncc = "1"\n',
+);
 put(
   'src/app/page.tsx',
   "import { Button } from '@/components/button';\nimport { getPosts } from '../lib/db';\nexport default function Page() { return <Button /> }\n",
@@ -95,7 +103,18 @@ check(
   imports('src/app/page.tsx').includes('src/lib/db.ts'),
   imports('src/app/page.tsx'),
 );
-check('utils used by 3 files', by['src/lib/utils.ts'].used === 3, by['src/lib/utils.ts'].used);
+check('utils used by 4 files', by['src/lib/utils.ts'].used === 4, by['src/lib/utils.ts'].used);
+check('catch-all resolves local files', imports('src/start.ts').includes('src/lib/utils.ts'));
+check(
+  'catch-all preserves external scoped package imports',
+  by['src/start.ts'].ext.includes('@prisma/client'),
+  by['src/start.ts'].ext,
+);
+check(
+  'Cargo reads both dependency sections when dev-dependencies comes first',
+  [...F.sig.cargo].sort().join() === 'criterion,serde',
+  F.sig.cargo,
+);
 check(
   'python sibling import resolves',
   imports('tools/report.py').includes('tools/helpers.py'),

@@ -76,21 +76,24 @@ console.log(`${loop.error?.msg?.includes('Stopped') ? '✓' : '✗'} infinite lo
 if (!loop.error) fail++;
 // Instant error explanations: real error messages from the runtime get a plain-words explanation
 const { explainLocal } = await import('../src/errors.js');
-for (const [code, word] of [
+for (const [code, word, plain] of [
   ['console.log(totl);', 'variable'],
   ['const o = undefined; o.name;', 'undefined'],
   ['const c = 1; c = 2;', 'const'],
   ['const f = 3; f();', 'function'],
   ['function r() { return r(); } r();', 'recursion'],
   ['while (true) {}', 'infinite loop'],
+  ['const indent = ;', 'syntax', 'The code has a syntax mistake'],
+  ['const x = 1; const x = 2;', 'syntax', 'The code has a syntax mistake'],
+  ['indent;', 'variable', 'JavaScript doesn’t know'],
 ]) {
   const r = await handle({ mode: 'run', code });
-  const e = explainLocal(r.error?.msg);
-  const ok = e?.word === word;
+  const e = explainLocal(r.error?.msg, 'javascript');
+  const ok = e?.word === word && (!plain || e.plain.startsWith(plain));
   if (!ok) fail++;
   console.log(`${ok ? '✓' : '✗'} explains "${r.error?.msg}"${ok ? '' : ` → ${JSON.stringify(e)}`}`);
 }
-for (const [msg, word] of [
+for (const [msg, word, detail = {}] of [
   ["NameError: name 'totl' is not defined", 'variable'],
   ["SyntaxError: expected an indented block after 'if' statement on line 1", 'indentation'],
   ["KeyError: 'age'", 'dictionary'],
@@ -99,13 +102,37 @@ for (const [msg, word] of [
   ['TypeError: can only concatenate str (not "int") to str', 'type'],
   ["TypeError: add() missing 1 required positional argument: 'b'", 'parameter'],
   ["SyntaxError: '(' was never closed", 'syntax'],
+  ['SyntaxError: invalid syntax', 'syntax', { plain: 'Python couldn’t read' }],
+  [
+    "AttributeError: 'list' object has no attribute 'push'",
+    'attribute',
+    { fix: 'In Python that’s `.append(x)`' },
+  ],
+  [
+    "AttributeError: 'list' object has no attribute 'toString'",
+    'attribute',
+    { fix: 'Check the spelling' },
+  ],
+  [
+    "AttributeError: 'constructor' object has no attribute '__proto__'",
+    'attribute',
+    { plain: 'A `constructor` value', fix: 'Check the spelling' },
+  ],
+  ['Stopped: recursion went more than 200 deep.', 'recursion'],
 ]) {
-  const e = explainLocal(msg);
-  const ok = e?.word === word;
+  const e = explainLocal(msg, 'python');
+  const ok =
+    e?.word === word && Object.entries(detail).every(([key, prefix]) => e[key]?.startsWith(prefix));
   if (!ok) fail++;
   console.log(
     `${ok ? '✓' : '✗'} explains ${msg.slice(0, 50)}${ok ? '' : ` → ${JSON.stringify(e)}`}`,
   );
+}
+for (const msg of ['TypeScript: Unexpected token', 'SyntaxError: Unexpected token']) {
+  const e = explainLocal(msg, 'typescript');
+  const ok = e?.word === 'syntax' && e.plain.startsWith('The code has');
+  if (!ok) fail++;
+  console.log(`${ok ? '✓' : '✗'} explains TypeScript error "${msg}"`);
 }
 // Lessons export to self-contained web pages
 {
