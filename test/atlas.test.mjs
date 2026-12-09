@@ -211,6 +211,92 @@ fs.rmSync(root, { recursive: true, force: true });
     JSON.stringify(answer),
   );
 }
+// a workspace: the repo's own packages are imported by name, and followed into the repo
+{
+  const { analyzeFiles } = require('../electron/atlas-core.cjs');
+  const files = {
+    'README.md': '# shop',
+    'package.json': JSON.stringify({ name: 'shop', workspaces: ['apps/*', 'packages/*'] }),
+    'packages/ui/package.json': JSON.stringify({ name: '@shop/ui', main: './dist/index.js' }),
+    'packages/ui/src/index.ts': "export * from './button';\n",
+    'packages/ui/src/button.tsx': 'export const Button = () => null;\n',
+    'packages/lib/package.json': JSON.stringify({ name: '@shop/lib', main: 'index.ts' }),
+    'packages/lib/index.ts': 'export const one = 1;\n',
+    'packages/lib/money.ts': 'export const cents = (x: number) => x;\n',
+    'packages/config/package.json': JSON.stringify({
+      name: 'shop-config',
+      exports: { '.': { types: './src/main.ts', default: './dist/main.js' } },
+    }),
+    'packages/config/src/main.ts': 'export const config = {};\n',
+    'examples/demo/package.json': JSON.stringify({ name: 'zod' }),
+    'examples/demo/index.ts': 'export const fake = 1;\n',
+    'apps/web/package.json': JSON.stringify({
+      name: 'web',
+      dependencies: { '@shop/ui': 'workspace:*', zod: '3' },
+    }),
+    'apps/web/src/page.tsx':
+      "import { Button } from '@shop/ui';\nimport { cents } from '@shop/lib/money';\nimport { one } from '@shop/lib';\nimport { config } from 'shop-config';\nimport { gone } from '@shop/lib/not-there';\nimport { z } from 'zod';\n",
+  };
+  const facts = analyzeFiles({
+    all: Object.keys(files),
+    read: (p) => files[p] ?? null,
+    root: '/x/shop',
+    name: 'shop',
+  });
+  const page = facts.files.find((f) => f.p === 'apps/web/src/page.tsx');
+  const imports = page.imp.map((i) => facts.files[i].p).sort();
+  check(
+    'a workspace package is followed by its name: its main file (the source, when it points at a build), a file inside it, and its exports',
+    imports.join() ===
+      'packages/config/src/main.ts,packages/lib/index.ts,packages/lib/money.ts,packages/ui/src/index.ts',
+    imports,
+  );
+  check(
+    'so the repo’s own packages aren’t outside libraries, and a real library still is (even when an example is named after it)',
+    page.ext.join() === 'zod',
+    page.ext,
+  );
+}
+// a project bigger than the sample: files outside it still count as users of the files inside it
+{
+  const { analyzeFiles } = require('../electron/atlas-core.cjs');
+  const files = { 'README.md': '# big', 'package.json': '{"name":"big"}' };
+  files['src/core/money.ts'] = 'export const cents = (x: number) => x;\n';
+  for (let i = 0; i < 40; i++)
+    files[`src/features/f${i}/view.ts`] =
+      `import { cents } from '../../core/money';\nexport const v${i} = cents(${i});\n`;
+  const facts = analyzeFiles({
+    all: Object.keys(files),
+    read: (p) => files[p] ?? null,
+    root: '/x/big',
+    name: 'big',
+    max: 12,
+  });
+  const money = facts.files.find((f) => f.p === 'src/core/money.ts');
+  const inSample = facts.files.filter((f) => f.imp.length).length;
+  check(
+    'in a project bigger than the sample, a file’s users outside the sample are counted and named',
+    facts.files.length === 12 &&
+      money &&
+      money.used === 40 &&
+      money.more === 40 - inSample &&
+      money.by.length === Math.min(24, money.more) &&
+      money.by.every((p) => !facts.files.some((f) => f.p === p)) &&
+      facts.followed === 40 - inSample,
+    money && [facts.files.length, money.used, money.more, inSample, facts.followed],
+  );
+  const whole = analyzeFiles({
+    all: Object.keys(files),
+    read: (p) => files[p] ?? null,
+    root: '/x/big',
+    name: 'big',
+  });
+  check(
+    'and a project read whole needs no second pass',
+    whole.followed === undefined && whole.files.every((f) => !f.more),
+    whole.followed,
+  );
+}
 // with no AI, a question is answered by where the code says it
 {
   const { answerFromCode, lineFor } = await import('../src/atlas/questions.js');

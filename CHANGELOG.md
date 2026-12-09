@@ -5,6 +5,8 @@ Write for learners, not for developers.
 
 ## Unreleased
 
+- **A big project’s map counts every file.** A repo’s own shared packages (`@acme/ui` in a workspace) are followed into the repo and no longer listed as outside libraries. And in a project bigger than the map’s sample, every other code file’s imports are read too, so “used by” and “files could feel it” count the whole project. On one large open-source monorepo, the most-used file went from 83 known users to 544.
+- **“Fairly safe to change” is said less easily.** A file that 40 or more files depend on is called wide, however big the project is.
 - **In the browser, a question about a project gets an answer with no AI.** Ask where something is and Bento shows the files that say it, each with its line and how many other files use it. “How does this work?” shows the main parts and the file to start reading in each. An AI can still explain it, one press away.
 
 ## 0.3.12

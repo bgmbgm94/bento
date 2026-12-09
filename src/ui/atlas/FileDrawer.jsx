@@ -55,9 +55,12 @@ function Ripple({ facts, idx, onOpen }) {
     }
     return out;
   }, [facts, idx]);
-  const total = rings.reduce((a, r) => a + r.length, 0) + (rings.more || 0);
+  // (a big project: files outside the map's sample that use this one directly, counted by atlas-core)
+  const outside = facts.files[idx]?.more || 0;
+  const total = rings.reduce((a, r) => a + r.length, 0) + (rings.more || 0) + outside;
   if (!total) return null;
-  const pct = Math.max(1, Math.round((total / facts.files.length) * 100));
+  const whole = facts.files.length + (facts.followedOf || 0);
+  const pct = Math.max(1, Math.round((total / whole) * 100));
   const width = 260,
     center = width / 2,
     radius = [44, 78, 112];
@@ -113,11 +116,16 @@ function Ripple({ facts, idx, onOpen }) {
           ) : (
             <>
               That’s {pct}% of the project.{' '}
+              {!rings.length && outside > 0 && (
+                <span className="rp-hop">
+                  use it directly: <b>{outside}</b>
+                </span>
+              )}
               {rings.map((ring, depth) => (
                 <span key={depth} className="rp-hop">
                   {depth === 0 ? 'use it directly' : `${depth + 1} steps away`}:{' '}
                   <b>
-                    {ring.length}
+                    {ring.length + (depth === 0 ? outside : 0)}
                     {depth === rings.length - 1 && rings.more ? `+${rings.more}` : ''}
                   </b>
                 </span>
@@ -128,7 +136,7 @@ function Ripple({ facts, idx, onOpen }) {
         <div className="rp-term">
           The word for this is <b>coupling</b>. The ring of files a change can reach is its{' '}
           <b>blast radius</b>.{' '}
-          {total / facts.files.length > 0.25
+          {total / whole > 0.25 || total >= 40
             ? 'This one is wide, so change it carefully and test a lot.'
             : 'This one is contained, so it’s fairly safe to change.'}
         </div>
@@ -222,7 +230,12 @@ export function Drawer({
   }, []);
   if (!file) return null;
   const idx = pathIdx.get(p);
-  const usedBy = facts.files.filter((g) => g.imp.includes(idx));
+  // who uses it: the files on the map, then (a big project) the first few from outside the map's sample
+  const usedBy = [
+    ...facts.files.filter((g) => g.imp.includes(idx)),
+    ...(file.by || []).map((path) => ({ p: path, outside: true })),
+  ];
+  const usedByAll = usedBy.length + Math.max(0, (file.more || 0) - (file.by?.length || 0));
   const uses = file.imp.map((j) => facts.files[j]);
   const tools = stack.filter((s) => s.used.includes(idx));
   const [, lname, , lcolor] = LAYER[file.layer];
@@ -343,12 +356,10 @@ export function Drawer({
                     <button key={g.p} className="rel" onClick={() => onOpen(g.p)}>
                       <span className="arrow in">←</span>
                       {displayName(g.p)}
-                      <span className="muted">{role(g.p)}</span>
+                      <span className="muted">{g.outside ? g.p : role(g.p)}</span>
                     </button>
                   ))}
-                  {usedBy.length > 12 && (
-                    <div className="muted small">and {usedBy.length - 12} more</div>
-                  )}
+                  {usedByAll > 12 && <div className="muted small">and {usedByAll - 12} more</div>}
                 </div>
               )}
               {tools.length > 0 && (

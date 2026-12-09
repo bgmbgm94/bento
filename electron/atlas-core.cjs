@@ -5,7 +5,7 @@
 
 // the version of what analyze() finds; saved projects from an older one are read again (keep it equal to
 // ANALYSIS_VERSION in src/atlas/analyze.js)
-const ANALYSIS_VERSION = 8;
+const ANALYSIS_VERSION = 9;
 
 const SKIP = new Set([
   'node_modules',
@@ -710,7 +710,15 @@ function pickFiles(all, max = 3000, own = ownCodeOf(all)) {
     filePath.split('/').length * 0.05;
   // the project's own code (not tests, docs, settings or copied-in code) is what a reading is for
   const isOwn = (p) => rank(p) < 1;
-  const keep = new Set(cands.filter((p) => ALWAYS.test(p)).slice(0, Math.floor(max / 10)));
+  // (and a workspace's own packages' package.json files, which say what each package is called)
+  const keep = new Set(
+    cands
+      .filter(
+        (p) =>
+          ALWAYS.test(p) || (MONO.test(p.split('/')[0]) && /^[^/]+\/[^/]+\/package\.json$/.test(p)),
+      )
+      .slice(0, Math.floor(max / 10)),
+  );
   // every part of the project gets a fair turn, round by round, best files first
   const fill = (list, upTo) => {
     const groups = new Map();
@@ -737,6 +745,11 @@ function pickFiles(all, max = 3000, own = ownCodeOf(all)) {
   return { picked: cands.filter((p) => keep.has(p)), of: cands.length };
 }
 
+// the languages whose imports are followed in files outside the sample, and how much of that is read: about 250 MB
+// of text or 10 seconds, whichever comes first (a sample that says how far it got is better than a frozen window)
+const FOLLOWED = new Set(['TypeScript', 'JavaScript', 'Vue', 'Svelte', 'Astro', 'Python', 'Go']);
+const FOLLOW_CHARS = 250_000_000;
+const FOLLOW_MS = 10_000;
 /**
  * Everything Bento can tell about a project from its files alone.
  * @param {{ all: string[], read: (path: string) => string | null, size?: (path: string) => number, root: string, name: string, max?: number }} project
@@ -799,6 +812,70 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
     );
   aliases.sort(([a], [b]) => Number(!a) - Number(!b)); // try catch-all paths last
 
+  /** the file a path without its ending means: x → x.ts, x/index.ts … @param {string} base */
+  const tryJs = (base) => {
+    for (const e of JS_EXT) {
+      const c = base + e;
+      if (set.has(c)) return c;
+    }
+    const stripped = base.replace(/\.(js|jsx|mjs|cjs)$/, ''); // TS imports "./x.js" meaning x.ts
+    for (const e of JS_EXT) {
+      const c = stripped + e;
+      if (set.has(c)) return c;
+    }
+    return null;
+  };
+  // The repo's own packages (a workspace: packages/ui is named "@acme/ui" in its package.json, and the apps import
+  // it by that name). Each name is mapped to its folder and the file it starts from, so those imports are followed
+  // into the repo and not listed as outside libraries. Packages inside tests, examples and docs are left out: a
+  // fixture can be named after a real library.
+  const workspace = [];
+  for (const p of all) {
+    if (!/\/package\.json$/.test(p) || p.split('/').length > 6) continue;
+    if (skipPath(p) || TESTY.test(p) || DOCSY.test(p)) continue;
+    const j = jsonLoose(read(p) || '');
+    if (!j || typeof j.name !== 'string' || !j.name || workspace.some((w) => w.name === j.name))
+      continue;
+    const exported = j.exports && (typeof j.exports === 'string' ? j.exports : j.exports['.']);
+    const starts = [j.source, j.types, j.typings, j.module, j.main]
+      .concat(
+        typeof exported === 'string'
+          ? [exported]
+          : exported && typeof exported === 'object'
+            ? [exported.source, exported.types, exported.import, exported.default, exported.require]
+            : [],
+      )
+      .filter((x) => typeof x === 'string');
+    workspace.push({ name: j.name, dir: posix.dirname(p), starts });
+  }
+  workspace.sort((a, b) => b.name.length - a.name.length);
+  /** @param {string} spec @returns {string | null} a file, '' (this repo's, but no file found), or null (not this repo's) */
+  const fromWorkspace = (spec) => {
+    const pkg = workspace.find((w) => spec === w.name || spec.startsWith(`${w.name}/`));
+    if (!pkg) return null;
+    const sub = spec.slice(pkg.name.length + 1);
+    if (sub) return tryJs(posix.join(pkg.dir, sub)) || tryJs(posix.join(pkg.dir, 'src', sub)) || '';
+    for (const start of pkg.starts) {
+      const at = posix.join(pkg.dir, start);
+      // a built file that isn't in the repo (dist/index.js) stands for the source it's built from
+      const found =
+        tryJs(at) ||
+        tryJs(at.replace(/\.d\.ts$/, '')) ||
+        tryJs(
+          posix.join(
+            pkg.dir,
+            start
+              .replace(/^\.\//, '')
+              .replace(/^(dist|build|lib|out)\//, 'src/')
+              .replace(/\.d\.ts$|\.[cm]?js$/, ''),
+          ),
+        );
+      if (found) return found;
+    }
+    return tryJs(posix.join(pkg.dir, 'src/index')) || tryJs(posix.join(pkg.dir, 'index')) || '';
+  };
+  // (imports are looked up among every file in the project, not only the ones in the sample: a file outside the
+  // sample is still this project's own, never an outside library)
   const resolveJs = (from, spec) => {
     let base = null;
     let catchAll = false;
@@ -810,17 +887,10 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
           catchAll = a === '';
           break;
         }
-    if (base == null) return null;
-    for (const e of JS_EXT) {
-      const c = base + e;
-      if (idx.has(c)) return c;
-    }
-    const stripped = base.replace(/\.(js|jsx|mjs)$/, ''); // TS imports "./x.js" meaning x.ts
-    for (const e of JS_EXT) {
-      const c = stripped + e;
-      if (idx.has(c)) return c;
-    }
-    return catchAll ? null : '';
+    if (base == null) return fromWorkspace(spec);
+    const found = tryJs(base);
+    if (found) return found;
+    return catchAll ? fromWorkspace(spec) : '';
   };
   const pyRoots = ['', 'src/', 'app/'];
   // A repo of several projects (a monorepo: apps/api/src/myapp, packages/common/src/common) has a Python project
@@ -847,8 +917,8 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
       const rel = moduleName.replace(/\./g, '/');
       for (const r of dir != null ? [dir] : roots) {
         const b = r ? posix.join(r, rel) : rel;
-        if (idx.has(`${b}.py`)) return `${b}.py`;
-        if (idx.has(`${b}/__init__.py`)) return `${b}/__init__.py`;
+        if (set.has(`${b}.py`)) return `${b}.py`;
+        if (set.has(`${b}/__init__.py`)) return `${b}/__init__.py`;
       }
       return null;
     };
@@ -888,9 +958,8 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
       dirFiles.get(d).push(f.p);
     }
 
-  for (const file of files) {
-    const text = file._t;
-    if (!text) continue;
+  /** what one file imports: this project's files (paths) and outside libraries @param {{ p: string, lang: string | null }} file @param {string} text */
+  const importsOf = (file, text) => {
     const imp = new Set(),
       ext = new Set();
     if (['TypeScript', 'JavaScript', 'Vue', 'Svelte', 'Astro'].includes(file.lang)) {
@@ -946,6 +1015,11 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
       }
     }
     imp.delete(file.p);
+    return { imp, ext };
+  };
+  for (const file of files) {
+    if (!file._t) continue;
+    const { imp, ext } = importsOf(file, file._t);
     file.imp = [...imp].map((p) => idx.get(p)).filter((x) => x != null);
     file.ext = [...ext].slice(0, 30);
   }
@@ -957,6 +1031,34 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
       inDeg[j]++;
     }),
   );
+  // A big project: the map shows a sample, but "what uses this file" shouldn't depend on which files made the
+  // sample. So every other code file's imports are read too (only its imports: it isn't drawn or described), and
+  // each sampled file learns how many more files use it (more) and the first few of them (by).
+  const followed = { read: 0, of: 0 };
+  if (of > files.length) {
+    const rest = all.filter(
+      (p) => !idx.has(p) && FOLLOWED.has(langOf(p)) && !skipPath(p) && !MADE_BY_TOOL.test(p),
+    );
+    followed.of = rest.length;
+    const until = Date.now() + FOLLOW_MS;
+    let chars = 0;
+    for (const p of rest) {
+      if (chars > FOLLOW_CHARS || Date.now() > until) break;
+      const text = read(p);
+      if (text == null) continue;
+      chars += text.length;
+      followed.read++;
+      for (const target of importsOf({ p, lang: langOf(p) }, text).imp) {
+        const j = idx.get(target);
+        if (j == null) continue;
+        inDeg[j]++;
+        const file = files[j];
+        file.more = (file.more || 0) + 1;
+        if (!file.by) file.by = [];
+        if (file.by.length < 24) file.by.push(p);
+      }
+    }
+  }
   files.forEach((f, i) => {
     f.used = inDeg[i];
   });
@@ -1186,6 +1288,8 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
     analyzedAt: Date.now(),
     v: ANALYSIS_VERSION,
     readOf: of,
+    // (a big project) how many files outside the sample had their imports followed, of how many there are
+    ...(followed.read ? { followed: followed.read, followedOf: followed.of } : {}),
   };
 }
 

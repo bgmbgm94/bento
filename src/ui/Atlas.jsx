@@ -587,7 +587,13 @@ export default function Atlas({
                 <div className="vt-rows">
                   <div>
                     <b>{facts.totals.code}</b>
-                    <span>
+                    <span
+                      title={
+                        facts.followed
+                          ? `The map shows a sample. Imports were followed in ${fmtN(facts.followed)} more files, so “used by” counts the whole project.`
+                          : undefined
+                      }
+                    >
                       {facts.readOf > facts.totals.files
                         ? `files read of ${fmtN(facts.readOf)}`
                         : 'code files'}
