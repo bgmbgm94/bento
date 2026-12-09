@@ -2222,4 +2222,628 @@ export const REPOS = [
       'What does lowering syntax for older browsers mean?',
     ],
   },
+  {
+    repo: 'sveltejs/svelte',
+    slug: 'svelte',
+    name: 'Svelte',
+    kind: 'compiler for building web interfaces',
+    one: 'You write components. A compiler turns each one into plain JavaScript that builds the page and then updates exactly the spots that depend on what changed.',
+    like: 'A spreadsheet: change one cell and only the cells that use it recalculate. Svelte wires your page up the same way, before it ever runs.',
+    parts: [
+      {
+        icon: '📝',
+        name: 'The parser',
+        does: 'Reads a .svelte file (script, markup and styles) into a tree.',
+        path: 'packages/svelte/src/compiler/phases/1-parse',
+      },
+      {
+        icon: '🔎',
+        name: 'The analyzer',
+        does: 'Works out which variables are state, and where in the markup each one is used.',
+        path: 'packages/svelte/src/compiler/phases/2-analyze',
+      },
+      {
+        icon: '⚙️',
+        name: 'The transformer',
+        does: 'Writes the JavaScript: one version for the browser, another for rendering on a server.',
+        path: 'packages/svelte/src/compiler/phases/3-transform',
+      },
+      {
+        icon: '⚡',
+        name: 'The reactivity runtime',
+        does: 'A small library the compiled code calls: values that remember who read them, and effects that re-run when those values change.',
+        path: 'packages/svelte/src/internal/client/reactivity',
+      },
+      {
+        icon: '🧱',
+        name: 'The DOM helpers',
+        does: 'Create a component’s elements from a template and change them later.',
+        path: 'packages/svelte/src/internal/client/dom',
+      },
+    ],
+    journey: {
+      title: 'You click a button that runs count += 1',
+      steps: [
+        {
+          t: 'Long before the click, the compiler ran its three steps on your component: parse, analyze, transform.',
+          path: 'packages/svelte/src/compiler/index.js',
+        },
+        {
+          t: 'Because `count` was declared with `$state`, every read of it was rewritten into a call that fetches it, and `count += 1` into a call that sets it.',
+          path: 'packages/svelte/src/compiler/phases/3-transform/client/visitors/AssignmentExpression.js',
+        },
+        {
+          t: 'The component’s markup became a template that is built once and copied each time the component is used.',
+          path: 'packages/svelte/src/internal/client/dom/template.js',
+        },
+        {
+          t: 'When the page first rendered, a small effect wrote the count into its text. Reading `count` while it ran put that effect on the count’s list of readers.',
+          path: 'packages/svelte/src/internal/client/runtime.js',
+        },
+        {
+          t: 'Now the click sets the new value. The effects on its list of readers are marked as out of date and scheduled.',
+          path: 'packages/svelte/src/internal/client/reactivity/sources.js',
+        },
+        {
+          t: 'A moment later the scheduled effects run together, and the one that owns that text writes the new number into the page. Nothing else is touched.',
+          path: 'packages/svelte/src/internal/client/reactivity/batch.js',
+        },
+      ],
+    },
+    clever: {
+      title: 'It finds out what depends on what by watching',
+      md: 'You never tell Svelte which values an effect uses. Each time an effect runs, the runtime notes it as the one currently running, and every reactive value that gets read adds itself to that effect’s list. When the run ends, the list is exact. If an `if` means a different value is read next time, the list is rebuilt on that run. So nothing is compared, no list is written by hand, and an update only reaches code that really read the value that changed.',
+      path: 'packages/svelte/src/internal/client/runtime.js',
+    },
+    terms: [
+      {
+        term: 'rune',
+        plain:
+          'A marker such as `$state` or `$derived` that tells the compiler a value is reactive.',
+      },
+      {
+        term: 'signal',
+        plain:
+          'A value that keeps a list of the code that read it, so it can tell that code when it changes.',
+      },
+      {
+        term: 'effect',
+        plain:
+          'A piece of code that runs again whenever a value it read changes, such as “put this number in that text”.',
+      },
+      {
+        term: 'derived',
+        plain: 'A value worked out from other values, recalculated only when one of them changes.',
+      },
+    ],
+    ask: [
+      'How is this different from React comparing two versions of the screen?',
+      'What happens when an effect changes a value it also reads?',
+      'Why does $state only work in certain places?',
+    ],
+  },
+  {
+    repo: 'tailwindlabs/tailwindcss',
+    slug: 'tailwindcss',
+    name: 'Tailwind CSS',
+    kind: 'CSS framework',
+    one: 'You write small class names in your markup. Tailwind scans your files for them and generates only the CSS those names need.',
+    like: 'A print shop that reads your order form and prints only the labels you ticked, instead of handing you the whole catalogue.',
+    parts: [
+      {
+        icon: '🔍',
+        name: 'The scanner',
+        does: 'Written in Rust. Walks your project’s files and pulls out everything that could be a class name.',
+        path: 'crates/oxide',
+      },
+      {
+        icon: '🎨',
+        name: 'The theme',
+        does: 'Your colours, spacing and fonts, declared with `@theme` and kept as CSS variables.',
+        path: 'packages/tailwindcss/src/theme.ts',
+      },
+      {
+        icon: '🧩',
+        name: 'The candidate parser',
+        does: 'Splits a name like `md:hover:bg-blue-500` into its parts: when it applies, what it styles, and the value.',
+        path: 'packages/tailwindcss/src/candidate.ts',
+      },
+      {
+        icon: '🛠️',
+        name: 'Utilities and variants',
+        does: 'The rules for what every name means: `bg-` sets a background, `hover:` wraps it in a hover selector.',
+        path: 'packages/tailwindcss/src/utilities.ts',
+      },
+      {
+        icon: '🖨️',
+        name: 'The compiler',
+        does: 'Turns the names it recognised into CSS rules and puts them in a fixed order.',
+        path: 'packages/tailwindcss/src/compile.ts',
+      },
+      {
+        icon: '🔌',
+        name: 'The integrations',
+        does: 'Plug all of this into Vite, PostCSS or the command line.',
+        path: 'packages/@tailwindcss-vite',
+      },
+    ],
+    journey: {
+      title: 'You add class="md:hover:bg-blue-500" and save',
+      steps: [
+        {
+          t: 'The Vite plugin sees that a file changed and asks for the CSS again.',
+          path: 'packages/@tailwindcss-vite/src/index.ts',
+        },
+        {
+          t: 'The scanner remembers when each file was last changed, so it only re-reads the ones that are new or different, several at once.',
+          path: 'crates/oxide/src/scanner/mod.rs',
+        },
+        {
+          t: 'The extractor reads the file as plain text, one character at a time, and keeps every piece shaped like a class name.',
+          path: 'crates/oxide/src/extractor/mod.rs',
+        },
+        {
+          t: 'The name is parsed: two variants (`md`, `hover`), one utility (`bg`), one value (`blue-500`).',
+          path: 'packages/tailwindcss/src/candidate.ts',
+        },
+        {
+          t: 'The utility is looked up and its value found in the theme, giving a background colour. Each variant then wraps the rule: a hover selector, and a screen-width condition.',
+          path: 'packages/tailwindcss/src/utilities.ts',
+        },
+        {
+          t: 'All the rules are sorted into a fixed order, so the result is the same whatever order the names were found in, and the CSS is written.',
+          path: 'packages/tailwindcss/src/compile.ts',
+        },
+      ],
+    },
+    clever: {
+      title: 'It never understands your code',
+      md: 'The scanner doesn’t parse HTML, JSX, PHP or anything else. It treats every file as plain text and runs a set of small state machines over it that recognise the *shape* of a class name. That’s why Tailwind works with any language or template system without a plugin for each. It is also why a class name has to appear whole in your source: `"bg-" + colour` is two pieces of text, neither of which is a class, so no CSS is made for it.',
+      path: 'crates/oxide/src/extractor/candidate_machine.rs',
+    },
+    terms: [
+      {
+        term: 'utility class',
+        plain: 'A class that does one small thing, such as `p-4` for padding.',
+      },
+      {
+        term: 'variant',
+        plain: 'A prefix that says when a class applies: `hover:`, `md:`, `dark:`.',
+      },
+      {
+        term: 'candidate',
+        plain:
+          'A piece of text that looks like a class name. It only becomes CSS if Tailwind recognises it.',
+      },
+      {
+        term: 'theme variable',
+        plain:
+          'A named design value, such as a colour, stored as a CSS variable that utilities read.',
+      },
+    ],
+    ask: [
+      'Why doesn’t a class name built from two strings work?',
+      'How is the order of the generated rules decided?',
+      'What happens to a class name Tailwind doesn’t recognise?',
+    ],
+  },
+  {
+    repo: 'curl/curl',
+    slug: 'curl',
+    name: 'curl',
+    kind: 'command-line tool and library for transferring data',
+    one: 'Give it a URL. It finds the server, opens a connection, speaks the right protocol, and hands you what comes back.',
+    like: 'A courier who knows every delivery service: you give an address, and they pick the right van, fill in the right paperwork, and bring back the parcel.',
+    parts: [
+      {
+        icon: '⌨️',
+        name: 'The tool',
+        does: 'The `curl` command: reads your flags, shows progress, writes the output. All the real work is in the library.',
+        path: 'src',
+      },
+      {
+        icon: '📚',
+        name: 'libcurl',
+        does: 'The library that does the transfers. Other programs use it directly, without the tool.',
+        path: 'lib',
+      },
+      {
+        icon: '🔁',
+        name: 'The multi engine',
+        does: 'Moves every transfer through its steps (look up, connect, send, receive) without ever stopping to wait.',
+        path: 'lib/multi.c',
+      },
+      {
+        icon: '🔌',
+        name: 'Connection filters',
+        does: 'A connection is a stack of layers: the network socket at the bottom, then encryption, a proxy or HTTP/2 on top.',
+        path: 'lib/cfilters.c',
+      },
+      {
+        icon: '🔐',
+        name: 'TLS',
+        does: 'One interface in front of many encryption libraries, so the rest of curl doesn’t care which one is installed.',
+        path: 'lib/vtls',
+      },
+      {
+        icon: '♻️',
+        name: 'The connection pool',
+        does: 'Keeps finished connections open, so the next request to the same server skips the setup.',
+        path: 'lib/conncache.c',
+      },
+    ],
+    journey: {
+      title: 'You run: curl https://example.com',
+      steps: [
+        {
+          t: 'The tool reads the flags and sets up one transfer.',
+          path: 'src/tool_operate.c',
+        },
+        {
+          t: 'The transfer is handed to the multi engine, even though there is only one.',
+          path: 'lib/easy.c',
+        },
+        {
+          t: 'The engine takes it through its states: set up, connect, wait for the connection, send the request, receive.',
+          path: 'lib/multi.c',
+        },
+        {
+          t: 'The connection is built as a stack of filters: a TCP socket, with TLS encryption on top of it.',
+          path: 'lib/cfilters.c',
+        },
+        {
+          t: 'The HTTP request is written and the response headers are read.',
+          path: 'lib/http.c',
+        },
+        {
+          t: 'The body is passed, piece by piece, to a function in the tool that prints it or saves it to a file.',
+          path: 'src/tool_cb_wrt.c',
+        },
+      ],
+    },
+    clever: {
+      title: 'One at a time is built on many at once',
+      md: 'libcurl has a simple call, `curl_easy_perform`, that does one transfer and returns when it’s done, and a harder one, the **multi** interface, that runs many transfers at once without blocking. You’d expect two engines. There’s one. The simple call quietly creates a multi handle, adds your single transfer to it, and loops (wait for activity, do what can be done) until it finishes. Every fix and every protocol feature is written once and both ways of using curl get it.',
+      path: 'lib/easy.c',
+    },
+    terms: [
+      {
+        term: 'libcurl',
+        plain:
+          'The library inside curl. Many apps and languages use it to make their web requests.',
+      },
+      {
+        term: 'handle',
+        plain:
+          'An object that holds everything about one transfer: the URL, the options, the progress.',
+      },
+      {
+        term: 'TLS',
+        plain: 'The encryption that puts the “s” in https.',
+      },
+      {
+        term: 'state machine',
+        plain:
+          'Code that is always in one named step and moves to the next when something happens, so it never has to sit and wait.',
+      },
+    ],
+    ask: [
+      'Why does a second request to the same site start faster?',
+      'How can one thread run a hundred downloads at once?',
+      'What changes in the stack of filters when a proxy is used?',
+    ],
+  },
+  {
+    repo: 'bitcoin/bitcoin',
+    slug: 'bitcoin',
+    name: 'Bitcoin Core',
+    kind: 'the reference Bitcoin node',
+    one: 'A program that keeps its own full copy of the ledger, checks every transaction and block itself, and passes on only what passes.',
+    like: 'A notary who trusts nobody: every document that arrives is checked against their own complete archive before it is filed or shown to the next notary.',
+    parts: [
+      {
+        icon: '🌐',
+        name: 'The network',
+        does: 'Keeps connections open to other nodes and sends and receives messages.',
+        path: 'src/net.cpp',
+      },
+      {
+        icon: '📨',
+        name: 'Message handling',
+        does: 'Decides what to do with each message: a new transaction, a new block, a request for one.',
+        path: 'src/net_processing.cpp',
+      },
+      {
+        icon: '✅',
+        name: 'Validation',
+        does: 'The rules. Every transaction and every block is checked here before anything else trusts it.',
+        path: 'src/validation.cpp',
+      },
+      {
+        icon: '🪙',
+        name: 'The coins',
+        does: 'The set of every output that hasn’t been spent yet. This is what “who has what” really is.',
+        path: 'src/coins.cpp',
+      },
+      {
+        icon: '⏳',
+        name: 'The mempool',
+        does: 'Valid transactions that are waiting to be put in a block.',
+        path: 'src/txmempool.cpp',
+      },
+      {
+        icon: '📜',
+        name: 'The script interpreter',
+        does: 'Runs the small program attached to each coin that says who is allowed to spend it.',
+        path: 'src/script/interpreter.cpp',
+      },
+    ],
+    journey: {
+      title: 'A transaction arrives from another node',
+      steps: [
+        {
+          t: 'The message is recognised as a transaction and read.',
+          path: 'src/net_processing.cpp',
+        },
+        {
+          t: 'First the cheap checks: it is well formed, not too big, and no amount is negative or impossibly large.',
+          path: 'src/consensus/tx_check.cpp',
+        },
+        {
+          t: 'Then the checks against the ledger: every coin it spends must exist and be unspent, it can’t pay out more than it takes in, and its fee must be high enough.',
+          path: 'src/validation.cpp',
+        },
+        {
+          t: 'For each coin it spends, the interpreter runs that coin’s locking script against the signature provided. Every one has to succeed.',
+          path: 'src/script/interpreter.cpp',
+        },
+        {
+          t: 'It joins the mempool, and this node tells its peers about it.',
+          path: 'src/txmempool.cpp',
+        },
+        {
+          t: 'Later a block containing it arrives. The block’s hash is checked to be small enough, which is the proof of work.',
+          path: 'src/pow.cpp',
+        },
+        {
+          t: 'Everything in the block is checked again, the coins it spent are removed from the set and the coins it created are added.',
+          path: 'src/validation.cpp',
+        },
+      ],
+    },
+    clever: {
+      title: 'It remembers coins, not balances',
+      md: 'There is no table of accounts and balances anywhere. A node keeps a set of **unspent outputs**: each is an amount plus the condition for spending it. A transaction names the outputs it uses up and creates new ones. Checking a payment is then just a few lookups: do these outputs exist, and are they still unspent? Spending removes them from the set, so the same coin can’t be spent twice, and a node never needs your history to know whether your payment is good.',
+      path: 'src/coins.h',
+    },
+    terms: [
+      {
+        term: 'UTXO',
+        plain: 'Unspent transaction output: one coin that exists and hasn’t been used yet.',
+      },
+      {
+        term: 'mempool',
+        plain: 'A node’s waiting room for valid transactions that aren’t in a block yet.',
+      },
+      {
+        term: 'proof of work',
+        plain:
+          'A block’s hash has to be below a target number, which takes an enormous number of tries to find and one step to check.',
+      },
+      {
+        term: 'script',
+        plain:
+          'A tiny program on each coin stating what must be shown to spend it, usually a signature.',
+      },
+    ],
+    ask: [
+      'What stops someone spending the same coin in two transactions?',
+      'How does the difficulty of mining adjust?',
+      'What happens when two valid blocks arrive at the same height?',
+    ],
+  },
+  {
+    repo: 'nodejs/node',
+    slug: 'nodejs',
+    name: 'Node.js',
+    kind: 'JavaScript runtime',
+    one: 'It runs JavaScript outside a browser. One thread runs your code, and slow work like files and the network happens elsewhere and reports back.',
+    like: 'A chef alone at the pass who never waits on anything: each order goes to an oven and the chef moves on, plating a dish when its timer rings.',
+    parts: [
+      {
+        icon: '⚙️',
+        name: 'V8',
+        does: 'The engine that actually runs JavaScript. It is the same one Chrome uses.',
+        path: 'deps/v8',
+      },
+      {
+        icon: '🔁',
+        name: 'libuv',
+        does: 'The event loop: it waits for files, sockets and timers, and has a small pool of threads for work that would block.',
+        path: 'deps/uv',
+      },
+      {
+        icon: '📚',
+        name: 'The standard library',
+        does: '`fs`, `http`, `net` and the rest. Most of it is written in JavaScript.',
+        path: 'lib',
+      },
+      {
+        icon: '🌉',
+        name: 'The bindings',
+        does: 'C++ that connects that JavaScript to the operating system and to libuv.',
+        path: 'src',
+      },
+      {
+        icon: '📦',
+        name: 'The module loader',
+        does: 'Finds the file behind `require` or `import`, runs it once, and remembers the result.',
+        path: 'lib/internal/modules',
+      },
+    ],
+    journey: {
+      title: 'Your code calls fs.readFile("notes.txt", callback)',
+      steps: [
+        {
+          t: 'Your file was loaded by the module loader, which wrapped it in a function and ran it.',
+          path: 'lib/internal/modules/cjs/loader.js',
+        },
+        {
+          t: '`fs.readFile` is JavaScript. It makes a request object holding your callback and calls down into C++.',
+          path: 'lib/fs.js',
+        },
+        {
+          t: 'The binding passes the job to libuv and returns straight away, so your code carries on.',
+          path: 'src/node_file.cc',
+        },
+        {
+          t: 'One of libuv’s worker threads (four by default) reads the file, then signals the main thread that it’s done.',
+          path: 'deps/uv/src/threadpool.c',
+        },
+        {
+          t: 'The event loop, going round its phases (timers, finished work, waiting for activity), picks up the finished read.',
+          path: 'deps/uv/src/unix/core.c',
+        },
+        {
+          t: 'Your callback runs with the contents. When it returns, anything queued with `process.nextTick` or a promise runs before the loop goes on.',
+          path: 'lib/internal/process/task_queues.js',
+        },
+      ],
+    },
+    clever: {
+      title: 'Your file is secretly a function',
+      md: 'When you `require` a file, Node doesn’t just run it. It compiles it as the body of a function whose parameters are `exports`, `require`, `module`, `__filename` and `__dirname`. That is where those names come from: they aren’t globals, they are arguments. It also explains why variables in one file don’t leak into another (they are local to that function), and since the finished `module` is stored in a cache by file name, requiring the same file twice runs it once and gives both callers the very same object.',
+      path: 'lib/internal/modules/cjs/loader.js',
+    },
+    terms: [
+      {
+        term: 'event loop',
+        plain:
+          'A loop that waits for something to finish (a file, a request, a timer) and runs the code waiting on it.',
+      },
+      {
+        term: 'callback',
+        plain: 'A function you hand over to be called later, when the work is done.',
+      },
+      {
+        term: 'thread pool',
+        plain:
+          'A few extra threads that do blocking work, such as reading files, so the main thread never waits.',
+      },
+      {
+        term: 'binding',
+        plain: 'C++ code that lets JavaScript call into the operating system.',
+      },
+    ],
+    ask: [
+      'Why does one slow loop freeze a whole Node server?',
+      'What runs first: a promise, a timer, or process.nextTick?',
+      'Why does network work not need the thread pool?',
+    ],
+  },
+  {
+    repo: 'vercel/next.js',
+    slug: 'nextjs',
+    name: 'Next.js',
+    kind: 'React framework for whole web apps',
+    one: 'Folders become pages. Components run on the server first and send finished HTML, and the browser takes over from there.',
+    like: 'A restaurant that brings the dish out hot from the kitchen and lets you season it at the table: the page arrives ready to read, then becomes interactive.',
+    parts: [
+      {
+        icon: '🧭',
+        name: 'The router server',
+        does: 'Looks at every request and decides what it is: a file, something for middleware, or a page to render.',
+        path: 'packages/next/src/server/lib/router-server.ts',
+      },
+      {
+        icon: '🖥️',
+        name: 'The server',
+        does: 'Finds the code for the page that was asked for and runs it.',
+        path: 'packages/next/src/server/base-server.ts',
+      },
+      {
+        icon: '🎨',
+        name: 'The app renderer',
+        does: 'Runs your server components and streams the result out as HTML.',
+        path: 'packages/next/src/server/app-render',
+      },
+      {
+        icon: '🧩',
+        name: 'The client router',
+        does: 'In the browser, turns a link click into a small fetch and an update, with no full page load.',
+        path: 'packages/next/src/client/components',
+      },
+      {
+        icon: '🏗️',
+        name: 'The build',
+        does: 'Compiles the app and renders ahead of time every page that can be.',
+        path: 'packages/next/src/build',
+      },
+      {
+        icon: '⚡',
+        name: 'Turbopack',
+        does: 'The bundler that packages your code, written in Rust.',
+        path: 'turbopack',
+      },
+    ],
+    journey: {
+      title: 'Someone opens /blog/hello',
+      steps: [
+        {
+          t: 'The address is resolved: is it a file on disk, does middleware want it, which route matches? It matches `app/blog/[slug]`.',
+          path: 'packages/next/src/server/lib/router-utils/resolve-routes.ts',
+        },
+        {
+          t: 'The server loads that page’s components and starts a render.',
+          path: 'packages/next/src/server/base-server.ts',
+        },
+        {
+          t: 'The renderer builds the tree from your folders: each folder’s layout wraps the next one down, with the page innermost.',
+          path: 'packages/next/src/server/app-render/create-component-tree.tsx',
+        },
+        {
+          t: 'Your server components run. Their output is turned into HTML and streamed to the browser as it becomes ready.',
+          path: 'packages/next/src/server/app-render/app-render.tsx',
+        },
+        {
+          t: 'In the browser, React attaches to that HTML so buttons and inputs start working.',
+          path: 'packages/next/src/client/app-index.tsx',
+        },
+        {
+          t: 'A click on a link doesn’t load a new page. The client router fetches only what the new page needs, swaps it in, and updates the address bar.',
+          path: 'packages/next/src/client/components/app-router.tsx',
+        },
+      ],
+    },
+    clever: {
+      title: 'A page is a tree, and only the changed branch is replaced',
+      md: 'A route like `/blog/hello` isn’t one page to Next.js. It’s a tree of **segments**, one per folder, each with its own layout. Going from `/blog/hello` to `/blog/world` changes only the last segment, so only that branch is fetched and rendered. The layouts above it stay mounted: a sidebar keeps its scroll position and a search box keeps what you typed. Shared layouts get that for free from the shape of your folders.',
+      path: 'packages/next/src/client/components/layout-router.tsx',
+    },
+    terms: [
+      {
+        term: 'server component',
+        plain:
+          'A component that runs only on the server. Its code never reaches the browser, only what it rendered.',
+      },
+      {
+        term: 'hydration',
+        plain: 'React attaching to HTML the server already sent, so it becomes interactive.',
+      },
+      {
+        term: 'segment',
+        plain: 'One part of an address, matching one folder in your app.',
+      },
+      {
+        term: 'streaming',
+        plain:
+          'Sending the page in pieces as each is ready, so the first part shows before the slowest part is done.',
+      },
+    ],
+    ask: [
+      'What decides whether a component runs on the server or in the browser?',
+      'Why does a layout keep its state when I navigate?',
+      'What makes a page render ahead of time and not on every request?',
+    ],
+  },
 ];

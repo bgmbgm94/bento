@@ -119,7 +119,7 @@
     ]
   },
   "ggml-org/llama.cpp": {
-    "sha": "d2640767401fd480bd939b18209b460b57a648a4",
+    "sha": "1352b6e50fec1ad22dbeb400da6966e391ca7d4e",
     "date": "2026-12-09",
     "dirs": [
       "ggml/src",
@@ -168,6 +168,60 @@
       "internal/js_printer",
       "internal/linker",
       "internal/resolver"
+    ]
+  },
+  "sveltejs/svelte": {
+    "sha": "a096d546d72fc0cb7586a8f111724f3da8b4e6c6",
+    "date": "2026-12-08",
+    "dirs": [
+      "packages/svelte/src/compiler/phases/1-parse",
+      "packages/svelte/src/compiler/phases/2-analyze",
+      "packages/svelte/src/compiler/phases/3-transform",
+      "packages/svelte/src/internal/client/dom",
+      "packages/svelte/src/internal/client/reactivity"
+    ]
+  },
+  "tailwindlabs/tailwindcss": {
+    "sha": "ca814191bda1d89d736dd67e66df3cf04832e9d1",
+    "date": "2026-12-08",
+    "dirs": [
+      "crates/oxide",
+      "packages/@tailwindcss-vite"
+    ]
+  },
+  "curl/curl": {
+    "sha": "247091fdf1c253e17d6e35fef513adab4a786ce3",
+    "date": "2026-12-08",
+    "dirs": [
+      "lib",
+      "lib/vtls",
+      "src"
+    ]
+  },
+  "bitcoin/bitcoin": {
+    "sha": "aa38c399a16365a2728a9879f65f8eb63674d3a9",
+    "date": "2026-12-08",
+    "dirs": []
+  },
+  "nodejs/node": {
+    "sha": "30718d411d52f37b9638be3ea29b9230b22f5dc4",
+    "date": "2026-12-09",
+    "dirs": [
+      "deps/uv",
+      "deps/v8",
+      "lib",
+      "lib/internal/modules",
+      "src"
+    ]
+  },
+  "vercel/next.js": {
+    "sha": "de16387083468d91ff499345ddc2db9cc2d045a0",
+    "date": "2026-12-09",
+    "dirs": [
+      "packages/next/src/build",
+      "packages/next/src/client/components",
+      "packages/next/src/server/app-render",
+      "turbopack"
     ]
   }
 }

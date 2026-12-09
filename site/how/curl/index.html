@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How curl works: its parts, in plain words · Bento</title>
+    <meta name="description" content="Give it a URL. It finds the server, opens a connection, speaks the right protocol, and hands you what comes back. The parts of curl, one request followed…" />
+    <meta property="og:title" content="How curl works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="Give it a URL. It finds the server, opens a connection, speaks the right protocol, and hands you what comes back. The parts of curl, one request followed…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/curl/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/curl/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How curl works",
+      "description": "Give it a URL. It finds the server, opens a connection, speaks the right protocol, and hands you what comes back.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "curl",
+        "codeRepository": "https://github.com/curl/curl"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-08",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/curl/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "curl",
+            "item": "https://takeitapart.app/how/curl/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>curl</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · command-line tool and library for transferring data</p>
+        <h1 class="pg-h1">How curl works</h1>
+        <p class="sub">Give it a URL. It finds the server, opens a connection, speaks the right protocol, and hands you what comes back.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> A courier who knows every delivery service: you give an address, and they pick the right van, fill in the right paperwork, and bring back the parcel.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of curl, in the order things flow">
+          <li>
+            <i aria-hidden="true">⌨️</i>
+            <b>The tool</b>
+            <span>The <code>curl</code> command: reads your flags, shows progress, writes the output. All the real work is in the library.</span>
+            <a class="pg-file" href="https://github.com/curl/curl/tree/247091fdf1c253e17d6e35fef513adab4a786ce3/src">src</a>
+          </li>
+          <li>
+            <i aria-hidden="true">📚</i>
+            <b>libcurl</b>
+            <span>The library that does the transfers. Other programs use it directly, without the tool.</span>
+            <a class="pg-file" href="https://github.com/curl/curl/tree/247091fdf1c253e17d6e35fef513adab4a786ce3/lib">lib</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🔁</i>
+            <b>The multi engine</b>
+            <span>Moves every transfer through its steps (look up, connect, send, receive) without ever stopping to wait.</span>
+            <a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/lib/multi.c">lib/multi.c</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🔌</i>
+            <b>Connection filters</b>
+            <span>A connection is a stack of layers: the network socket at the bottom, then encryption, a proxy or HTTP/2 on top.</span>
+            <a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/lib/cfilters.c">lib/cfilters.c</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🔐</i>
+            <b>TLS</b>
+            <span>One interface in front of many encryption libraries, so the rest of curl doesn’t care which one is installed.</span>
+            <a class="pg-file" href="https://github.com/curl/curl/tree/247091fdf1c253e17d6e35fef513adab4a786ce3/lib/vtls">lib/vtls</a>
+          </li>
+          <li>
+            <i aria-hidden="true">♻️</i>
+            <b>The connection pool</b>
+            <span>Keeps finished connections open, so the next request to the same server skips the setup.</span>
+            <a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/lib/conncache.c">lib/conncache.c</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: You run: curl https://example.com</h2>
+        <ol class="pg-steps">
+          <li><span>The tool reads the flags and sets up one transfer.</span><a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/src/tool_operate.c">src/tool_operate.c</a></li>
+          <li><span>The transfer is handed to the multi engine, even though there is only one.</span><a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/lib/easy.c">lib/easy.c</a></li>
+          <li><span>The engine takes it through its states: set up, connect, wait for the connection, send the request, receive.</span><a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/lib/multi.c">lib/multi.c</a></li>
+          <li><span>The connection is built as a stack of filters: a TCP socket, with TLS encryption on top of it.</span><a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/lib/cfilters.c">lib/cfilters.c</a></li>
+          <li><span>The HTTP request is written and the response headers are read.</span><a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/lib/http.c">lib/http.c</a></li>
+          <li><span>The body is passed, piece by piece, to a function in the tool that prints it or saves it to a file.</span><a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/src/tool_cb_wrt.c">src/tool_cb_wrt.c</a></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: One at a time is built on many at once</h2>
+        <p class="pg-clever">libcurl has a simple call, <code>curl_easy_perform</code>, that does one transfer and returns when it’s done, and a harder one, the <b>multi</b> interface, that runs many transfers at once without blocking. You’d expect two engines. There’s one. The simple call quietly creates a multi handle, adds your single transfer to it, and loops (wait for activity, do what can be done) until it finishes. Every fix and every protocol feature is written once and both ways of using curl get it.</p>
+        <p><a class="pg-file" href="https://github.com/curl/curl/blob/247091fdf1c253e17d6e35fef513adab4a786ce3/lib/easy.c">lib/easy.c</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>libcurl</dt><dd>The library inside curl. Many apps and languages use it to make their web requests.</dd></div>
+          <div><dt>handle</dt><dd>An object that holds everything about one transfer: the URL, the options, the progress.</dd></div>
+          <div><dt>TLS</dt><dd>The encryption that puts the “s” in https.</dd></div>
+          <div><dt>state machine</dt><dd>Code that is always in one named step and moves to the next when something happens, so it never has to sit and wait.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>Why does a second request to the same site start faster?</li><li>How can one thread run a hundred downloads at once?</li><li>What changes in the stack of filters when a proxy is used?</li></ul>
+        <p>Open curl in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take curl apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=curl/curl&from=page">Open curl/curl in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Opens in your browser, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a><a class="pg-card" href="/how/preact/"><b>How Preact works</b><span>The same idea as React, in a few kilobytes: you describe the screen, and Preact changes only what is…</span></a><a class="pg-card" href="/how/zustand/"><b>How Zustand works</b><span>A store is a value, a way to change it, and a list of who wants to know. The whole core is about a hundred…</span></a><a class="pg-card" href="/how/axios/"><b>How Axios works</b><span>One way to make web requests that works the same in a browser and in Node, with hooks before and after every…</span></a><a class="pg-card" href="/how/htmx/"><b>How htmx works</b><span>Any element can ask the server for a piece of HTML and put it into the page. You write attributes, not…</span></a><a class="pg-card" href="/how/leveldb/"><b>How LevelDB works</b><span>A store for keys and values that makes writing fast by never changing a file: it only adds, and tidies up…</span></a><a class="pg-card" href="/how/raft/"><b>How etcd’s Raft works</b><span>Several servers keep the same list of changes in the same order, even when some of them crash. This is the…</span></a><a class="pg-card" href="/how/ollama/"><b>How Ollama works</b><span>One program that downloads a model, starts it when you ask something, and frees the memory when you stop.</span></a><a class="pg-card" href="/how/llama-cpp/"><b>How llama.cpp works</b><span>It loads a model file, turns your text into numbers, and predicts the next piece of text, again and again.</span></a><a class="pg-card" href="/how/vite/"><b>How Vite works</b><span>While you develop, it doesn’t bundle your app. The browser asks for each file, and Vite prepares only that…</span></a><a class="pg-card" href="/how/django/"><b>How Django works</b><span>A request comes in, its address picks one of your Python functions, and that function usually reads the…</span></a><a class="pg-card" href="/how/ripgrep/"><b>How ripgrep works</b><span>It searches every file in a folder for a pattern, skips what Git ignores, and uses all your processor’s…</span></a><a class="pg-card" href="/how/esbuild/"><b>How esbuild works</b><span>It reads your starting file, follows every import, and writes everything out again as a few small files,…</span></a><a class="pg-card" href="/how/svelte/"><b>How Svelte works</b><span>You write components. A compiler turns each one into plain JavaScript that builds the page and then updates…</span></a><a class="pg-card" href="/how/tailwindcss/"><b>How Tailwind CSS works</b><span>You write small class names in your markup. Tailwind scans your files for them and generates only the CSS…</span></a><a class="pg-card" href="/how/bitcoin/"><b>How Bitcoin Core works</b><span>A program that keeps its own full copy of the ledger, checks every transaction and block itself, and passes…</span></a><a class="pg-card" href="/how/nodejs/"><b>How Node.js works</b><span>It runs JavaScript outside a browser. One thread runs your code, and slow work like files and the network…</span></a><a class="pg-card" href="/how/nextjs/"><b>How Next.js works</b><span>Folders become pages. Components run on the server first and send finished HTML, and the browser takes over…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-12-08 (<a href="https://github.com/curl/curl/tree/247091fdf1c253e17d6e35fef513adab4a786ce3">commit 247091f</a>). curl belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="mailto:maxzaw2017@gmail.com">Contact: maxzaw2017@gmail.com</a>
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>
