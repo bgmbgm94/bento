@@ -1,0 +1,57 @@
+name: linux
+# Builds the Linux AppImage for a released version, by hand (Actions → linux → Run workflow). It is NOT signed (Linux
+# has no equivalent of the Mac's notarization): the person marks the file as runnable and opens it. The same source
+# already passed the full app suites on ubuntu-latest in ci.yml; here the real AppImage is built and started once on a
+# virtual screen, so what gets uploaded is known to open. The maintainer downloads the artifact and attaches it to the
+# release by hand (see docs/RELEASING.md), so no release token lives in GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag or commit to build (for example v0.3.11)'
+        required: true
+
+jobs:
+  appimage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+      - name: Build the AppImage (x64, unsigned)
+        run: npx electron-builder --linux AppImage --x64 --publish never
+      - name: Start it once on a virtual screen
+        run: |
+          app=$(ls release/*.AppImage | head -1)
+          test -n "$app" || { echo "no AppImage was built"; exit 1; }
+          echo "AppImage: $app ($(du -m "$app" | cut -f1) MB)"
+          chmod +x "$app"
+          export BENTO_HIDDEN=1 BENTO_DISABLE_UPDATES=1 BENTO_USERDATA="$RUNNER_TEMP/bento-profile"
+          # (GitHub's machines have no FUSE and no sandbox helper for an unpacked AppImage: it unpacks itself and
+          # runs without Chromium's sandbox here; on a person's computer it runs the normal way)
+          xvfb-run -a "$app" --appimage-extract-and-run --no-sandbox > "$RUNNER_TEMP/bento.log" 2>&1 &
+          pid=$!
+          sleep 25
+          if ! kill -0 "$pid" 2>/dev/null; then
+            echo "Bento closed by itself within 25 seconds:"; cat "$RUNNER_TEMP/bento.log"; exit 1
+          fi
+          echo "Bento is still running after 25 seconds"
+          pkill -f -- "--appimage-extract-and-run" || true
+          pkill -f bento || true
+      - name: Checksums
+        run: cd release && ls -la && sha256sum *.AppImage $(ls latest-linux.yml 2>/dev/null) | tee SHA256SUMS-linux.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bento-linux
+          path: |
+            release/*.AppImage
+            release/latest-linux.yml
+            release/SHA256SUMS-linux.txt
+          if-no-files-found: error
