@@ -5,7 +5,7 @@
 
 // the version of what analyze() finds; saved projects from an older one are read again (keep it equal to
 // ANALYSIS_VERSION in src/atlas/analyze.js)
-const ANALYSIS_VERSION = 7;
+const ANALYSIS_VERSION = 8;
 
 const SKIP = new Set([
   'node_modules',
@@ -816,11 +816,29 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
     return '';
   };
   const pyRoots = ['', 'src/', 'app/'];
+  // A repo of several projects (a monorepo: apps/api/src/myapp, packages/common/src/common) has a Python project
+  // wherever a pyproject.toml, setup.py or setup.cfg is, and its packages sit in that folder or its src/
+  const projectRoots = [];
+  for (const p of all) {
+    const m = /^(.+\/)(?:pyproject\.toml|setup\.py|setup\.cfg)$/.exec(p);
+    if (!m) continue;
+    for (const r of [m[1], `${m[1]}src/`])
+      if (!pyRoots.includes(r) && !projectRoots.includes(r)) projectRoots.push(r);
+  }
   const resolvePy = (from, mod, names) => {
     const out = [];
+    // the project the file is in comes first (two apps can each have a package called "app"), then the top, then
+    // the other projects (an app importing the repo's shared package)
+    const roots = projectRoots.length
+      ? [
+          ...projectRoots.filter((r) => from.startsWith(r)).sort((a, b) => b.length - a.length),
+          ...pyRoots,
+          ...projectRoots.filter((r) => !from.startsWith(r)),
+        ]
+      : pyRoots;
     const tryMod = (moduleName, dir) => {
       const rel = moduleName.replace(/\./g, '/');
-      for (const r of dir != null ? [dir] : pyRoots) {
+      for (const r of dir != null ? [dir] : roots) {
         const b = r ? posix.join(r, rel) : rel;
         if (idx.has(`${b}.py`)) return `${b}.py`;
         if (idx.has(`${b}/__init__.py`)) return `${b}/__init__.py`;
