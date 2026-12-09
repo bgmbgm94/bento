@@ -13,7 +13,8 @@ import { addWord } from './progress.js';
 import { PRE, loadPrebuilt } from './prebuilt.js'; // lessons that ship already written, loaded just after the first screen
 import { SKILLS } from './skills.js';
 import { load, save } from './store.js';
-import { WEB, needsMac } from './web.js';
+import { WEB, needsMac, setLessonFinder } from './web.js';
+import { nearestBuiltins } from './findProject.js';
 
 import {
   useAgentBridge,
@@ -50,7 +51,7 @@ import WebStart from './ui/WebStart.jsx';
 import Showcase, { firstVisit } from './ui/Showcase.jsx';
 import { dailyNo, streakOf } from './daily.js';
 import { puzzleById } from './puzzles.js';
-import { ideaById } from './ideas.js';
+import { IDEAS, ideaById } from './ideas.js';
 import { DailyCard } from './ui/Daily.jsx';
 import useWebStart from './hooks/useWebStart.js';
 import Icon from './ui/Icons.jsx';
@@ -233,6 +234,8 @@ export default function App() {
     openSim,
     patch,
     reopened,
+    standIn,
+    setStandIn,
     setCurrentId,
     setLinkRange,
     setPuzzleCode,
@@ -300,6 +303,22 @@ export default function App() {
     setViewRaw,
     startStop,
   });
+  // the web version with no AI: a question is answered with the nearest lessons that ship with Bento (the ones above,
+  // plus the clever ideas already written), so asking never ends at a closed door
+  if (WEB)
+    setLessonFinder((q) =>
+      nearestBuiltins(q, [
+        ...builtins,
+        ...(!settings.voice || settings.voice === 'English'
+          ? IDEAS.filter((i) => PRE.ideas[i.id]).map((i) => ({
+              label: i.title,
+              find: `${i.title} ${i.hook || ''} ${(i.concepts || []).join(' ')} ${i.company || ''}`,
+              hint: 'clever idea',
+              run: () => readIdea(i),
+            }))
+          : []),
+      ]),
+    );
   const {
     atlasQ,
     buildContext,
@@ -1098,6 +1117,8 @@ export default function App() {
               pyReady,
               readIdea,
               reopened,
+              standIn,
+              setStandIn,
               runWaits,
               runs,
               setArticle,

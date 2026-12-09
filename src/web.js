@@ -99,12 +99,26 @@ export const countOnce = (ev, key, detail) => {
 
 // ask the page to show the "connect an AI" or "get the Mac app" sheet (ui/WebBar.jsx listens). then: what to pick up
 // again once an AI is connected: { repo } or { q, o }
-/** @param {string} [what] @param {{ repo?: string, q?: string, o?: any } | null} [then] */
+/** @param {string} [what] @param {{ repo?: string, q?: string, o?: any, open?: boolean } | null} [then] */
 export const needsMac = (what, then = null) => {
   count('needs_mac', what);
   try {
     window.dispatchEvent(new CustomEvent('bento:needs-mac', { detail: { what, then } }));
   } catch {}
+};
+// Ready-made lessons near a question, for when no AI is connected (findProject.js nearestBuiltins). The app hands in
+// how to find them once it knows its lessons (App.jsx); until then there are none to offer.
+/** @type {(q: string) => Array<{ label: string, hint?: string, exact?: boolean, run: () => void }>} */
+let finder = () => [];
+export const setLessonFinder = (fn) => {
+  finder = fn;
+};
+export const lessonsNear = (q) => {
+  try {
+    return q && String(q).trim().length > 3 ? finder(String(q)) : [];
+  } catch {
+    return [];
+  }
 };
 // only the Mac app can do this
 const refuse = (what) => {

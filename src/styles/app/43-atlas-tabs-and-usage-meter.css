@@ -256,3 +256,9 @@
 .sheet:focus {
   outline: none;
 }
+/* (its link stays on one line; the sentence beside it wraps instead) */
+.reopened .link {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+}

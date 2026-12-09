@@ -23,7 +23,7 @@ import { roundLesson } from '../rounds.js';
 import { learnerText } from '../learner.js';
 import { modelLabel } from '../ui/Side.jsx';
 import { tidyLesson } from '../verify.js';
-import { WEB, aiReady, countOnce, needsMac, nthLesson } from '../web.js';
+import { WEB, aiReady, countOnce, lessonsNear, needsMac, nthLesson, used } from '../web.js';
 import { SHOW_ID } from '../web/showLesson.js';
 
 export const RACE_LESSONS = RACES.map((r) => ({
@@ -53,6 +53,9 @@ export default function useLessons({
 }) {
   const [currentId, setCurrentId] = useState(null);
   const [reopened, setReopened] = useState(null); // { id, q, o }: an earlier lesson reopened instead of asking again
+  // the web version with no AI: a ready-made lesson opened in place of the one you asked for ({ q, o, id }: id is
+  // filled in by the lesson screen once that lesson is the open one)
+  const [standIn, setStandIn] = useState(null);
   const [linkRange, setLinkRange] = useState(null);
   const [stepSel, setStepSel] = useState(null);
   const current = useMemo(
@@ -141,7 +144,17 @@ export default function useLessons({
       // the web version with no AI connected yet: offer one, then come back to this question
       if (WEB && !aiReady()) {
         const { mode, lang, level } = options;
-        needsMac('lesson', question ? { q: question, o: { mode, lang, level } } : null);
+        const then = question ? { q: question, o: { mode, lang, level } } : null;
+        // a lesson that ships with Bento covers this question: open it now, and say it's that and not a new one
+        const near =
+          (mode || 'explain') === 'explain' && !options.context ? lessonsNear(question) : [];
+        if (near[0]?.exact) {
+          used('stand-in');
+          setStandIn({ ...then, id: null, from: currentId });
+          near[0].run();
+          return null;
+        }
+        needsMac('lesson', then);
         return null;
       }
       const model = options.model || settings.model;
@@ -350,6 +363,8 @@ export default function useLessons({
     openSim,
     patch,
     reopened,
+    standIn,
+    setStandIn,
     setCurrentId,
     setLinkRange,
     setPuzzleCode,

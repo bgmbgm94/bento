@@ -487,6 +487,44 @@ body.showing .desk-stage .cgrid i:last-child::after {
 .wst-opt.main span {
   color: var(--bg);
 }
+/* lessons that are ready now, about what was asked: a play button, the title, what kind it is */
+.wst-q {
+  margin: -4px 8px 4px;
+  font: italic 15px/1.4 var(--serif);
+  color: var(--ink-2);
+  text-align: center;
+}
+.wst-opt.ready {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  column-gap: 12px;
+  align-items: center;
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+.wst-opt.ready .wst-play {
+  grid-row: 1 / span 2;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  padding-left: 2px;
+}
+.wst-opt.ready b:only-of-type:last-child {
+  grid-row: 1 / span 2;
+}
+.wst-opt.ready:hover {
+  filter: brightness(0.97);
+}
+.wst-or {
+  margin: 8px 6px 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
 .wst-fine {
   margin: 2px 6px 0;
   font-size: 12.5px;

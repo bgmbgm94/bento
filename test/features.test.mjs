@@ -2310,4 +2310,45 @@ if (process.platform !== 'win32') {
   );
 }
 
+// ---------------------------------------------------------------- with no AI, a question gets the nearest ready-made lesson
+{
+  const { nearestBuiltins } = await import('../src/findProject.js');
+  const L = (label, find = '') => ({ label, find: `${label} ${find}` });
+  const list = [
+    L('What is Git?', 'version control commits'),
+    L('Git branches and merging', 'git'),
+    L('Loops: drawing a pattern', 'repeat with for and while'),
+    L('Variables: your game score', 'a name for a value'),
+    L('Why Uber maps the world in hexagons', 'spatial index grid'),
+    L('How forest fires spread', 'simulation'),
+    L('LinkedIn’s big idea: the humble log', 'append only'),
+    L('How websites remember things', 'cookies sessions'),
+    L('Git branches and merging', 'git'),
+  ];
+  const near = (q) => nearestBuiltins(q, list).map((b) => (b.exact ? '★' : '') + b.label);
+  check(
+    near('how does git work').join('|') === '★What is Git?|Git branches and merging',
+    'no AI: a question a lesson is named for gets that lesson first, then others about it, each once',
+    near('how does git work'),
+  );
+  check(
+    near('teach me python loops')[0] === '★Loops: drawing a pattern' &&
+      near('How do websites remember me?')[0] === '★How websites remember things',
+    'no AI: how it was asked ("teach me", "Python") doesn’t hide the lesson',
+    near('teach me python loops'),
+  );
+  check(
+    !near('what is a hash map').length &&
+      !near('How does a for loop work in a forest?').includes('How forest fires spread') &&
+      !near('how do I make a game').length,
+    'no AI: a word inside another word, or one in passing, offers nothing',
+    JSON.stringify([near('what is a hash map'), near('how do I make a game')]),
+  );
+  check(
+    !near('what is big O').length && !near('hello').length && !near('').length,
+    'no AI: a question about a one-letter name, or about nothing Bento has, offers nothing',
+    near('what is big O'),
+  );
+}
+
 process.exit(fail ? 1 : 0);

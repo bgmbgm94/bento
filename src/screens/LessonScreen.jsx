@@ -1,5 +1,7 @@
 // An open lesson: the story on the left (or its own page on a phone), the code and what it does on the right.
+import { useEffect } from 'react';
 import { addWord } from '../progress.js';
+import { needsMac } from '../web.js';
 
 import { useStoryWidth, useTutor } from '../hooks/index.js';
 import Desk from '../ui/Desk.jsx';
@@ -42,6 +44,8 @@ export default function LessonScreen({
   pyReady,
   readIdea,
   reopened,
+  standIn,
+  setStandIn,
   runWaits,
   runs,
   setArticle,
@@ -60,6 +64,21 @@ export default function LessonScreen({
   stepSel,
   streaming,
 }) {
+  // a ready-made lesson opened in place of the one asked for (the web version with no AI): it belongs to the lesson
+  // that opens next, which can be a moment later while the ready-made lessons finish loading
+  useEffect(() => {
+    if (!standIn || standIn.id != null || !current?.id) return undefined;
+    if (current.id !== standIn.from) {
+      setStandIn({ ...standIn, id: current.id });
+      return undefined;
+    }
+    // (asked from the very lesson that answers it: nothing new opens, so it is this one)
+    const late = setTimeout(
+      () => setStandIn((x) => (x && x.id == null ? { ...x, id: current.id } : x)),
+      1500,
+    );
+    return () => clearTimeout(late);
+  }, [standIn, current?.id, setStandIn]);
   const { storyW, dragStory } = useStoryWidth();
   const { quickAsk, secondOpinion, teachBack } = useTutor({
     api,
@@ -198,6 +217,11 @@ export default function LessonScreen({
                 setReopened(null);
                 askLesson(r.q, { ...r.o, fresh: true });
               }
+            : null
+        }
+        standIn={
+          standIn && standIn.id === current.id
+            ? () => needsMac('lesson', { q: standIn.q, o: standIn.o, open: true })
             : null
         }
         puzzleTop={

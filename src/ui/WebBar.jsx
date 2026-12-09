@@ -2,7 +2,7 @@
 // by anything that needs an AI ("connect one", with a free one ready to use right here) or the Mac app itself. On a
 // device that isn't a Mac, "get the app" becomes "send it to my Mac", since a download would be a dead end.
 import { useEffect, useRef, useState } from 'react';
-import { DOWNLOAD, aiReady, count, used } from '../web.js';
+import { DOWNLOAD, aiReady, count, lessonsNear, used } from '../web.js';
 import { connect, disconnect } from '../web/ai.js';
 
 const AI = {
@@ -37,7 +37,14 @@ export default function WebBar() {
       setSent(false);
       setGoing('');
       setOn(aiReady());
-      setAsk(e.detail || {});
+      // a question nobody here can answer yet: the lessons that ship with Bento and are about it come first
+      const d = e.detail || {};
+      // (asked from the ready-made lesson that already opened for this question: the others, not that one again)
+      const near = (!aiReady() && d.what === 'lesson' ? lessonsNear(d.then?.q) : []).filter(
+        (l) => !(d.then?.open && l.exact),
+      );
+      if (near.length) used('near-shown');
+      setAsk({ ...d, near });
     };
     addEventListener('bento:needs-mac', show);
     return () => removeEventListener('bento:needs-mac', show);
@@ -115,6 +122,8 @@ export default function WebBar() {
   );
   const what = ask?.what;
   const wantsAI = ask && !(what in MAC);
+  const near = (!on && ask?.near) || [];
+  const asked = String(ask?.then?.q || '');
   return (
     <>
       <a
@@ -161,10 +170,45 @@ export default function WebBar() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="web-sheet-h">
-              {wantsAI ? (on ? 'Your AI is connected.' : AI[what] || AI.connect) : MAC[what]}
+              {near.length
+                ? 'Ready now, no AI needed.'
+                : wantsAI
+                  ? on
+                    ? 'Your AI is connected.'
+                    : AI[what] || AI.connect
+                  : MAC[what]}
             </h2>
+            {near.length > 0 && (
+              <>
+                <p className="wst-q">“{asked.length > 90 ? `${asked.slice(0, 90)}…` : asked}”</p>
+                {near.map((l) => (
+                  <button
+                    key={l.label}
+                    className="wst-opt ready"
+                    type="button"
+                    onClick={() => {
+                      used('near-open');
+                      close();
+                      l.run();
+                    }}
+                  >
+                    <span className="wst-play" aria-hidden="true">
+                      ▶
+                    </span>
+                    <b>{l.label}</b>
+                    {l.hint && <span>{l.hint}</span>}
+                  </button>
+                ))}
+                <p className="wst-or">For your exact question, bring an AI:</p>
+              </>
+            )}
             {wantsAI && !on && (
-              <button className="wst-opt main" type="button" onClick={signIn} disabled={!!going}>
+              <button
+                className={`wst-opt ${near.length ? '' : 'main'}`}
+                type="button"
+                onClick={signIn}
+                disabled={!!going}
+              >
                 <b>Use a free one here</b>
                 <span>
                   Sign in to OpenRouter. Up to 50 free requests a day, and it works on this device

@@ -116,6 +116,14 @@ export default function Story(props) {
             </button>
           </div>
         )}
+        {props.standIn && (
+          <div className="reopened fade-in" role="status">
+            ▶ {t('Ready-made, no AI needed: the closest lesson to what you asked.')}
+            <button className="link" onClick={props.standIn}>
+              {t('Ask your exact question')} →
+            </button>
+          </div>
+        )}
         {lesson.title ? (
           <header className="story-head">
             {kind && <div className="kicker">{kind}</div>}

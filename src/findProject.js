@@ -390,6 +390,64 @@ export function bestBuiltin(question, builtins) {
   }
   return best;
 }
+// The ready-made lessons nearest a question, best first, for when no AI can write a new one (the web version).
+// Stricter than the search box's "Ready now", because the first one may open without being chosen:
+//   - words match whole words ("map" is not in "maps the world"… it is in "maps", its plural, but not in "forest");
+//   - a one-word question ("what is an API?") only matches a lesson named for it (the title before its colon);
+//   - a longer one needs at least two of its words, one of them in the title;
+//   - a question with a one- or two-letter name in it ("big O", "pointers in C") is never called covered: that
+//     letter is the subject, and Bento drops words that short.
+// The first is marked `exact` when it covers the whole question. Nothing is offered for a question whose words match
+// no lesson, so what's shown is always about what was asked.
+const SHORT_OK = new Set(
+  'a an am as at be by do go he i if in is it me my no of ok on or so to up us we vs'.split(' '),
+);
+// words that say how to answer, not what about ("teach me Python loops" is about loops)
+const ASKING = new Set(
+  'teach explain show tell help understand basic simple example please about into for with python javascript typescript beginner'.split(
+    ' ',
+  ),
+);
+const hasWord = (text, w) =>
+  new RegExp(
+    `(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|es)?([^\\p{L}\\p{N}]|$)`,
+    'iu',
+  ).test(text);
+/** @template {{ label: string, alt?: string, find: string }} T
+ * @param {string} question @param {T[]} builtins @param {number} [n]
+ * @returns {Array<T & { exact?: boolean }>} */
+export function nearestBuiltins(question, builtins, n = 3) {
+  const words = [...new Set(contentWords(question))].filter((w) => !WEAK.has(w) && !ASKING.has(w));
+  if (!words.length) return [];
+  const stray = String(question)
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}+#]+/u)
+    .some((w) => w && w.length <= 2 && !SHORT_OK.has(w) && !/^\d+$/.test(w));
+  const scored = [];
+  for (const b of builtins) {
+    const title = titlesOf(b);
+    const head = b.label.split(':')[0];
+    const inTitle = words.filter((w) => hasWord(title, w)).length;
+    const inText = words.filter((w) => hasWord(b.find, w)).length;
+    const near =
+      words.length === 1
+        ? !stray && hasWord(head, words[0])
+        : inTitle >= 1 && inText >= Math.max(2, Math.ceil(words.length / 2));
+    if (!near) continue;
+    const exact = !stray && (words.length === 1 || inTitle >= 2 || inText === words.length);
+    scored.push({ b, exact, score: (exact ? 100 : 0) + inTitle * 3 + inText });
+  }
+  scored.sort((x, y) => y.score - x.score);
+  const seen = new Set();
+  const out = [];
+  for (const { b, exact } of scored) {
+    if (seen.has(b.label)) continue; // the same lesson can be on two paths
+    seen.add(b.label);
+    out.push(exact && !out.length ? { ...b, exact: true } : b);
+    if (out.length >= n) break;
+  }
+  return out;
+}
 // "binary search tree" is a topic Bento has a lesson called that, not a project to look for on GitHub
 export function namesALesson(name, builtins) {
   // every word of the name counts, short ones too: "t3" in "T3 Code" is what makes it a project

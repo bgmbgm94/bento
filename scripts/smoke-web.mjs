@@ -506,6 +506,31 @@ for (const { label, type, device, launch = {} } of browsers) {
   });
 
   await step(
+    'a question a ready-made lesson answers opens that lesson, and the exact question is one press away',
+    async () => {
+      await page.goto(`${base}/try/`);
+      await page.locator('.ex-start-i').first().waitFor();
+      await enter('how does git work');
+      await page.locator('.reopened:has-text("Ready-made")').waitFor({ timeout: 20000 });
+      const title = await page.locator('.story-head h1:not(.sr-only)').first().innerText();
+      if (!/git/i.test(title)) throw new Error(`opened “${title}”`);
+      if (await page.locator('.web-sheet').count()) throw new Error('the sheet came up as well');
+      await press('.reopened .link');
+      await page.locator('.web-sheet h2:has-text("Ready now")').waitFor();
+      const cards = await page.locator('.web-sheet .wst-opt.ready b').allInnerTexts();
+      if (cards.length < 1 || cards.includes(title) || !cards.every((c) => /git/i.test(c)))
+        throw new Error(cards.join('|'));
+      await press('.web-sheet .wst-opt.ready >> nth=0');
+      await page.locator('.web-sheet').waitFor({ state: 'detached' });
+      await page.waitForFunction(
+        (was) => document.querySelector('.story-head h1:not(.sr-only)')?.textContent !== was,
+        title,
+      );
+      return `${title} → ${cards[0]}`;
+    },
+  );
+
+  await step(
     'a question with no AI offers one, signs in, and comes back to the question',
     async () => {
       await page.goto(`${base}/try/`);
