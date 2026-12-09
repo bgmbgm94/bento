@@ -24,4 +24,41 @@ function powershellWindow(cmd) {
     ],
   ];
 }
-module.exports = { forPlatform, psQuote, powershellWindow };
+// Where a program lives, found the way Windows looks for it: each folder on PATH in turn, trying each PATHEXT ending.
+// Not `where.exe`: it prints in the console's code page (CP949 on a Korean PC, say), so a folder named in another
+// alphabet (C:\Users\홍길동\.local\bin) came back garbled, and the AI looked installed but couldn't be started. It also
+// looks in the current folder first, which the Mac's `which` doesn't.
+/**
+ * @param {string} cmd a program's name, like "claude"
+ * @param {{ pathVar?: string, pathext?: string, isFile?: (p: string) => Promise<boolean> }} [o]
+ * @returns {Promise<string | null>} its full path, or null when it isn't on PATH
+ */
+async function findOnPath(cmd, o = {}) {
+  const winPath = require('node:path').win32;
+  const isFile =
+    o.isFile ||
+    ((p) =>
+      require('node:fs')
+        .promises.stat(p)
+        .then(
+          (s) => s.isFile(),
+          () => false,
+        ));
+  const exts = String(o.pathext || '.COM;.EXE;.BAT;.CMD')
+    .split(';')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const named = exts.includes(winPath.extname(cmd).toLowerCase()); // "claude.exe" is tried as it is
+  const names = named ? [cmd] : exts.map((e) => cmd + e);
+  const dirs = String(o.pathVar || '')
+    .split(';')
+    .map((d) => d.trim().replace(/^"(.*)"$/, '$1'))
+    .filter(Boolean);
+  for (const dir of dirs)
+    for (const name of names) {
+      const at = winPath.join(dir, name);
+      if (await isFile(at)) return at;
+    }
+  return null;
+}
+module.exports = { forPlatform, psQuote, powershellWindow, findOnPath };
