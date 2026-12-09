@@ -16,6 +16,13 @@ import { load, save } from './store.js';
 import { WEB, needsMac, setLessonFinder } from './web.js';
 import { nearestBuiltins } from './findProject.js';
 
+// lessons to offer when a question matches none (the web version with no AI): a clever idea, a simulation, a classic
+const TRY_THESE = [
+  'Why Spotify made shuffle less random',
+  'Phantom traffic jams',
+  'Binary search trees',
+];
+
 import {
   useAgentBridge,
   useAtlasQuestions,
@@ -305,20 +312,24 @@ export default function App() {
   });
   // the web version with no AI: a question is answered with the nearest lessons that ship with Bento (the ones above,
   // plus the clever ideas already written), so asking never ends at a closed door
-  if (WEB)
-    setLessonFinder((q) =>
-      nearestBuiltins(q, [
-        ...builtins,
-        ...(!settings.voice || settings.voice === 'English'
-          ? IDEAS.filter((i) => PRE.ideas[i.id]).map((i) => ({
-              label: i.title,
-              find: `${i.title} ${i.hook || ''} ${(i.concepts || []).join(' ')} ${i.company || ''}`,
-              hint: 'clever idea',
-              run: () => readIdea(i),
-            }))
-          : []),
-      ]),
+  if (WEB) {
+    const ready = [
+      ...builtins,
+      ...(!settings.voice || settings.voice === 'English'
+        ? IDEAS.filter((i) => PRE.ideas[i.id]).map((i) => ({
+            label: i.title,
+            find: `${i.title} ${i.hook || ''} ${(i.concepts || []).join(' ')} ${i.company || ''}`,
+            hint: 'clever idea',
+            run: () => readIdea(i),
+          }))
+        : []),
+    ];
+    setLessonFinder(
+      (q) => nearestBuiltins(q, ready),
+      // (and for a question none of them is about: three that show what a lesson is, one of each kind)
+      () => TRY_THESE.map((label) => ready.find((b) => b.label === label)).filter(Boolean),
     );
+  }
   const {
     atlasQ,
     buildContext,

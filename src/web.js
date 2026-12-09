@@ -110,8 +110,20 @@ export const needsMac = (what, then = null) => {
 // how to find them once it knows its lessons (App.jsx); until then there are none to offer.
 /** @type {(q: string) => Array<{ label: string, hint?: string, exact?: boolean, run: () => void }>} */
 let finder = () => [];
-export const setLessonFinder = (fn) => {
+/** @type {() => Array<{ label: string, hint?: string, run: () => void }>} */
+let picks = () => [];
+export const setLessonFinder = (fn, some = picks) => {
   finder = fn;
+  picks = some;
+};
+// a few lessons worth opening whatever was asked, for a question nothing here is about: the sheet that says
+// "bring an AI" always has something to open as well
+export const lessonsToTry = () => {
+  try {
+    return picks();
+  } catch {
+    return [];
+  }
 };
 export const lessonsNear = (q) => {
   try {

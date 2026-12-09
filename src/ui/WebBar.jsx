@@ -2,7 +2,7 @@
 // by anything that needs an AI ("connect one", with a free one ready to use right here) or the Mac app itself. On a
 // device that isn't a Mac, "get the app" becomes "send it to my Mac", since a download would be a dead end.
 import { useEffect, useRef, useState } from 'react';
-import { DOWNLOAD, aiReady, count, lessonsNear, used } from '../web.js';
+import { DOWNLOAD, aiReady, count, lessonsNear, lessonsToTry, used } from '../web.js';
 import { connect, disconnect } from '../web/ai.js';
 
 const AI = {
@@ -44,7 +44,11 @@ export default function WebBar() {
         (l) => !(d.then?.open && l.exact),
       );
       if (near.length) used('near-shown');
-      setAsk({ ...d, near });
+      // nothing here is about it: a few lessons worth opening anyway go under "bring an AI"
+      const others =
+        !aiReady() && d.what === 'lesson' && !near.length && !d.then?.open ? lessonsToTry() : [];
+      if (others.length) used('try-shown');
+      setAsk({ ...d, near, others });
     };
     addEventListener('bento:needs-mac', show);
     return () => removeEventListener('bento:needs-mac', show);
@@ -230,6 +234,29 @@ export default function WebBar() {
               </button>
             )}
             {mac}
+            {!on && ask.others?.length > 0 && (
+              <>
+                <p className="wst-or">Or open one that’s ready now, no AI needed:</p>
+                {ask.others.map((l) => (
+                  <button
+                    key={l.label}
+                    className="wst-opt ready"
+                    type="button"
+                    onClick={() => {
+                      used('try-open');
+                      close();
+                      l.run();
+                    }}
+                  >
+                    <span className="wst-play" aria-hidden="true">
+                      ▶
+                    </span>
+                    <b>{l.label}</b>
+                    {l.hint && <span>{l.hint}</span>}
+                  </button>
+                ))}
+              </>
+            )}
             {going && (
               <p className="wst-fine" role="status">
                 {going}

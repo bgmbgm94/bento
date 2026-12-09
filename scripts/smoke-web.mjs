@@ -582,6 +582,9 @@ for (const { label, type, device, launch = {} } of browsers) {
       await page.locator('.ex-start-i').first().waitFor();
       await enter('zyxwv qponm lkjih');
       await page.locator('.web-sheet').waitFor();
+      // nothing Bento has is about that: under "bring an AI" there are still lessons to open
+      if ((await page.locator('.web-sheet .wst-opt.ready').count()) < 2)
+        throw new Error('nothing to open on the sheet');
       await press('.wst-opt.main');
       await page.locator('#content').getByText('It works.').first().waitFor({ timeout: 20000 });
       const { auth } = asked.find((x) => x.auth);
