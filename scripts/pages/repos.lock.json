@@ -1,7 +1,7 @@
 {
   "facebook/react": {
-    "sha": "1b7f0e2940856d3bf7aaf4be97b5f236691feec3",
-    "date": "2026-12-04",
+    "sha": "ec57b8ff4b6e9ae7f2de1f71968648c99b252130",
+    "date": "2026-12-07",
     "dirs": [
       "packages/react",
       "packages/react-dom-bindings",
@@ -20,8 +20,8 @@
     "dirs": []
   },
   "redis/redis": {
-    "sha": "ff28c55fcc15a84016b2e5571713406d09b8fc01",
-    "date": "2026-12-03",
+    "sha": "58954a2c900ad7456b1e65365e450a059faee9e4",
+    "date": "2026-12-08",
     "dirs": []
   },
   "karpathy/nanoGPT": {
@@ -37,18 +37,18 @@
     "dirs": []
   },
   "sqlite/sqlite": {
-    "sha": "b2762e6c26170d917b00de7ee710fb07be77a3b8",
-    "date": "2026-12-04",
+    "sha": "e524460b1b24fd5eff4a5952f8ece42115006d4f",
+    "date": "2026-12-08",
     "dirs": []
   },
   "fastapi/fastapi": {
-    "sha": "8e36534d99c08c75ee1cbaa76c2e902235bfe402",
-    "date": "2026-12-03",
+    "sha": "23f37aecf66e23d027c0603f9f04b40a400b9f1b",
+    "date": "2026-12-09",
     "dirs": []
   },
   "vuejs/core": {
-    "sha": "ad81e5497830228a152df858a5b0516a2e7fc42b",
-    "date": "2026-12-04",
+    "sha": "13c67bd85bc1c8205a7c03ac4f2d25d226326596",
+    "date": "2026-12-08",
     "dirs": [
       "packages/compiler-core",
       "packages/compiler-sfc",
@@ -68,13 +68,13 @@
     "dirs": []
   },
   "git/git": {
-    "sha": "566b6997dd4710b625c0882cf10a7443bf52d183",
-    "date": "2026-11-30",
+    "sha": "dbf0ae4b031f87a2770f0f1c1d9c7db24354236f",
+    "date": "2026-12-07",
     "dirs": []
   },
   "preactjs/preact": {
-    "sha": "05d9e9bfbf89fd0e9d2121f7b8eb92982fcc1295",
-    "date": "2026-11-30",
+    "sha": "78cec516b1d37f9b67f816d5bff6cd5363156b65",
+    "date": "2026-12-07",
     "dirs": [
       "src/diff"
     ]
@@ -87,8 +87,8 @@
     ]
   },
   "axios/axios": {
-    "sha": "1ac7a189c416c7ce37a3d876e3c04c20dcc79627",
-    "date": "2026-12-04",
+    "sha": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+    "date": "2026-12-08",
     "dirs": [
       "lib/adapters"
     ]
@@ -107,5 +107,67 @@
     "sha": "ae830f4a15a0bdb5f59bb7988e50663e92cc028f",
     "date": "2026-11-19",
     "dirs": []
+  },
+  "ollama/ollama": {
+    "sha": "71716689cea7a39ea61fd0a27d4bb056c65ad001",
+    "date": "2026-12-09",
+    "dirs": [
+      "cmd",
+      "discover",
+      "llm",
+      "manifest"
+    ]
+  },
+  "ggml-org/llama.cpp": {
+    "sha": "d2640767401fd480bd939b18209b460b57a648a4",
+    "date": "2026-12-09",
+    "dirs": [
+      "ggml/src",
+      "tools/server"
+    ]
+  },
+  "vitejs/vite": {
+    "sha": "f6409546af8c321e4c70bd8dbe2fa5391a529981",
+    "date": "2026-12-09",
+    "dirs": [
+      "packages/vite/src/client",
+      "packages/vite/src/node/optimizer",
+      "packages/vite/src/node/server"
+    ]
+  },
+  "django/django": {
+    "sha": "772fe0ac781c31cba6827337dcaeb7f08b7473b2",
+    "date": "2026-12-08",
+    "dirs": [
+      "django/core/handlers",
+      "django/db/models",
+      "django/middleware",
+      "django/template",
+      "django/urls",
+      "django/views"
+    ]
+  },
+  "BurntSushi/ripgrep": {
+    "sha": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+    "date": "2026-11-24",
+    "dirs": [
+      "crates/core",
+      "crates/ignore",
+      "crates/printer",
+      "crates/regex",
+      "crates/searcher"
+    ]
+  },
+  "evanw/esbuild": {
+    "sha": "f6058f8364fe7ab91ca57a83e02577ed74c9cae4",
+    "date": "2026-08-09",
+    "dirs": [
+      "cmd/esbuild",
+      "internal/bundler",
+      "internal/js_parser",
+      "internal/js_printer",
+      "internal/linker",
+      "internal/resolver"
+    ]
   }
 }

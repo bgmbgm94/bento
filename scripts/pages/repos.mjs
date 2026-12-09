@@ -1602,4 +1602,624 @@ export const REPOS = [
     ],
     see: ['raft', 'kafka'],
   },
+  {
+    repo: 'ollama/ollama',
+    slug: 'ollama',
+    name: 'Ollama',
+    kind: 'tool for running AI models on your own computer',
+    one: 'One program that downloads a model, starts it when you ask something, and frees the memory when you stop.',
+    like: 'A librarian for very heavy books: fetches the one you ask for, keeps it open on the desk while you read, and shelves it when you walk away.',
+    parts: [
+      {
+        icon: '⌨️',
+        name: 'The command line',
+        does: '`ollama run` and its friends. It is only a client: every command talks to the server on your own computer.',
+        path: 'cmd',
+      },
+      {
+        icon: '🌐',
+        name: 'The server',
+        does: 'Listens on your computer for chat and generate requests, in Ollama’s own format and in OpenAI’s.',
+        path: 'server/routes.go',
+      },
+      {
+        icon: '📦',
+        name: 'The model store',
+        does: 'A model is a short list of layers (the weights, the prompt template, the settings), each one a file named by its hash.',
+        path: 'manifest',
+      },
+      {
+        icon: '🗓️',
+        name: 'The scheduler',
+        does: 'Decides which models are loaded right now, and unloads an idle one when another needs the room.',
+        path: 'server/sched.go',
+      },
+      {
+        icon: '🔎',
+        name: 'Hardware discovery',
+        does: 'Finds your graphics cards and how much memory is free, so a model is only loaded where it fits.',
+        path: 'discover',
+      },
+      {
+        icon: '🧠',
+        name: 'The runner',
+        does: 'Starts llama-server (from llama.cpp) as a separate program and talks to it over a local connection.',
+        path: 'llm',
+      },
+    ],
+    journey: {
+      title: 'You type: ollama run gemma3 "why is the sky blue?"',
+      steps: [
+        {
+          t: 'The command line doesn’t run any model. It sends your question to the server running on your computer.',
+          path: 'cmd/cmd.go',
+        },
+        {
+          t: 'A model that isn’t on your disk yet is downloaded first. Each big file comes down in up to 16 pieces at once.',
+          path: 'server/download.go',
+        },
+        {
+          t: 'The chat handler asks the scheduler for a running copy of this model.',
+          path: 'server/routes.go',
+        },
+        {
+          t: 'The scheduler reuses the copy that’s already loaded, or loads one, unloading another model first if there isn’t room.',
+          path: 'server/sched.go',
+        },
+        {
+          t: 'Your messages are turned into the one long text this model was trained to read. If they don’t fit, the oldest are dropped, but never the system message or your latest one.',
+          path: 'server/prompt.go',
+        },
+        {
+          t: 'The runner hands that text to llama-server, and the words stream back through the server to your terminal.',
+          path: 'llm/llama_server.go',
+        },
+      ],
+    },
+    clever: {
+      title: 'A model is stored like a Docker image',
+      md: 'A model isn’t one file. It’s a **manifest**: a short list of layers, each with a type (the weights, the template, the licence, the parameters) and a `sha256` digest. Each layer is saved in a file named by that digest. So two models built on the same weights keep those gigabytes on disk once, a download can be checked piece by piece, and a model you customise is only a few small new layers on top.',
+      path: 'manifest/layer.go',
+    },
+    terms: [
+      {
+        term: 'GGUF',
+        plain:
+          'The file format the weights come in: one file holding the numbers and the settings needed to run them.',
+      },
+      { term: 'manifest', plain: 'The list of layers that make up one model.' },
+      {
+        term: 'runner',
+        plain:
+          'The separate program that actually holds a model in memory and computes its answers.',
+      },
+      {
+        term: 'context window',
+        plain: 'How much text the model can look at in one go: your conversation plus its reply.',
+      },
+    ],
+    ask: [
+      'Why does the first question to a model take longer than the second?',
+      'What decides whether a model runs on the graphics card or the processor?',
+      'What is inside a Modelfile?',
+    ],
+  },
+  {
+    repo: 'ggml-org/llama.cpp',
+    slug: 'llama-cpp',
+    name: 'llama.cpp',
+    kind: 'C++ engine that runs AI language models',
+    one: 'It loads a model file, turns your text into numbers, and predicts the next piece of text, again and again.',
+    like: 'The autocomplete on a phone keyboard with a far bigger brain: it only ever suggests the next piece of a word, and a whole answer is that done hundreds of times.',
+    parts: [
+      {
+        icon: '📄',
+        name: 'The model file',
+        does: 'One GGUF file: billions of numbers (the weights) plus the settings needed to use them.',
+        path: 'ggml/src/gguf.cpp',
+      },
+      {
+        icon: '🔤',
+        name: 'The tokenizer',
+        does: 'Cuts text into pieces called tokens and gives each its number, and turns numbers back into text.',
+        path: 'src/llama-vocab.cpp',
+      },
+      {
+        icon: '🧮',
+        name: 'ggml',
+        does: 'The maths library underneath: it runs the model’s arithmetic on your processor or graphics card.',
+        path: 'ggml/src',
+      },
+      {
+        icon: '🧠',
+        name: 'The context',
+        does: 'Holds one conversation: the tokens so far and the work already done on them.',
+        path: 'src/llama-context.cpp',
+      },
+      {
+        icon: '🎲',
+        name: 'The sampler',
+        does: 'Takes the model’s score for every possible next token and picks one.',
+        path: 'src/llama-sampler.cpp',
+      },
+      {
+        icon: '🌐',
+        name: 'The server',
+        does: 'Wraps all of it in a web server that other programs can ask, in the same format OpenAI uses.',
+        path: 'tools/server',
+      },
+    ],
+    journey: {
+      title: 'The model writes one more word',
+      steps: [
+        {
+          t: 'Your text is cut into tokens, and each token becomes a number.',
+          path: 'src/llama-vocab.cpp',
+        },
+        {
+          t: '`llama_decode` feeds the new tokens to the model.',
+          path: 'src/llama-context.cpp',
+        },
+        {
+          t: 'The model’s layers are laid out as a graph of maths operations: multiply these numbers, add those.',
+          path: 'src/llama-graph.cpp',
+        },
+        {
+          t: 'ggml runs that graph. What comes out is one score for every token the model knows.',
+          path: 'ggml/src/ggml-cpu/ops.cpp',
+        },
+        {
+          t: 'The sampler narrows the choice (the top few, then a little randomness from the temperature) and picks one token.',
+          path: 'src/llama-sampler.cpp',
+        },
+        {
+          t: 'That token joins the conversation and the loop runs again. The work on earlier tokens is kept, so only the new one is computed.',
+          path: 'src/llama-kv-cache.cpp',
+        },
+      ],
+    },
+    clever: {
+      title: 'The model is never really “loaded”',
+      md: 'A model file can be tens of gigabytes. llama.cpp doesn’t read it into memory. It asks the operating system to **map** the file with `mmap`: the file appears as if it were memory, and each part is only fetched from disk the first time it’s touched. Starting up is nearly instant, a second program using the same model shares the same memory, and when memory runs short the system can drop those parts and read them again later, because the file is still on disk.',
+      path: 'src/llama-mmap.cpp',
+    },
+    terms: [
+      {
+        term: 'token',
+        plain: 'A piece of text the model works in: a short word, or part of a longer one.',
+      },
+      {
+        term: 'logits',
+        plain: 'The model’s raw scores, one for every token it knows, for what comes next.',
+      },
+      {
+        term: 'quantization',
+        plain:
+          'Storing each weight with fewer bits, so a big model fits in ordinary memory at a small cost in quality.',
+      },
+      {
+        term: 'KV cache',
+        plain:
+          'The saved work for tokens already read, so they aren’t computed again for every new word.',
+      },
+    ],
+    ask: [
+      'Why does a higher temperature make answers more surprising?',
+      'What do you lose when a model is quantized to 4 bits?',
+      'Why is the first token slow and the rest fast?',
+    ],
+  },
+  {
+    repo: 'vitejs/vite',
+    slug: 'vite',
+    name: 'Vite',
+    kind: 'dev server and build tool for web apps',
+    one: 'While you develop, it doesn’t bundle your app. The browser asks for each file, and Vite prepares only that file, when asked.',
+    like: 'A restaurant that cooks each dish when it’s ordered, instead of preparing the whole menu before opening.',
+    parts: [
+      {
+        icon: '🖥️',
+        name: 'The dev server',
+        does: 'A web server on your computer that answers the browser’s request for each file of your app.',
+        path: 'packages/vite/src/node/server',
+      },
+      {
+        icon: '🔌',
+        name: 'The plugin container',
+        does: 'Every file goes through the same three steps, each open to plugins: find it, read it, transform it.',
+        path: 'packages/vite/src/node/server/pluginContainer.ts',
+      },
+      {
+        icon: '🕸️',
+        name: 'The module graph',
+        does: 'Remembers which file imports which, and the prepared version of each.',
+        path: 'packages/vite/src/node/server/moduleGraph.ts',
+      },
+      {
+        icon: '📦',
+        name: 'The dependency optimizer',
+        does: 'Packages each library from node_modules into one file, once, and keeps it until your dependencies change.',
+        path: 'packages/vite/src/node/optimizer',
+      },
+      {
+        icon: '🔥',
+        name: 'The client',
+        does: 'A small script in your page that listens for changes and swaps in the new code.',
+        path: 'packages/vite/src/client',
+      },
+      {
+        icon: '🏗️',
+        name: 'The build',
+        does: 'For production it does bundle: everything into a few small files.',
+        path: 'packages/vite/src/node/build.ts',
+      },
+    ],
+    journey: {
+      title: 'The page loads, then you save Button.jsx',
+      steps: [
+        {
+          t: 'The browser asks for `/src/main.jsx`. A middleware sees it’s source code and takes the request.',
+          path: 'packages/vite/src/node/server/middlewares/transform.ts',
+        },
+        {
+          t: 'The file is found, read and transformed by the plugins (JSX becomes plain JavaScript), and the result is kept on its entry in the module graph.',
+          path: 'packages/vite/src/node/server/transformRequest.ts',
+        },
+        {
+          t: 'Its imports are rewritten into addresses a browser can fetch: `react` becomes the path of the packaged copy. The browser then asks for each of those files in turn.',
+          path: 'packages/vite/src/node/plugins/importAnalysis.ts',
+        },
+        {
+          t: 'You save Button.jsx. Vite looks it up in the module graph and throws away its prepared version.',
+          path: 'packages/vite/src/node/server/hmr.ts',
+        },
+        {
+          t: 'It walks up through the files that import it until it finds one that says it can accept an update. If none can, the page reloads.',
+          path: 'packages/vite/src/node/server/hmr.ts',
+        },
+        {
+          t: 'The server tells the client over a WebSocket. The client imports the file again with a timestamp on its address, so the browser can’t use its old copy.',
+          path: 'packages/vite/src/client/client.ts',
+        },
+      ],
+    },
+    clever: {
+      title: 'A file that didn’t change costs almost nothing',
+      md: 'Each prepared file is sent with an **ETag**, a fingerprint of its contents. When you reload, the browser asks for every file again and sends the fingerprint it has. A middleware at the front of the server compares it with the one on the module graph, and if they match it answers `304 Not Modified` straight away, without reading or transforming anything. So reloading a big app only redoes the files you actually changed.',
+      path: 'packages/vite/src/node/server/middlewares/transform.ts',
+    },
+    terms: [
+      {
+        term: 'ES module',
+        plain:
+          'A JavaScript file that says what it imports and exports. Browsers can load these directly, one file at a time.',
+      },
+      {
+        term: 'HMR',
+        plain:
+          'Hot module replacement: swapping changed code into a running page without reloading it.',
+      },
+      {
+        term: 'pre-bundling',
+        plain:
+          'Packaging a library’s many files into one, so the browser makes one request for it and not hundreds.',
+      },
+      {
+        term: 'plugin',
+        plain: 'A function that gets a say in how files are found, read or changed.',
+      },
+    ],
+    ask: [
+      'Why is a bundler still needed for production?',
+      'What makes a module able to accept a hot update?',
+      'Why are libraries packaged ahead of time but my own files aren’t?',
+    ],
+  },
+  {
+    repo: 'django/django',
+    slug: 'django',
+    name: 'Django',
+    kind: 'Python web framework',
+    one: 'A request comes in, its address picks one of your Python functions, and that function usually reads the database and fills in a page.',
+    like: 'A hotel front desk: the address on your request decides which department handles it, and each department has its own forms and its own filing room.',
+    parts: [
+      {
+        icon: '🚪',
+        name: 'The handler',
+        does: 'Turns the raw web request into a request object, and sends your response back.',
+        path: 'django/core/handlers',
+      },
+      {
+        icon: '🧅',
+        name: 'Middleware',
+        does: 'Layers every request passes through on the way in and out: sessions, security, sign-in.',
+        path: 'django/middleware',
+      },
+      {
+        icon: '🧭',
+        name: 'The URL resolver',
+        does: 'Matches the address against your list of patterns to find which function should answer.',
+        path: 'django/urls',
+      },
+      {
+        icon: '👁️',
+        name: 'Views',
+        does: 'Your functions: take a request, return a response. Django ships ready-made ones for common pages.',
+        path: 'django/views',
+      },
+      {
+        icon: '🗃️',
+        name: 'The ORM',
+        does: 'Lets you describe tables as Python classes and query them in Python. It writes the SQL.',
+        path: 'django/db/models',
+      },
+      {
+        icon: '📝',
+        name: 'Templates',
+        does: 'HTML with blanks and simple loops, filled in with your data.',
+        path: 'django/template',
+      },
+    ],
+    journey: {
+      title: 'Someone opens /articles/42/',
+      steps: [
+        {
+          t: 'The web server calls Django’s handler, which wraps the raw request in a request object.',
+          path: 'django/core/handlers/wsgi.py',
+        },
+        {
+          t: 'The request goes through the middleware. At start-up they were wrapped around each other, the last in your list innermost, so each sees the request on the way in and the response on the way out.',
+          path: 'django/core/handlers/base.py',
+        },
+        {
+          t: 'The resolver tries your URL patterns in order. `articles/<int:id>/` was turned into a regular expression; it matches and captures 42.',
+          path: 'django/urls/resolvers.py',
+        },
+        {
+          t: 'Your view is called with the request and `id=42`.',
+          path: 'django/core/handlers/base.py',
+        },
+        {
+          t: 'The view asks for the article. The ORM’s compiler writes the SQL, sends it to the database and builds an Article object from the row.',
+          path: 'django/db/models/sql/compiler.py',
+        },
+        {
+          t: 'The template is cut into tokens and parsed into a list of nodes. Each node renders itself with your data, and the pieces are joined into the page.',
+          path: 'django/template/base.py',
+        },
+      ],
+    },
+    clever: {
+      title: 'A query that hasn’t run yet',
+      md: '`Article.objects.filter(year=2026)` doesn’t touch the database. It returns a **QuerySet**: a description of a query. Adding `.exclude(...)` or `.order_by(...)` returns another description. The SQL is only written and sent when you actually need rows, by looping over it or asking for its length, and the rows are then kept in `_result_cache` so a second loop is free. That’s why you can build a query up across several functions and still send the database one statement.',
+      path: 'django/db/models/query.py',
+    },
+    terms: [
+      {
+        term: 'ORM',
+        plain:
+          'Object-relational mapper: code that turns rows in database tables into objects, and back.',
+      },
+      {
+        term: 'QuerySet',
+        plain: 'A database query described in Python that only runs when its results are needed.',
+      },
+      {
+        term: 'middleware',
+        plain: 'A layer around every request and response, for things every page needs.',
+      },
+      {
+        term: 'WSGI',
+        plain:
+          'The standard way a Python web app is called by a web server. ASGI is its newer, asynchronous sibling.',
+      },
+    ],
+    ask: [
+      'Why does looping over related objects cause hundreds of queries?',
+      'In what order do middleware run on the way out?',
+      'How does a migration know what changed in my models?',
+    ],
+  },
+  {
+    repo: 'BurntSushi/ripgrep',
+    slug: 'ripgrep',
+    name: 'ripgrep',
+    kind: 'command-line search tool',
+    one: 'It searches every file in a folder for a pattern, skips what Git ignores, and uses all your processor’s cores to do it.',
+    like: 'A team of readers who split a library between them, skip the shelves marked “storage”, and only read a page closely if a keyword is on it.',
+    parts: [
+      {
+        icon: '🎛️',
+        name: 'The program',
+        does: 'Reads your flags and wires the other parts together.',
+        path: 'crates/core',
+      },
+      {
+        icon: '🚶',
+        name: 'The walker',
+        does: 'Goes through the folders on several threads at once, obeying every .gitignore it meets.',
+        path: 'crates/ignore',
+      },
+      {
+        icon: '🧠',
+        name: 'The matcher',
+        does: 'Studies your pattern and builds the fastest way to look for it.',
+        path: 'crates/regex',
+      },
+      {
+        icon: '📖',
+        name: 'The searcher',
+        does: 'Reads a file and finds the lines that match.',
+        path: 'crates/searcher',
+      },
+      {
+        icon: '🖨️',
+        name: 'The printer',
+        does: 'Shows the matches: file names, line numbers, colours, or JSON for other programs.',
+        path: 'crates/printer',
+      },
+    ],
+    journey: {
+      title: 'You run: rg "TODO|FIXME"',
+      steps: [
+        {
+          t: 'The flags are read and the parallel search is chosen.',
+          path: 'crates/core/main.rs',
+        },
+        {
+          t: 'Several threads walk the folders together. Each folder’s ignore rules point back to its parent’s, so the threads can share them safely.',
+          path: 'crates/ignore/src/walk.rs',
+        },
+        {
+          t: 'A thread picks up a file and hands it to its own searcher.',
+          path: 'crates/core/search.rs',
+        },
+        {
+          t: 'The searcher looks for the plain text any match must contain, here “TODO” or “FIXME”, and only runs the full pattern on lines where it finds some.',
+          path: 'crates/searcher/src/searcher/core.rs',
+        },
+        {
+          t: 'The matching lines are written into that thread’s own buffer, with colours and line numbers.',
+          path: 'crates/printer/src/standard.rs',
+        },
+        {
+          t: 'Each file’s buffer is printed in one piece, so results from different threads never mix.',
+          path: 'crates/core/main.rs',
+        },
+      ],
+    },
+    clever: {
+      title: 'Look for plain text first',
+      md: 'A regular-expression engine is slow next to a plain text search, which can check dozens of bytes in one processor instruction. So ripgrep pulls **literals** out of your pattern: pieces of plain text that every match has to contain. It races through the file looking only for those, and when one turns up it finds the edges of that line and runs the real pattern on just that line. This works because ripgrep matches one line at a time, so most of a file is never seen by the slow engine at all.',
+      path: 'crates/regex/src/literal.rs',
+    },
+    terms: [
+      {
+        term: 'regular expression',
+        plain: 'A pattern that describes text, like “TODO or FIXME, then a colon”.',
+      },
+      {
+        term: '.gitignore',
+        plain:
+          'A file listing what Git should leave out, such as build output. ripgrep skips the same files.',
+      },
+      {
+        term: 'literal',
+        plain: 'Plain text with no pattern in it, which can be searched for much faster.',
+      },
+      {
+        term: 'glob',
+        plain: 'A simple file pattern such as `*.js` or `docs/**`.',
+      },
+    ],
+    ask: [
+      'Why is searching for plain text so much faster than a pattern?',
+      'What happens with a pattern that has no plain text in it?',
+      'How do several threads share one list of ignore rules?',
+    ],
+  },
+  {
+    repo: 'evanw/esbuild',
+    slug: 'esbuild',
+    name: 'esbuild',
+    kind: 'JavaScript bundler',
+    one: 'It reads your starting file, follows every import, and writes everything out again as a few small files, very fast.',
+    like: 'A moving company: it finds everything in the house by going from room to room, leaves behind what nobody uses, and packs the rest into as few boxes as it can.',
+    parts: [
+      {
+        icon: '🚀',
+        name: 'The command',
+        does: 'A program written in Go. The npm package is a thin wrapper that starts it and talks to it.',
+        path: 'cmd/esbuild',
+      },
+      {
+        icon: '🧭',
+        name: 'The resolver',
+        does: 'Turns `react` or `./util` into the real file on disk, by the same rules Node uses.',
+        path: 'internal/resolver',
+      },
+      {
+        icon: '📚',
+        name: 'The parser',
+        does: 'Reads JavaScript, TypeScript and JSX into a tree, and rewrites newer syntax for older browsers.',
+        path: 'internal/js_parser',
+      },
+      {
+        icon: '🕸️',
+        name: 'The bundler',
+        does: 'Starts from your entry files and finds every file they need.',
+        path: 'internal/bundler',
+      },
+      {
+        icon: '🔗',
+        name: 'The linker',
+        does: 'Connects each import to its export, drops code nothing uses, and decides which file goes in which output.',
+        path: 'internal/linker',
+      },
+      {
+        icon: '🖨️',
+        name: 'The printer',
+        does: 'Turns the trees back into text, as small as it can if you asked for minifying.',
+        path: 'internal/js_printer',
+      },
+    ],
+    journey: {
+      title: 'You run: esbuild app.js --bundle',
+      steps: [
+        {
+          t: 'The command reads your flags and starts a build.',
+          path: 'cmd/esbuild/main.go',
+        },
+        {
+          t: 'The scan begins with app.js. Every file is parsed on its own lightweight thread, and each import it contains adds another file to the list, until the list is empty.',
+          path: 'internal/bundler/bundler.go',
+        },
+        {
+          t: 'Parsing a file takes two passes: one builds the tree and notes every name that is declared, the next connects each use of a name to its declaration and rewrites TypeScript and JSX.',
+          path: 'internal/js_parser/js_parser.go',
+        },
+        {
+          t: 'The linker matches every import with the export it refers to, across all the files.',
+          path: 'internal/linker/linker.go',
+        },
+        {
+          t: 'Starting from your entry file, it marks everything that is actually used. Whatever is left unmarked is left out.',
+          path: 'internal/linker/linker.go',
+        },
+        {
+          t: 'The output files are printed in parallel and written to disk.',
+          path: 'internal/js_printer/js_printer.go',
+        },
+      ],
+    },
+    clever: {
+      title: 'Walk the whole tree only three times',
+      md: 'Most compilers are built as many small passes, each walking the whole program to do one job. That’s tidy, but every walk drags the entire tree through the processor’s memory again. esbuild merges the jobs so there are only **three** full walks: two while parsing (which also handle TypeScript, JSX, older-browser syntax and shortening the code) and one to print, which also writes the source map. Together with parsing every file in parallel, that is most of why it’s so fast.',
+      path: 'docs/architecture.md',
+    },
+    terms: [
+      {
+        term: 'bundle',
+        plain: 'Many source files joined into one, so a page loads with few requests.',
+      },
+      {
+        term: 'tree shaking',
+        plain: 'Leaving out code that nothing imports or calls.',
+      },
+      {
+        term: 'AST',
+        plain:
+          'Abstract syntax tree: code as a tree of its parts (this call, with these arguments), which is far easier to change than text.',
+      },
+      {
+        term: 'minify',
+        plain: 'Rewriting code to be as short as possible without changing what it does.',
+      },
+    ],
+    ask: [
+      'How does it know a function is never used?',
+      'Why can files be parsed in parallel but not linked in parallel?',
+      'What does lowering syntax for older browsers mean?',
+    ],
+  },
 ];

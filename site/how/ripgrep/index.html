@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How ripgrep works: its parts, in plain words · Bento</title>
+    <meta name="description" content="It searches every file in a folder for a pattern, skips what Git ignores, and uses all your processor’s cores to do it. The parts of ripgrep, one request…" />
+    <meta property="og:title" content="How ripgrep works: its parts, in plain words · Bento" />
+    <meta property="og:description" content="It searches every file in a folder for a pattern, skips what Git ignores, and uses all your processor’s cores to do it. The parts of ripgrep, one request…" />
+    <meta property="og:image" content="https://takeitapart.app/media/social.png" />
+    <meta property="og:url" content="https://takeitapart.app/how/ripgrep/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bento" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://takeitapart.app/how/ripgrep/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How ripgrep works",
+      "description": "It searches every file in a folder for a pattern, skips what Git ignores, and uses all your processor’s cores to do it.",
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "name": "ripgrep",
+        "codeRepository": "https://github.com/BurntSushi/ripgrep"
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-11-24",
+      "author": {
+        "@type": "Person",
+        "name": "Lin Zaw"
+      },
+      "isPartOf": {
+        "@id": "https://takeitapart.app/#site"
+      },
+      "url": "https://takeitapart.app/how/ripgrep/",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bento",
+            "item": "https://takeitapart.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How it works",
+            "item": "https://takeitapart.app/how/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "ripgrep",
+            "item": "https://takeitapart.app/how/ripgrep/"
+          }
+        ]
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Bento, home"
+        ><img src="/img/logo.svg" alt="" width="22" height="22" />Bento</a
+      >
+      <nav class="links" aria-label="Sections">
+        <a href="/how/">How it works</a>
+        <a href="/algorithms/">Algorithms</a>
+        <a href="/system-design/">System design</a>
+        <a href="/#open">Open source</a>
+      </nav>
+      <div class="nav-end">
+        <a class="stars" href="https://github.com/lhz56/bento" aria-label="Bento on GitHub"
+          ><img src="/img/github.svg" alt="" width="16" height="16" /><span data-stars></span
+        ></a>
+        <a class="btn sm" href="/try/?from=page">Try it</a>
+      </div>
+    </header>
+
+    <main id="top" class="page pg">
+      <nav class="pg-crumbs" aria-label="You are here">
+        <a href="/">Bento</a><i aria-hidden="true">/</i><a href="/how/">How it works</a><i aria-hidden="true">/</i><span>ripgrep</span>
+      </nav>
+      <section class="pg-head">
+        <p class="eyebrow">How it works · command-line search tool</p>
+        <h1 class="pg-h1">How ripgrep works</h1>
+        <p class="sub">It searches every file in a folder for a pattern, skips what Git ignores, and uses all your processor’s cores to do it.</p>
+      </section>
+
+      <section class="pg-sec pg-top">
+        
+        <p class="pg-like"><b>Think of it like this.</b> A team of readers who split a library between them, skip the shelves marked “storage”, and only read a page closely if a keyword is on it.</p>
+        
+        <ol class="pg-flow" aria-label="The parts of ripgrep, in the order things flow">
+          <li>
+            <i aria-hidden="true">🎛️</i>
+            <b>The program</b>
+            <span>Reads your flags and wires the other parts together.</span>
+            <a class="pg-file" href="https://github.com/BurntSushi/ripgrep/tree/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/core">crates/core</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🚶</i>
+            <b>The walker</b>
+            <span>Goes through the folders on several threads at once, obeying every .gitignore it meets.</span>
+            <a class="pg-file" href="https://github.com/BurntSushi/ripgrep/tree/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/ignore">crates/ignore</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🧠</i>
+            <b>The matcher</b>
+            <span>Studies your pattern and builds the fastest way to look for it.</span>
+            <a class="pg-file" href="https://github.com/BurntSushi/ripgrep/tree/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/regex">crates/regex</a>
+          </li>
+          <li>
+            <i aria-hidden="true">📖</i>
+            <b>The searcher</b>
+            <span>Reads a file and finds the lines that match.</span>
+            <a class="pg-file" href="https://github.com/BurntSushi/ripgrep/tree/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/searcher">crates/searcher</a>
+          </li>
+          <li>
+            <i aria-hidden="true">🖨️</i>
+            <b>The printer</b>
+            <span>Shows the matches: file names, line numbers, colours, or JSON for other programs.</span>
+            <a class="pg-file" href="https://github.com/BurntSushi/ripgrep/tree/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/printer">crates/printer</a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Follow one thing through: You run: rg &quot;TODO|FIXME&quot;</h2>
+        <ol class="pg-steps">
+          <li><span>The flags are read and the parallel search is chosen.</span><a class="pg-file" href="https://github.com/BurntSushi/ripgrep/blob/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/core/main.rs">crates/core/main.rs</a></li>
+          <li><span>Several threads walk the folders together. Each folder’s ignore rules point back to its parent’s, so the threads can share them safely.</span><a class="pg-file" href="https://github.com/BurntSushi/ripgrep/blob/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/ignore/src/walk.rs">crates/ignore/src/walk.rs</a></li>
+          <li><span>A thread picks up a file and hands it to its own searcher.</span><a class="pg-file" href="https://github.com/BurntSushi/ripgrep/blob/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/core/search.rs">crates/core/search.rs</a></li>
+          <li><span>The searcher looks for the plain text any match must contain, here “TODO” or “FIXME”, and only runs the full pattern on lines where it finds some.</span><a class="pg-file" href="https://github.com/BurntSushi/ripgrep/blob/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/searcher/src/searcher/core.rs">crates/searcher/src/searcher/core.rs</a></li>
+          <li><span>The matching lines are written into that thread’s own buffer, with colours and line numbers.</span><a class="pg-file" href="https://github.com/BurntSushi/ripgrep/blob/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/printer/src/standard.rs">crates/printer/src/standard.rs</a></li>
+          <li><span>Each file’s buffer is printed in one piece, so results from different threads never mix.</span><a class="pg-file" href="https://github.com/BurntSushi/ripgrep/blob/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/core/main.rs">crates/core/main.rs</a></li>
+        </ol>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>The clever bit: Look for plain text first</h2>
+        <p class="pg-clever">A regular-expression engine is slow next to a plain text search, which can check dozens of bytes in one processor instruction. So ripgrep pulls <b>literals</b> out of your pattern: pieces of plain text that every match has to contain. It races through the file looking only for those, and when one turns up it finds the edges of that line and runs the real pattern on just that line. This works because ripgrep matches one line at a time, so most of a file is never seen by the slow engine at all.</p>
+        <p><a class="pg-file" href="https://github.com/BurntSushi/ripgrep/blob/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/crates/regex/src/literal.rs">crates/regex/src/literal.rs</a></p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Words you’ll meet</h2>
+        <dl class="pg-terms">
+          <div><dt>regular expression</dt><dd>A pattern that describes text, like “TODO or FIXME, then a colon”.</dd></div>
+          <div><dt>.gitignore</dt><dd>A file listing what Git should leave out, such as build output. ripgrep skips the same files.</dd></div>
+          <div><dt>literal</dt><dd>Plain text with no pattern in it, which can be searched for much faster.</dd></div>
+          <div><dt>glob</dt><dd>A simple file pattern such as <code>*.js</code> or <code>docs/**</code>.</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>Good questions to ask next</h2>
+        <ul class="pg-asks"><li>Why is searching for plain text so much faster than a pattern?</li><li>What happens with a pattern that has no plain text in it?</li><li>How do several threads share one list of ignore rules?</li></ul>
+        <p>Open ripgrep in Bento and ask them there. It reads the project in your browser, draws its parts as a map you can press, and opens the real code behind each one.</p>
+      </section>
+
+      <section class="last pg-last">
+        <h2>Take ripgrep apart yourself.</h2>
+        <div class="ctas">
+          <a class="btn" href="/try/?repo=BurntSushi/ripgrep&from=page">Open BurntSushi/ripgrep in your browser</a>
+          <a
+            class="btn ghost"
+            href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"
+            data-dl
+            >Download for Mac</a
+          >
+        </div>
+        <p class="fine">Free and open source. Opens in your browser, no account.</p>
+      </section>
+
+      <section class="pg-sec ">
+        <h2>More projects, taken apart</h2>
+        <div class="pg-cards"><a class="pg-card" href="/how/react/"><b>How React works</b><span>You describe what the screen should look like. React works out the smallest set of changes to make it so.</span></a><a class="pg-card" href="/how/express/"><b>How Express works</b><span>A request comes in and passes through a list of functions, in order, until one of them answers.</span></a><a class="pg-card" href="/how/flask/"><b>How Flask works</b><span>You write a function for each address. Flask finds the right one for a request, calls it, and turns what it…</span></a><a class="pg-card" href="/how/redis/"><b>How Redis works</b><span>One big dictionary held in memory, answered by a single loop that takes one command at a time.</span></a><a class="pg-card" href="/how/nanogpt/"><b>How nanoGPT works</b><span>Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text.</span></a><a class="pg-card" href="/how/micrograd/"><b>How micrograd works</b><span>Every number remembers how it was made, so the answer can be traced back to say how much each input mattered.</span></a><a class="pg-card" href="/how/sqlite/"><b>How SQLite works</b><span>Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk.</span></a><a class="pg-card" href="/how/fastapi/"><b>How FastAPI works</b><span>You write a function with type hints. FastAPI reads the hints to check the request, convert the values and…</span></a><a class="pg-card" href="/how/vue/"><b>How Vue works</b><span>Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to…</span></a><a class="pg-card" href="/how/requests/"><b>How Requests works</b><span>One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP.</span></a><a class="pg-card" href="/how/redux/"><b>How Redux works</b><span>All of an app’s state lives in one place, and the only way to change it is to describe what happened.</span></a><a class="pg-card" href="/how/git/"><b>How Git works</b><span>Every version of every file is stored under a name made from its own contents, and a commit is a small note…</span></a><a class="pg-card" href="/how/preact/"><b>How Preact works</b><span>The same idea as React, in a few kilobytes: you describe the screen, and Preact changes only what is…</span></a><a class="pg-card" href="/how/zustand/"><b>How Zustand works</b><span>A store is a value, a way to change it, and a list of who wants to know. The whole core is about a hundred…</span></a><a class="pg-card" href="/how/axios/"><b>How Axios works</b><span>One way to make web requests that works the same in a browser and in Node, with hooks before and after every…</span></a><a class="pg-card" href="/how/htmx/"><b>How htmx works</b><span>Any element can ask the server for a piece of HTML and put it into the page. You write attributes, not…</span></a><a class="pg-card" href="/how/leveldb/"><b>How LevelDB works</b><span>A store for keys and values that makes writing fast by never changing a file: it only adds, and tidies up…</span></a><a class="pg-card" href="/how/raft/"><b>How etcd’s Raft works</b><span>Several servers keep the same list of changes in the same order, even when some of them crash. This is the…</span></a><a class="pg-card" href="/how/ollama/"><b>How Ollama works</b><span>One program that downloads a model, starts it when you ask something, and frees the memory when you stop.</span></a><a class="pg-card" href="/how/llama-cpp/"><b>How llama.cpp works</b><span>It loads a model file, turns your text into numbers, and predicts the next piece of text, again and again.</span></a><a class="pg-card" href="/how/vite/"><b>How Vite works</b><span>While you develop, it doesn’t bundle your app. The browser asks for each file, and Vite prepares only that…</span></a><a class="pg-card" href="/how/django/"><b>How Django works</b><span>A request comes in, its address picks one of your Python functions, and that function usually reads the…</span></a><a class="pg-card" href="/how/esbuild/"><b>How esbuild works</b><span>It reads your starting file, follows every import, and writes everything out again as a few small files,…</span></a></div>
+        <p class="pg-src">Written by hand from the code as it was on 2026-11-24 (<a href="https://github.com/BurntSushi/ripgrep/tree/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f">commit 3e85c6c</a>). ripgrep belongs to its authors; this page is an independent explanation. Spot a mistake? <a href="https://github.com/lhz56/bento/issues">Tell us</a>.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="who"
+        ><img src="/img/logo.svg" alt="" width="16" height="16" />Made by
+        <a href="https://github.com/lhz56">Lin Zaw</a></span
+      >
+      <nav aria-label="Links">
+        <a href="mailto:maxzaw2017@gmail.com">Contact: maxzaw2017@gmail.com</a>
+        <a href="https://github.com/lhz56/bento">GitHub</a>
+        <a href="/how/">How popular projects work</a>
+        <a href="/algorithms/">Algorithms, explained</a>
+        <a href="/system-design/">System design</a>
+        <a href="/compare/">Bento vs DeepWiki</a>
+        <a href="/badge/">Badge for your README</a>
+        <a href="/#faq">FAQ</a>
+        <a href="https://github.com/lhz56/bento/issues">Report a problem</a>
+      </nav>
+      <p class="count-note">
+        This site and the browser version count visits and clicks anonymously: no cookies, nothing
+        personal.
+      </p>
+    </footer>
+    <script src="/main.js" defer></script>
+  </body>
+</html>
