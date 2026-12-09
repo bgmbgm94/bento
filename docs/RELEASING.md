@@ -80,6 +80,18 @@ the person presses More info → Run anyway. After a Mac release is out:
 `latest.yml` is what installed Windows copies read to update themselves, so every release from now on needs these
 steps, or Windows copies stay on the version they have.
 
+## Linux (early, unsigned)
+
+An AppImage for 64-bit Intel and AMD computers, built the same way as the Windows installer. After a Mac release is out:
+
+1. Actions → **linux** → Run workflow, with the tag. It builds the AppImage on GitHub's Linux machine, starts it once
+   on a virtual screen, and keeps it as the `bento-linux` artifact.
+2. `gh run download <run id> -n bento-linux -D <folder>`, check `shasum -a 256` against `SHA256SUMS-linux.txt`, then
+   `gh release upload <tag> Bento-<version>-x86_64.AppImage latest-linux.yml SHA256SUMS-linux.txt --repo lhz56/bento-releases`.
+3. Point the site at it: `LINUX_BUILD` in `site/main.js` and the Linux link in the FAQ in `site/index.html`.
+
+`latest-linux.yml` is what installed Linux copies read to update themselves, so every release needs these steps too.
+
 ## How updates work
 
 `electron/updater.cjs` uses `electron-updater` with the GitHub feed baked into the app (`app-update.yml`):

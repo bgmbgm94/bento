@@ -24,6 +24,7 @@ Those tools write documentation or draw diagrams of a codebase for developers wh
 
 - Mac app: macOS 13 or later, Apple Silicon and Intel. Download: https://github.com/lhz56/bento-releases/releases/latest
 - Browser: https://takeitapart.app/try (works on Windows, Linux, iPhone, iPad and Android too)
+- Early, unsigned desktop builds for Windows (64-bit) and Linux (AppImage, 64-bit) are on the releases page: https://github.com/lhz56/bento-releases/releases/latest
 
 ## Explainers on the site
 

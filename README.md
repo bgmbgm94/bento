@@ -2,17 +2,19 @@
 
 <h3 align="center">Ask anything, get a lesson you can run.<br>Paste any GitHub repo, get its blueprint.</h3>
 
-<p align="center">A free, open-source Mac app that teaches how real software is built, using the Claude, ChatGPT, Gemini or Copilot plan you already have. No API key, no account.</p>
+<p align="center">A free, open-source app that teaches how real software is built, using the Claude, ChatGPT, Gemini or Copilot plan you already have, or a model running on your own computer. No API key, no account.</p>
 
 
 <p align="center">
   <a href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"><img src="https://img.shields.io/badge/Download-for%20Mac-121212?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac"></a>
   <a href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-x64.dmg"><img src="https://img.shields.io/badge/Intel-Mac-ffffff?style=for-the-badge&logo=intel&logoColor=121212&labelColor=ffffff" alt="Intel Mac"></a>
+  <a href="https://github.com/lhz56/bento-releases/releases/latest"><img src="https://img.shields.io/badge/Windows-early-ffffff?style=for-the-badge&labelColor=ffffff&color=121212" alt="Windows, an early build"></a>
+  <a href="https://github.com/lhz56/bento-releases/releases/latest"><img src="https://img.shields.io/badge/Linux-early-ffffff?style=for-the-badge&logo=linux&logoColor=121212&labelColor=ffffff&color=121212" alt="Linux, an early build"></a>
   <a href="https://takeitapart.app/try/"><img src="https://img.shields.io/badge/Try%20it-in%20your%20browser-ffffff?style=for-the-badge&labelColor=ffffff&color=ff8a5b" alt="Try it in your browser"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-121212?style=for-the-badge" alt="MIT license"></a>
 </p>
 
-<p align="center"><sub>No Mac? <a href="https://takeitapart.app/try/"><b>takeitapart.app/try</b></a> runs in any browser, phones included: take apart any public GitHub repo, run the lessons that ship with Bento, and connect a free AI to ask your own questions.</sub></p>
+<p align="center"><sub><b>Mac</b> is signed and notarized. <b>Windows</b> (64-bit installer) and <b>Linux</b> (AppImage) are early builds and not signed yet: get them from the <a href="https://github.com/lhz56/bento-releases/releases/latest">latest release</a>.<br>Nothing to install? <a href="https://takeitapart.app/try/"><b>takeitapart.app/try</b></a> runs in any browser, phones included: take apart any public GitHub repo, run the lessons that ship with Bento, and connect a free AI to ask your own questions.</sub></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-13%2B-121212?style=flat-square" alt="macOS 13+">
@@ -64,6 +66,8 @@ The whole app as one picture. Click any part for the real word. Watch a request 
 
 <p align="center"><img src="docs/media/atlas.webp" width="900" alt="T3 Code taken apart: the big picture, one part opened, a request travelling through a code city, then the toolbelt"></p>
 
+**30 well-known projects, already taken apart.** How [React](https://takeitapart.app/how/react/), [Next.js](https://takeitapart.app/how/nextjs/), [Node.js](https://takeitapart.app/how/nodejs/), [Django](https://takeitapart.app/how/django/), [Git](https://takeitapart.app/how/git/), [SQLite](https://takeitapart.app/how/sqlite/), [Redis](https://takeitapart.app/how/redis/), [curl](https://takeitapart.app/how/curl/), [Ollama](https://takeitapart.app/how/ollama/) and [the rest](https://takeitapart.app/how/) work inside: their parts, one action followed through the real files, and the clever idea in each. Every file path is checked against the real repo.
+
 ## ▍In the box
 
 <table>
@@ -83,7 +87,7 @@ The whole app as one picture. Click any part for the real word. Watch a request 
 
 ## ▍Your AI
 
-Any one is enough. Bento drives the official tool already signed in on your Mac, with its tools switched off, so the model can only write text.
+Any one is enough. Bento drives the official tool already signed in on your computer, with its tools switched off, so the model can only write text. Or point it at a model you run yourself (Ollama, LM Studio, anything that speaks the OpenAI chat protocol): no plan, and nothing leaves your machine.
 
 | | Uses | Plan you already have |
 |---|---|---|
@@ -126,7 +130,7 @@ Node 20+ and one signed-in AI CLI. Working with an AI agent? Point it at [AGENTS
 
 <p align="center"><a href="https://github.com/lhz56/bento-releases/releases/latest/download/Bento-arm64.dmg"><img src="docs/media/end.png" width="100%" alt="What will you take apart first? Download Bento for Mac."></a></p>
 
-<p align="center"><b>⭐ Star the repo to follow along.</b> New lessons, new puzzles, an early Windows build, and iPhone on the way.</p>
+<p align="center"><b>⭐ Star the repo to follow along.</b> New lessons, new puzzles, early Windows and Linux builds, and iPhone on the way.</p>
 
 <p align="center"><sub>Made by <a href="https://github.com/lhz56">Lin Zaw</a> · MIT</sub></p>
 

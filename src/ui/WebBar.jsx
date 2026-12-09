@@ -16,12 +16,15 @@ const AI = {
 const ON_MAC = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
 // a Windows computer has an app of its own now (an early build), so there the sheet offers that, not "send it to my Mac"
 const ON_WIN = /Windows/.test(navigator.userAgent);
-const APP = ON_WIN ? 'the Windows app' : 'the Mac app';
+// (and so does Linux: an AppImage. Android says Linux too, but it has a touch screen and no app)
+const ON_LINUX =
+  !ON_WIN && /Linux|X11/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+const APP = ON_WIN ? 'the Windows app' : ON_LINUX ? 'the Linux app' : 'the Mac app';
 const MAC = {
   site: `Taking a website apart needs ${APP}.`,
   folder: `Opening your own code needs ${APP}.`,
   github: `That needs ${APP}.`,
-  mac: ON_WIN ? 'Bento for Windows.' : 'Bento for Mac.',
+  mac: ON_WIN ? 'Bento for Windows.' : ON_LINUX ? 'Bento for Linux.' : 'Bento for Mac.',
 };
 
 export default function WebBar() {
@@ -103,7 +106,17 @@ export default function WebBar() {
       }
     } catch {}
   };
-  const mac = ON_WIN ? (
+  const mac = ON_LINUX ? (
+    <a
+      className="wst-opt"
+      href={DOWNLOAD}
+      target="_top"
+      onClick={() => count('get_mac', 'sheet-linux')}
+    >
+      <b>Get Bento for Linux</b>
+      <span>An early build. Uses the Claude, ChatGPT, Gemini or Copilot you already have.</span>
+    </a>
+  ) : ON_WIN ? (
     <a
       className="wst-opt"
       href={DOWNLOAD}
@@ -135,8 +148,8 @@ export default function WebBar() {
         href={DOWNLOAD}
         target="_top"
         onClick={(e) => {
-          count('get_mac', ON_WIN ? 'pill-win' : 'pill');
-          if (ON_MAC || ON_WIN) return;
+          count('get_mac', ON_WIN ? 'pill-win' : ON_LINUX ? 'pill-linux' : 'pill');
+          if (ON_MAC || ON_WIN || ON_LINUX) return;
           e.preventDefault();
           setAsk({ what: 'mac' });
         }}
@@ -145,7 +158,15 @@ export default function WebBar() {
           <span className="web-dot" aria-hidden="true" />
           In your browser
         </span>
-        <b>{ON_MAC ? 'Get the Mac app' : ON_WIN ? 'Get the Windows app' : 'On my Mac'}</b>
+        <b>
+          {ON_MAC
+            ? 'Get the Mac app'
+            : ON_WIN
+              ? 'Get the Windows app'
+              : ON_LINUX
+                ? 'Get the Linux app'
+                : 'On my Mac'}
+        </b>
       </a>
       {fresh && (
         <div className="web-fresh" role="status">

@@ -185,6 +185,7 @@ document.addEventListener(
     const h = a.getAttribute('href') || '';
     if (/\.dmg$/.test(h)) count('click', 'download');
     else if (/\.exe$/.test(h)) count('click', 'download-win');
+    else if (/\.AppImage$/.test(h)) count('click', 'download-linux');
     else if (/^\/?try\/?$/.test(h)) count('click', 'try');
     else if (/github\.com\/lhz56\/bento(\/|$)/.test(h)) count('click', 'github');
   },
@@ -200,6 +201,10 @@ const handheld =
 // Mac download stays second, for anyone who also has a Mac
 const otherComputer = !handheld && !/Macintosh|Mac OS X/.test(navigator.userAgent);
 const windows = otherComputer && /Windows/.test(navigator.userAgent);
+// (Android says Linux too, but it's a phone or tablet: handheld above)
+const linux = otherComputer && /Linux|X11/.test(navigator.userAgent);
+const LINUX_BUILD =
+  'https://github.com/lhz56/bento-releases/releases/download/v0.3.11/Bento-0.3.11-x86_64.AppImage';
 const WINDOWS_BUILD =
   'https://github.com/lhz56/bento-releases/releases/download/v0.3.11/Bento-0.3.11-x64.exe';
 if (handheld || otherComputer) {
@@ -223,6 +228,11 @@ if (handheld || otherComputer) {
           a.textContent = 'Download for Windows (early)';
           a.href = WINDOWS_BUILD;
         }
+        // Linux has one too: an AppImage, which the person marks as runnable and opens
+        if (linux) {
+          a.textContent = 'Download for Linux (early)';
+          a.href = LINUX_BUILD;
+        }
       }
       return;
     }
@@ -235,7 +245,9 @@ if (handheld || otherComputer) {
   if (fine)
     fine.textContent = windows
       ? 'The Windows app is an early build and not signed yet, so Windows asks before it runs. No account needed.'
-      : 'Opens in your browser. The full app is for Mac, with an early Windows build. No account needed.';
+      : linux
+        ? 'The Linux app is an early AppImage: mark it as runnable, then open it. No account needed.'
+        : 'Opens in your browser. The full app is for Mac, with early Windows and Linux builds. No account needed.';
 }
 if (handheld) {
   const send = $('[data-send]');

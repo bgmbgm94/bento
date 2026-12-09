@@ -3,6 +3,12 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## Unreleased
+
+- **On Linux.** An early Linux version: an AppImage for 64-bit Intel and AMD computers. Download it, mark it as runnable and open it.
+- **In the browser, a question always leads somewhere.** With no AI connected, a question Bento already has a lesson for opens that lesson, and any other question offers a few lessons to open beside connecting an AI.
+- **A daily reminder.** In the browser, once today’s puzzle is done, “Remind me” adds a repeating event to your own calendar that opens each day’s puzzle.
+
 ## 0.3.11
 
 - **Teach with a model on your own computer.** Running Ollama, LM Studio, oMLX or another local model server? Open Connections, choose **Local model**, give Bento its address and pick a model. No plan is used and nothing leaves your computer. How good the lessons are depends on the model you run.
