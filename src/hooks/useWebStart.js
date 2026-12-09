@@ -36,7 +36,14 @@ export default function useWebStart({
       used(`from-${kind}`);
       openers[kind](id);
     }
-    import('../web/ai.js').then(async ({ finishSignIn }) => {
+    import('../web/ai.js').then(async ({ cameBack, finishSignIn }) => {
+      // went to sign in and came back without doing it: counted (never who), and you're put back where you were
+      const left = cameBack();
+      if (left) {
+        used('connect-back');
+        if (left.then?.repo) openRepo(left.then.repo);
+        return;
+      }
       const back = await finishSignIn();
       if (!back) {
         if (shared) {

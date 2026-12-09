@@ -61,6 +61,22 @@ export async function connect(then) {
 }
 
 /**
+ * Came back from OpenRouter without signing in (the Back button, or the page opened again)? Forgets the sign-in under
+ * way and says what you were doing, so the page can pick up where you were.
+ * @returns {null | { then: any }}
+ */
+export function cameBack() {
+  try {
+    const pending = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
+    if (!pending || new URLSearchParams(location.search).get('code')) return null;
+    sessionStorage.removeItem(PENDING);
+    return { then: pending.then };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Back from signing in? Finishes it, and takes the one-time code out of the address bar.
  * @returns {Promise<null | { ok: boolean, then: any, error?: string }>}
  */

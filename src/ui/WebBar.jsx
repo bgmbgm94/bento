@@ -3,7 +3,7 @@
 // device that isn't a Mac, "get the app" becomes "send it to my Mac", since a download would be a dead end.
 import { useEffect, useRef, useState } from 'react';
 import { DOWNLOAD, aiReady, count, lessonsNear, lessonsToTry, used } from '../web.js';
-import { connect, disconnect } from '../web/ai.js';
+import { cameBack, connect, disconnect } from '../web/ai.js';
 
 const AI = {
   lesson: 'Bring an AI to ask that.',
@@ -86,12 +86,24 @@ export default function WebBar() {
     return () => removeEventListener('bento:fresh', show);
   }, []);
 
+  // the Back button from OpenRouter can bring this page back exactly as it was left, "Opening OpenRouter…" and all:
+  // the sign-in is offered again
+  useEffect(() => {
+    const shown = (e) => {
+      if (!e.persisted) return;
+      setGoing('');
+      if (cameBack()) used('connect-back');
+    };
+    addEventListener('pageshow', shown);
+    return () => removeEventListener('pageshow', shown);
+  }, []);
   const signIn = async () => {
     setGoing('Opening OpenRouter…');
     used('connect');
     try {
       await connect(ask.then);
     } catch {
+      used('connect-blocked');
       setGoing('This browser blocked the sign-in. Try again outside a private window.');
     }
   };

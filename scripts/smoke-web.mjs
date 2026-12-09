@@ -617,6 +617,23 @@ for (const { label, type, device, launch = {} } of browsers) {
       throw new Error('signed in');
   });
 
+  await step(
+    'going to sign in and coming back without doing it puts you back in your project',
+    async () => {
+      await page.goto(`${base}/try/`);
+      await page.evaluate(() =>
+        sessionStorage.setItem(
+          'bento.web.signin',
+          JSON.stringify({ verifier: 'v', state: 's', then: { repo: 'me/tiny' } }),
+        ),
+      );
+      await page.goto(`${base}/try/`);
+      await page.locator('.plain-card').waitFor({ timeout: 15000 });
+      if (await page.evaluate(() => sessionStorage.getItem('bento.web.signin')))
+        throw new Error('the unfinished sign-in was kept');
+    },
+  );
+
   await step('/try opens again', async () => {
     await page.goto(`${base}/try/`);
     await page.locator('.ex-start-i').first().waitFor();
