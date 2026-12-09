@@ -12,14 +12,17 @@ const AI = {
   atlas: 'Let an AI explain it.',
   connect: 'Bring an AI.',
 };
-const MAC = {
-  site: 'Taking a website apart needs the Mac app.',
-  folder: 'Opening your own code needs the Mac app.',
-  github: 'That needs the Mac app.',
-  mac: 'Bento for Mac.',
-};
 // (an iPad says it's a Mac; a Mac has no touch screen)
 const ON_MAC = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
+// a Windows computer has an app of its own now (an early build), so there the sheet offers that, not "send it to my Mac"
+const ON_WIN = /Windows/.test(navigator.userAgent);
+const APP = ON_WIN ? 'the Windows app' : 'the Mac app';
+const MAC = {
+  site: `Taking a website apart needs ${APP}.`,
+  folder: `Opening your own code needs ${APP}.`,
+  github: `That needs ${APP}.`,
+  mac: ON_WIN ? 'Bento for Windows.' : 'Bento for Mac.',
+};
 
 export default function WebBar() {
   const [ask, setAsk] = useState(null); // { what, then }
@@ -89,7 +92,17 @@ export default function WebBar() {
       }
     } catch {}
   };
-  const mac = ON_MAC ? (
+  const mac = ON_WIN ? (
+    <a
+      className="wst-opt"
+      href={DOWNLOAD}
+      target="_top"
+      onClick={() => count('get_mac', 'sheet-win')}
+    >
+      <b>Get Bento for Windows</b>
+      <span>An early build. Uses the Claude, ChatGPT, Gemini or Copilot you already have.</span>
+    </a>
+  ) : ON_MAC ? (
     <a className="wst-opt" href={DOWNLOAD} target="_top" onClick={() => count('get_mac', 'sheet')}>
       <b>Get Bento for Mac</b>
       <span>Uses the Claude, ChatGPT, Gemini or Copilot you already have.</span>
@@ -109,8 +122,8 @@ export default function WebBar() {
         href={DOWNLOAD}
         target="_top"
         onClick={(e) => {
-          count('get_mac', 'pill');
-          if (ON_MAC) return;
+          count('get_mac', ON_WIN ? 'pill-win' : 'pill');
+          if (ON_MAC || ON_WIN) return;
           e.preventDefault();
           setAsk({ what: 'mac' });
         }}
@@ -119,7 +132,7 @@ export default function WebBar() {
           <span className="web-dot" aria-hidden="true" />
           In your browser
         </span>
-        <b>{ON_MAC ? 'Get the Mac app' : 'On my Mac'}</b>
+        <b>{ON_MAC ? 'Get the Mac app' : ON_WIN ? 'Get the Windows app' : 'On my Mac'}</b>
       </a>
       {fresh && (
         <div className="web-fresh" role="status">
