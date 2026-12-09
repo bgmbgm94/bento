@@ -1724,6 +1724,63 @@ if (process.platform !== 'win32') {
     threw = true;
   }
   check(threw, 'Windows: a command with a line break is refused', '');
+  // finding a program on PATH: in any alphabet, in PATH's order, with PATHEXT's endings (pretend files, any OS)
+  {
+    const homes = ['홍길동', '山田太郎', '张伟', 'Иван', 'José Müller', 'user'];
+    for (const who of homes) {
+      const files = new Set([`C:\\Users\\${who}\\.local\\bin\\claude.exe`]);
+      const found = await W.findOnPath('claude', {
+        pathVar: `C:\\Windows\\System32;C:\\Users\\${who}\\.local\\bin`,
+        pathext: '.COM;.EXE;.BAT;.CMD',
+        isFile: async (p) => files.has(p),
+      });
+      check(
+        found === `C:\\Users\\${who}\\.local\\bin\\claude.exe`,
+        `Windows: an AI is found under C:\\Users\\${who}`,
+        String(found),
+      );
+    }
+    const files = new Set([
+      'C:\\npm\\claude.cmd',
+      'C:\\npm\\claude',
+      'C:\\bin\\claude.exe',
+      'C:\\My Tools\\gh.exe',
+    ]);
+    const isFile = async (/** @type {string} */ p) => files.has(p);
+    const pathext = '.COM;.EXE;.BAT;.CMD';
+    check(
+      (await W.findOnPath('claude', { pathVar: 'C:\\npm;C:\\bin', pathext, isFile })) ===
+        'C:\\npm\\claude.cmd' &&
+        (await W.findOnPath('claude', { pathVar: 'C:\\bin;C:\\npm', pathext, isFile })) ===
+          'C:\\bin\\claude.exe',
+      'Windows: the first folder on PATH wins, and a file with no ending is never picked',
+      '',
+    );
+    check(
+      (await W.findOnPath('gh', { pathVar: '"C:\\My Tools";C:\\bin', pathext, isFile })) ===
+        'C:\\My Tools\\gh.exe' &&
+        (await W.findOnPath('claude.exe', { pathVar: 'C:\\bin', pathext, isFile })) ===
+          'C:\\bin\\claude.exe' &&
+        (await W.findOnPath('codex', { pathVar: 'C:\\npm;C:\\bin', pathext, isFile })) === null,
+      'Windows: a quoted folder works, a full name is tried as it is, and a missing program is null',
+      '',
+    );
+  }
+  // and on a real Windows disk, in a folder whose name isn't in the console's code page
+  if (process.platform === 'win32') {
+    const fs = req('node:fs');
+    const os = req('node:os');
+    const path = req('node:path');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bento-홍길동-山田-'));
+    fs.writeFileSync(path.join(dir, 'pretend-ai.cmd'), '@echo off\r\n');
+    const found = await W.findOnPath('pretend-ai', { pathVar: dir, pathext: process.env.PATHEXT });
+    fs.rmSync(dir, { recursive: true, force: true });
+    check(
+      found === path.join(dir, 'pretend-ai.cmd'),
+      'Windows: a program in a folder named in Korean and Japanese is found on disk',
+      String(found),
+    );
+  }
   const { swapMacWords } = await import('../src/winwords.js');
   check(
     swapMacWords('Open a folder on this Mac') === 'Open a folder on this PC' &&

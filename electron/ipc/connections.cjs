@@ -65,8 +65,11 @@ module.exports = function registerConnections(ctx) {
     if (isHidden(cmd, evenOff)) return null;
     if (isFake(cmd)) return FAKE_AI;
     await envReady;
+    // Windows: read PATH ourselves rather than trust where.exe's output (see findOnPath)
+    if (WIN)
+      return require('../wincmd.cjs').findOnPath(cmd, { pathVar: ENV.PATH, pathext: ENV.PATHEXT });
     return new Promise((res) =>
-      execFile(WIN ? 'where' : 'which', [cmd], { env: ENV, windowsHide: true }, (e, out) =>
+      execFile('which', [cmd], { env: ENV, windowsHide: true }, (e, out) =>
         res(e ? null : String(out).split(/\r?\n/)[0].trim() || null),
       ),
     );
