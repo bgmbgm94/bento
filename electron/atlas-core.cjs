@@ -5,7 +5,7 @@
 
 // the version of what analyze() finds; saved projects from an older one are read again (keep it equal to
 // ANALYSIS_VERSION in src/atlas/analyze.js)
-const ANALYSIS_VERSION = 7;
+const ANALYSIS_VERSION = 8;
 
 const SKIP = new Set([
   'node_modules',
@@ -630,13 +630,17 @@ const JS_EXT = [
   '/index.vue',
 ];
 
+// JSON with comments and trailing commas, as tsconfig.json allows. Strings are stepped over whole, so a "./src/*"
+// in paths and a "**/*.ts" in include aren't read as the start and end of a /* comment */ (which threw the file away)
+const JSON_STRING = /"(?:\\.|[^"\\\n])*"/.source;
+const JSON_COMMENTS = new RegExp(`(${JSON_STRING})|//[^\\n]*|/\\*[\\s\\S]*?\\*/`, 'g');
+const JSON_TRAILING_COMMAS = new RegExp(`(${JSON_STRING})|,(\\s*[}\\]])`, 'g');
 function jsonLoose(text) {
   try {
     return JSON.parse(
-      text
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/(^|[^:"'])\/\/.*$/gm, '$1')
-        .replace(/,(\s*[}\]])/g, '$1'),
+      String(text)
+        .replace(JSON_COMMENTS, (_m, str) => str || '')
+        .replace(JSON_TRAILING_COMMAS, (_m, str, close) => str || close),
     );
   } catch {
     return null;

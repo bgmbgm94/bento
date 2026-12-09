@@ -560,4 +560,44 @@ fs.rmSync(root, { recursive: true, force: true });
   check('a big project’s sample is at most a fifth docs', docShare <= 0.2, docShare);
   check('the readme is always read', picked.includes('readme.md'));
 }
+// tsconfig.json as people write it: a "./src/*" in paths and a "**/*.ts" in include, comments, a trailing comma
+{
+  const { analyzeFiles } = require('../electron/atlas-core.cjs');
+  const files = {
+    'README.md': '# app',
+    'package.json': JSON.stringify({ name: 'app', dependencies: { zod: '3' } }),
+    'tsconfig.json': `{
+  // the compiler's settings
+  "compilerOptions": {
+    "baseUrl": ".",
+    /* where imports point */
+    "paths": {
+      "@lib/*": ["./packages/lib/src/*"],
+      "@core": ["./packages/core/src/index.ts"],
+    },
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"],
+  "$schema": "https://json.schemastore.org/tsconfig",
+}`,
+    'packages/lib/src/money.ts': 'export const cents = (x: number) => x;\n',
+    'packages/core/src/index.ts': 'export const core = 1;\n',
+    'apps/web/src/page.ts':
+      "import { cents } from '@lib/money';\nimport { core } from '@core';\nimport { z } from 'zod';\n",
+  };
+  const facts = analyzeFiles({
+    all: Object.keys(files),
+    read: (p) => files[p] ?? null,
+    root: '/x/app',
+    name: 'app',
+  });
+  const page = facts.files.find((f) => f.p === 'apps/web/src/page.ts');
+  const imports = page.imp.map((i) => facts.files[i].p).sort();
+  check(
+    'a tsconfig with "/*" in paths and "*/" in include still gives its aliases (it isn’t a comment)',
+    imports.join() === 'packages/core/src/index.ts,packages/lib/src/money.ts' &&
+      page.ext.join() === 'zod',
+    [imports, page.ext],
+  );
+}
 process.exit(fail ? 1 : 0);
