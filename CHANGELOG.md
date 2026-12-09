@@ -8,6 +8,10 @@ Write for learners, not for developers.
 - **On Linux.** An early Linux version: an AppImage for 64-bit Intel and AMD computers. Download it, mark it as runnable and open it.
 - **In the browser, a question always leads somewhere.** With no AI connected, a question Bento already has a lesson for opens that lesson, and any other question offers a few lessons to open beside connecting an AI.
 - **A daily reminder.** In the browser, once today’s puzzle is done, “Remind me” adds a repeating event to your own calendar that opens each day’s puzzle.
+- **A project’s map follows more of its imports.** A TypeScript settings file with `"./src/*"` and `"**/*.ts"` in it was thrown away, so most Next.js projects lost their import shortcuts and files reached through them looked unused. And in a Python repo of several projects, each project’s own packages are followed. “What uses this file” counts far more of the real users now. Thanks to Leon GyeongMan Baek.
+- **On Windows, an AI is found under any user name.** With a user folder named in Korean, Japanese, Chinese or another alphabet, an installed AI looked ready but couldn’t be started. Thanks to Leon GyeongMan Baek.
+- **Long lines wrap in the browser.** A long line of code folds onto the next line, with no sideways scrolling. Thanks to samsepi0l.
+- **Clearer words for an error.** A Python mistake gets Python’s explanation and a JavaScript one gets JavaScript’s, and a project whose imports fall through to a catch-all shortcut keeps its outside libraries. Thanks to samsepi0l.
 
 ## 0.3.11
 
