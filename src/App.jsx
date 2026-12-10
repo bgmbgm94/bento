@@ -13,7 +13,8 @@ import { addWord } from './progress.js';
 import { PRE, loadPrebuilt } from './prebuilt.js'; // lessons that ship already written, loaded just after the first screen
 import { SKILLS } from './skills.js';
 import { load, save } from './store.js';
-import { WEB, needsMac, setLessonFinder } from './web.js';
+import { WEB, needsMac, setLessonFinder, used } from './web.js';
+import HOW from './how-index.json';
 import { nearestBuiltins } from './findProject.js';
 
 // lessons to offer when a question matches none (the web version with no AI): a clever idea, a simulation, a classic
@@ -324,9 +325,29 @@ export default function App() {
             run: () => readIdea(i),
           }))
         : []),
+      // how a well-known project works, written by hand on the site: offered, never opened for you (a new tab)
+      ...(!settings.voice || settings.voice === 'English'
+        ? HOW.map((h) => ({
+            label: `How ${h.name} works`,
+            alt: h.repo,
+            find: `${h.name} ${h.repo} ${h.kind} ${h.find}`,
+            hint: 'explained, no AI',
+            away: true,
+            run: () => {
+              used('how-open');
+              const url = `/how/${h.slug}/`;
+              if (!window.open(url, '_blank', 'noopener')) location.href = url;
+            },
+          }))
+        : []),
     ];
     setLessonFinder(
-      (q) => nearestBuiltins(q, ready),
+      (q) => {
+        // (a lesson that opens right here before a page on the site)
+        const near = nearestBuiltins(q, ready);
+        const away = (x) => /** @type {{ away?: boolean }} */ (x).away;
+        return [...near.filter((x) => !away(x)), ...near.filter(away)];
+      },
       // (and for a question none of them is about: three that show what a lesson is, one of each kind)
       () => TRY_THESE.map((label) => ready.find((b) => b.label === label)).filter(Boolean),
     );

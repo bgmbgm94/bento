@@ -7,6 +7,7 @@ Write for learners, not for developers.
 
 - **In the browser, your projects are waiting for you.** Come back another day and the projects you took apart are at the top of Explore, each saying what has happened since: “3 changes since Tuesday”. Open one to see which files changed, read any of them as it is now, and press “Update the map” to take today’s code apart.
 - **Connecting a free AI says what will happen.** Before you’re sent to OpenRouter, the button shows the three steps: sign in, press Authorize, and you’re back here with your answer.
+- **In the browser, “how does Zustand work?” has an answer with no AI.** A question about one of the 30 projects explained on takeitapart.app offers that page, written by hand and checked against the real code.
 - **Reading a project again never leaves an empty page.** “Read it again from scratch” could, now and then, show nothing at all.
 
 ## 0.3.13

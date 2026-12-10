@@ -906,7 +906,31 @@ ${[...fixed, ...made].map((u) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${UPDA
 `,
   );
 
+  // what the browser version can offer for a question it has no AI for ("how does Git work?" → this page): the
+  // pages' names and words, small enough to ship in the app (src/how-index.json)
+  const HOW_INDEX = path.join(root, 'src/how-index.json');
+  const howIndex = `${JSON.stringify(
+    REPOS.map((r) => ({
+      slug: r.slug,
+      name: r.name,
+      repo: r.repo,
+      kind: r.kind,
+      find: [r.one, r.clever?.title, r.journey?.title, ...(r.parts || []).map((x) => x.name)]
+        .filter(Boolean)
+        .join(' '),
+    })),
+    null,
+    1,
+  )}\n`;
+
   if (MODE === '--check') {
+    if (
+      !fs.existsSync(HOW_INDEX) ||
+      fs.readFileSync(HOW_INDEX, 'utf8').replace(/\r\n/g, '\n') !== howIndex
+    ) {
+      console.log('✗ src/how-index.json is out of date.\n  Run: node scripts/build-pages.mjs');
+      process.exit(1);
+    }
     const stale = [...out].filter(
       ([file, text]) =>
         !fs.existsSync(path.join(SITE, file)) ||
@@ -934,6 +958,7 @@ ${[...fixed, ...made].map((u) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${UPDA
     console.log(`✓ the site’s ${out.size - 1} explainer pages are up to date`);
     return;
   }
+  fs.writeFileSync(HOW_INDEX, howIndex);
   for (const [file, text] of out) {
     fs.mkdirSync(path.dirname(path.join(SITE, file)), { recursive: true });
     fs.writeFileSync(path.join(SITE, file), text);

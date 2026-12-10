@@ -148,7 +148,8 @@ export default function useLessons({
         // a lesson that ships with Bento covers this question: open it now, and say it's that and not a new one
         const near =
           (mode || 'explain') === 'explain' && !options.context ? lessonsNear(question) : [];
-        if (near[0]?.exact) {
+        // (a page on the site opens in a new tab, so it waits to be chosen on the sheet)
+        if (near[0]?.exact && !near[0].away) {
           used('stand-in');
           setStandIn({ ...then, id: null, from: currentId });
           near[0].run();

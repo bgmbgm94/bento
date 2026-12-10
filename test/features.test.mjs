@@ -2408,6 +2408,44 @@ if (process.platform !== 'win32') {
   );
 }
 
+// ---------------------------------------------------------------- with no AI, "how does Redis work?" gets the site's page
+{
+  const { nearestBuiltins } = await import('../src/findProject.js');
+  const fs = await import('node:fs');
+  const HOW = JSON.parse(
+    fs.readFileSync(new URL('../src/how-index.json', import.meta.url), 'utf8'),
+  );
+  // as App.jsx offers them on the web, beside a lesson that ships with Bento
+  const list = [
+    { label: 'What is Git?', find: 'What is Git? version control commits' },
+    ...HOW.map((h) => ({
+      label: `How ${h.name} works`,
+      alt: h.repo,
+      find: `${h.name} ${h.repo} ${h.kind} ${h.find}`,
+      away: true,
+    })),
+  ];
+  const near = (q) => nearestBuiltins(q, list).map((b) => (b.exact ? '★' : '') + b.label);
+  check(
+    near('how does redis work')[0] === '★How Redis works' &&
+      near('How does React work?')[0] === '★How React works' &&
+      near('explain sqlite to me')[0] === '★How SQLite works',
+    'no AI: a question about a project the site explains offers that page',
+    [near('how does redis work'), near('explain sqlite to me')],
+  );
+  check(
+    near('how does git work')[0] === '★What is Git?' &&
+      near('how does git work').includes('How Git works'),
+    'no AI: a lesson that ships with Bento still comes first, and the page is beside it',
+    near('how does git work'),
+  );
+  check(
+    !near('how does the internet work').length && !near('what is a for loop').length,
+    'no AI: the pages aren’t offered for a question none of them is about',
+    [near('how does the internet work'), near('what is a for loop')],
+  );
+}
+
 // ---------------------------------------------------------------- the daily puzzle's reminder
 {
   const D = await import('../src/daily.js');

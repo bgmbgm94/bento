@@ -1,0 +1,212 @@
+[
+ {
+  "slug": "react",
+  "name": "React",
+  "repo": "facebook/react",
+  "kind": "JavaScript library for building screens",
+  "find": "You describe what the screen should look like. React works out the smallest set of changes to make it so. Rendering can be paused You call setCount(1) Your components The reconciler The scheduler The DOM renderer"
+ },
+ {
+  "slug": "express",
+  "name": "Express",
+  "repo": "expressjs/express",
+  "kind": "web framework for Node.js",
+  "find": "A request comes in and passes through a list of functions, in order, until one of them answers. The app is just a function A browser asks for GET /hello The app The router The request The response Views"
+ },
+ {
+  "slug": "flask",
+  "name": "Flask",
+  "repo": "pallets/flask",
+  "kind": "web framework for Python",
+  "find": "You write a function for each address. Flask finds the right one for a request, calls it, and turns what it returns into a response. A global that is different for everyone A browser asks for /hello The app Routing The context The globals Templates Sessions"
+ },
+ {
+  "slug": "redis",
+  "name": "Redis",
+  "repo": "redis/redis",
+  "kind": "in-memory data store",
+  "find": "One big dictionary held in memory, answered by a single loop that takes one command at a time. Growing the table without stopping A client sends SET name lin The event loop Networking The server The keyspace The data types Persistence"
+ },
+ {
+  "slug": "nanogpt",
+  "name": "nanoGPT",
+  "repo": "karpathy/nanoGPT",
+  "kind": "small GPT you can train yourself",
+  "find": "Text becomes numbers, a model learns to guess the next number, and guessing again and again writes new text. It is never allowed to look ahead Training on Shakespeare, then asking it to write Prepare The model Training Sampling Configs"
+ },
+ {
+  "slug": "micrograd",
+  "name": "micrograd",
+  "repo": "karpathy/micrograd",
+  "kind": "tiny engine for training neural networks",
+  "find": "Every number remembers how it was made, so the answer can be traced back to say how much each input mattered. Each operation carries its own way back You compute c = a * b + a, then call c.backward() Value The operations backward() The network"
+ },
+ {
+  "slug": "sqlite",
+  "name": "SQLite",
+  "repo": "sqlite/sqlite",
+  "kind": "database in a single file",
+  "find": "Your SQL is compiled into a small program, and a tiny virtual machine runs it against one file on disk. Every query becomes a program SELECT name FROM users WHERE id = 7 Tokenizer Parser Planner Virtual machine B-tree Pager"
+ },
+ {
+  "slug": "fastapi",
+  "name": "FastAPI",
+  "repo": "fastapi/fastapi",
+  "kind": "web framework for Python APIs",
+  "find": "You write a function with type hints. FastAPI reads the hints to check the request, convert the values and write the docs. One source of truth GET /items/7?q=tea reaches read_item(item_id: int, q: str) The app Routing Dependencies Parameters The docs"
+ },
+ {
+  "slug": "vue",
+  "name": "Vue",
+  "repo": "vuejs/core",
+  "kind": "JavaScript framework for building screens",
+  "find": "Vue notices which data each part of the screen reads, so when that data changes it knows exactly what to redraw. It tracks what you read A button runs count.value++ Reactivity The compiler The renderer The DOM layer Single-file components"
+ },
+ {
+  "slug": "requests",
+  "name": "Requests",
+  "repo": "psf/requests",
+  "kind": "Python library for calling the web",
+  "find": "One friendly line, requests.get(url), on top of the fiddly work of opening connections and speaking HTTP. Adapters, chosen by how the address starts requests.get(\"https://example.com\") The API The session Request and response Adapters Auth and cookies"
+ },
+ {
+  "slug": "redux",
+  "name": "Redux",
+  "repo": "reduxjs/redux",
+  "kind": "state container for JavaScript apps",
+  "find": "All of an app’s state lives in one place, and the only way to change it is to describe what happened. The whole trick fits in one line dispatch({ type: \"todo/added\", text: \"tea\" }) The store Reducers Middleware Compose"
+ },
+ {
+  "slug": "git",
+  "name": "Git",
+  "repo": "git/git",
+  "kind": "version control system",
+  "find": "Every version of every file is stored under a name made from its own contents, and a commit is a small note pointing at a whole snapshot. The name is the contents git add notes.txt, then git commit The command The object store The index Refs Packfiles Diff and merge"
+ },
+ {
+  "slug": "preact",
+  "name": "Preact",
+  "repo": "preactjs/preact",
+  "kind": "small JavaScript library for building screens",
+  "find": "The same idea as React, in a few kilobytes: you describe the screen, and Preact changes only what is different. One listener per event, however often you re-render you press a button that calls setCount(1) Descriptions Render The diff Components Hooks"
+ },
+ {
+  "slug": "zustand",
+  "name": "Zustand",
+  "repo": "pmndrs/zustand",
+  "kind": "state management for React",
+  "find": "A store is a value, a way to change it, and a list of who wants to know. The whole core is about a hundred lines. React already had the hard part set({ count: 1 }) The store The React hook Middleware Persist"
+ },
+ {
+  "slug": "axios",
+  "name": "Axios",
+  "repo": "axios/axios",
+  "kind": "HTTP client for JavaScript",
+  "find": "One way to make web requests that works the same in a browser and in Node, with hooks before and after every request. The whole request is one chain of promises axios.post(\"/orders\", { tea: 1 }) The instance Interceptors The request Dispatch Adapters"
+ },
+ {
+  "slug": "htmx",
+  "name": "htmx",
+  "repo": "bigskysoftware/htmx",
+  "kind": "JavaScript library that extends HTML",
+  "find": "Any element can ask the server for a piece of HTML and put it into the page. You write attributes, not JavaScript. A short pause that makes CSS transitions work a click on <button hx-get=\"/more\" hx-target=\"#list\"> Finding attributes Triggers The request The swap Events"
+ },
+ {
+  "slug": "leveldb",
+  "name": "LevelDB",
+  "repo": "google/leveldb",
+  "kind": "key-value storage library",
+  "find": "A store for keys and values that makes writing fast by never changing a file: it only adds, and tidies up later. A sorted list that needs no rebalancing db->Put(\"name\", \"Ada\"), then db->Get(\"name\") The log The memtable Table files Levels Compaction"
+ },
+ {
+  "slug": "raft",
+  "name": "etcd’s Raft",
+  "repo": "etcd-io/raft",
+  "kind": "Go library for agreement between servers",
+  "find": "Several servers keep the same list of changes in the same order, even when some of them crash. This is the library Kubernetes’ database is built on. No network, no disk, no clock the leader stops answering The state machine The log The node Progress Storage"
+ },
+ {
+  "slug": "ollama",
+  "name": "Ollama",
+  "repo": "ollama/ollama",
+  "kind": "tool for running AI models on your own computer",
+  "find": "One program that downloads a model, starts it when you ask something, and frees the memory when you stop. A model is stored like a Docker image You type: ollama run gemma3 \"why is the sky blue?\" The command line The server The model store The scheduler Hardware discovery The runner"
+ },
+ {
+  "slug": "llama-cpp",
+  "name": "llama.cpp",
+  "repo": "ggml-org/llama.cpp",
+  "kind": "C++ engine that runs AI language models",
+  "find": "It loads a model file, turns your text into numbers, and predicts the next piece of text, again and again. The model is never really “loaded” The model writes one more word The model file The tokenizer ggml The context The sampler The server"
+ },
+ {
+  "slug": "vite",
+  "name": "Vite",
+  "repo": "vitejs/vite",
+  "kind": "dev server and build tool for web apps",
+  "find": "While you develop, it doesn’t bundle your app. The browser asks for each file, and Vite prepares only that file, when asked. A file that didn’t change costs almost nothing The page loads, then you save Button.jsx The dev server The plugin container The module graph The dependency optimizer The client The build"
+ },
+ {
+  "slug": "django",
+  "name": "Django",
+  "repo": "django/django",
+  "kind": "Python web framework",
+  "find": "A request comes in, its address picks one of your Python functions, and that function usually reads the database and fills in a page. A query that hasn’t run yet Someone opens /articles/42/ The handler Middleware The URL resolver Views The ORM Templates"
+ },
+ {
+  "slug": "ripgrep",
+  "name": "ripgrep",
+  "repo": "BurntSushi/ripgrep",
+  "kind": "command-line search tool",
+  "find": "It searches every file in a folder for a pattern, skips what Git ignores, and uses all your processor’s cores to do it. Look for plain text first You run: rg \"TODO|FIXME\" The program The walker The matcher The searcher The printer"
+ },
+ {
+  "slug": "esbuild",
+  "name": "esbuild",
+  "repo": "evanw/esbuild",
+  "kind": "JavaScript bundler",
+  "find": "It reads your starting file, follows every import, and writes everything out again as a few small files, very fast. Walk the whole tree only three times You run: esbuild app.js --bundle The command The resolver The parser The bundler The linker The printer"
+ },
+ {
+  "slug": "svelte",
+  "name": "Svelte",
+  "repo": "sveltejs/svelte",
+  "kind": "compiler for building web interfaces",
+  "find": "You write components. A compiler turns each one into plain JavaScript that builds the page and then updates exactly the spots that depend on what changed. It finds out what depends on what by watching You click a button that runs count += 1 The parser The analyzer The transformer The reactivity runtime The DOM helpers"
+ },
+ {
+  "slug": "tailwindcss",
+  "name": "Tailwind CSS",
+  "repo": "tailwindlabs/tailwindcss",
+  "kind": "CSS framework",
+  "find": "You write small class names in your markup. Tailwind scans your files for them and generates only the CSS those names need. It never understands your code You add class=\"md:hover:bg-blue-500\" and save The scanner The theme The candidate parser Utilities and variants The compiler The integrations"
+ },
+ {
+  "slug": "curl",
+  "name": "curl",
+  "repo": "curl/curl",
+  "kind": "command-line tool and library for transferring data",
+  "find": "Give it a URL. It finds the server, opens a connection, speaks the right protocol, and hands you what comes back. One at a time is built on many at once You run: curl https://example.com The tool libcurl The multi engine Connection filters TLS The connection pool"
+ },
+ {
+  "slug": "bitcoin",
+  "name": "Bitcoin Core",
+  "repo": "bitcoin/bitcoin",
+  "kind": "the reference Bitcoin node",
+  "find": "A program that keeps its own full copy of the ledger, checks every transaction and block itself, and passes on only what passes. It remembers coins, not balances A transaction arrives from another node The network Message handling Validation The coins The mempool The script interpreter"
+ },
+ {
+  "slug": "nodejs",
+  "name": "Node.js",
+  "repo": "nodejs/node",
+  "kind": "JavaScript runtime",
+  "find": "It runs JavaScript outside a browser. One thread runs your code, and slow work like files and the network happens elsewhere and reports back. Your file is secretly a function Your code calls fs.readFile(\"notes.txt\", callback) V8 libuv The standard library The bindings The module loader"
+ },
+ {
+  "slug": "nextjs",
+  "name": "Next.js",
+  "repo": "vercel/next.js",
+  "kind": "React framework for whole web apps",
+  "find": "Folders become pages. Components run on the server first and send finished HTML, and the browser takes over from there. A page is a tree, and only the changed branch is replaced Someone opens /blog/hello The router server The server The app renderer The client router The build Turbopack"
+ }
+]
