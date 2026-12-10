@@ -247,9 +247,30 @@ export default function WebBar() {
                 disabled={!!going}
               >
                 <b>Use a free one here</b>
-                <span>
-                  Sign in to OpenRouter. Up to 50 free requests a day, and it works on this device
-                  alone.
+                <span>Free on OpenRouter, up to 50 requests a day. It takes about a minute.</span>
+                {/* what happens next, before you're sent away: most people who left did it on OpenRouter's page */}
+                <span className="wst-steps">
+                  <span>
+                    <i>1</i>
+                    Sign in
+                    <em>Google or GitHub works</em>
+                  </span>
+                  <span>
+                    <i>2</i>
+                    Press Authorize
+                    <em>lets this browser ask</em>
+                  </span>
+                  <span>
+                    <i>3</i>
+                    Back here
+                    <em>
+                      {ask.then?.q
+                        ? 'your answer opens'
+                        : ask.then?.repo
+                          ? 'your project opens'
+                          : 'ready to ask'}
+                    </em>
+                  </span>
                 </span>
               </button>
             )}

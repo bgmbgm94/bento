@@ -613,6 +613,10 @@ for (const { label, type, device, launch = {} } of browsers) {
       // nothing Bento has is about that: under "bring an AI" there are still lessons to open
       if ((await page.locator('.web-sheet .wst-opt.ready').count()) < 2)
         throw new Error('nothing to open on the sheet');
+      // it says what will happen before sending you to OpenRouter, ending with what you asked for
+      const steps = await page.locator('.wst-opt.main .wst-steps').innerText();
+      if (!/Sign in/.test(steps) || !/Authorize/.test(steps) || !/your answer opens/.test(steps))
+        throw new Error(`the steps say: ${steps}`);
       await press('.wst-opt.main');
       await page.locator('#content').getByText('It works.').first().waitFor({ timeout: 20000 });
       const { auth } = asked.find((x) => x.auth);
