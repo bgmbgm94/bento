@@ -14,6 +14,7 @@ import {
 import { LANGS, BY_ID, CATS } from '../atlas/catalog.js';
 import { t } from '../i18n.js';
 import PhoneAtlas, { PHONE_SECTIONS } from './AtlasPhone.jsx';
+import Changed from './atlas/Changed.jsx';
 import { onTop } from './atlas/phone/kit.jsx';
 import BigPicture, { fallbackFlow } from './BigPicture.jsx';
 import Brand from './Brand.jsx';
@@ -86,6 +87,8 @@ export default function Atlas({
   onOpenUrl,
   onRetry,
   modelLabel,
+  news,
+  onNewsDone,
 }) {
   const facts = atlas.facts;
   const narration = atlas.narr;
@@ -211,7 +214,8 @@ export default function Atlas({
   // once the project is on screen it stays there: a featured one shows at once and its code downloads afterwards,
   // and that download's progress used to bring the steps back over it for a second
   const shown = useRef(false);
-  const holding = !shown.current && hold && (!facts || worked.current);
+  // (no facts is always the loading screen: reading a project again can take them away from a page already shown)
+  const holding = !facts || (!shown.current && hold && worked.current);
   if (facts && !holding) shown.current = true;
   useEffect(() => {
     if (!facts || !holding) return;
@@ -507,6 +511,15 @@ export default function Atlas({
       )}
 
       <PlainCard atlas={atlas} onExplain={onRetry} />
+      {news?.n > 0 && atlas.src?.full && (
+        <Changed
+          full={atlas.src.full}
+          news={news}
+          onOpen={openFile}
+          onUpdate={onRefresh}
+          onClose={onNewsDone}
+        />
+      )}
 
       {phone ? (
         // a phone: the app for anyone first, then the technical side, then the code (AtlasPhone.jsx)

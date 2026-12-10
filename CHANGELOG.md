@@ -3,6 +3,11 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
+## Unreleased
+
+- **In the browser, your projects are waiting for you.** Come back another day and the projects you took apart are at the top of Explore, each saying what has happened since: “3 changes since Tuesday”. Open one to see which files changed, read any of them as it is now, and press “Update the map” to take today’s code apart.
+- **Reading a project again never leaves an empty page.** “Read it again from scratch” could, now and then, show nothing at all.
+
 ## 0.3.13
 
 - **A big project’s map counts every file.** A repo’s own shared packages (`@acme/ui` in a workspace) are followed into the repo and no longer listed as outside libraries. And in a project bigger than the map’s sample, every other code file’s imports are read too, so “used by” and “files could feel it” count the whole project. On one large open-source monorepo, the most-used file went from 83 known users to 544.

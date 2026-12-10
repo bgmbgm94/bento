@@ -766,3 +766,125 @@ body.showing .drawer[aria-label='File'] {
     animation: none;
   }
 }
+
+/* the start screen: the projects you took apart before, and whether they've changed (ui/WebStart.jsx) */
+.wst-yours {
+  margin-top: 22px;
+  text-align: left;
+}
+.wst-yours .wst-known {
+  margin-top: 8px;
+}
+.wst-yours .has-news {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.wst-yours .has-news span {
+  color: var(--accent-ink);
+  font-weight: 550;
+}
+.wst-yours b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* a project you came back to: what changed since (ui/atlas/Changed.jsx) */
+.chg {
+  margin: 14px 24px 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.app.phone .chg {
+  margin: 8px 16px 0;
+}
+.chg-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chg-h {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+}
+.chg-h b {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+}
+.chg-h em {
+  display: block;
+  font-style: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chg .btn {
+  flex: none;
+}
+.chg-x {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px -8px -6px;
+  font-size: 22px;
+  color: var(--ink-3);
+}
+.chg-files {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+}
+.app.phone .chg-files {
+  grid-template-columns: minmax(0, 1fr);
+}
+.chg-files button {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  border-radius: 8px;
+}
+.app.phone .chg-files button {
+  min-height: 44px;
+}
+.chg-files button:not(:disabled):hover span {
+  text-decoration: underline;
+}
+.chg-files span {
+  min-width: 0;
+  font: 13px var(--mono);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chg-files button:disabled span {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.chg-k {
+  flex: none;
+  width: 66px;
+  font: 600 12px var(--sans);
+  font-style: normal;
+  color: var(--ink-3);
+}
+.chg-k.is-new {
+  color: var(--accent-ink);
+}
+.chg-more {
+  font-weight: 550;
+  color: var(--ink-2);
+  text-decoration: underline;
+}

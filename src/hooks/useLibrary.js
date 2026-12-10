@@ -152,16 +152,16 @@ export default function useLibrary({
   };
   /**
    * @param {any} src what to open: { kind: 'github', full } or { kind: 'local', root, name }
-   * @param {{ quiet?: boolean, big?: boolean }} [opts]
+   * @param {{ quiet?: boolean, big?: boolean, fresh?: boolean }} [opts] fresh: read it again, whatever is already open
    */
-  const openAtlas = async (src, { quiet, big } = {}) => {
+  const openAtlas = async (src, { quiet, big, fresh } = {}) => {
     const key = src.kind === 'github' ? src.full : `local:${src.root}`;
     const name = src.kind === 'github' ? src.full : src.name;
     if (!quiet) {
       setAtlasKey(key);
       setViewRaw('atlas');
     }
-    const have = atlasRef.current[key];
+    const have = fresh ? null : atlasRef.current[key];
     if (have?.facts) {
       setProjectRaw(asProject(have));
       if (!quiet && have.status === 'done-quiet') narrate(key);
@@ -435,7 +435,9 @@ export default function useLibrary({
       atlasRef.current = next;
       return next;
     });
-    setTimeout(() => openAtlas(src, opts), 0);
+    // fresh: the old copy may still be in atlasRef when this runs (the screen hasn't always drawn again yet), and
+    // finding it there would do nothing and leave an empty page
+    setTimeout(() => openAtlas(src, { ...opts, fresh: true }), 0);
   };
 
   return {

@@ -2,6 +2,7 @@
 // popular projects, and see the projects you opened before.
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
+import Yours, { yoursOf } from './Yours.jsx';
 import { TOUCH } from '../platform.js';
 import { t, tx } from '../i18n.js';
 import { WEB } from '../web.js';
@@ -68,6 +69,7 @@ export default function Explore({
   onCompare,
   onOpenSite,
   onOpenRepo,
+  onOpenYours,
   onOpenFolder,
   projects,
   onOpenProject,
@@ -141,6 +143,7 @@ export default function Explore({
               {t('See what every part does and how it all fits together, down to the code.')}
             </p>
             {daily}
+            <Yours projects={yoursOf(projects)} onOpen={onOpenYours || onOpenRepo} />
             {/* (on the web, where to start: three apps that open instantly, the first one lit) */}
             <div className="ex-start">
               <div className="mini-h">{t('Start here · these open instantly')}</div>

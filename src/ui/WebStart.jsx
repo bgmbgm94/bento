@@ -5,6 +5,7 @@ import { bestBuiltin, projectNames, namesALesson } from '../findProject.js';
 import { t } from '../i18n.js';
 import { DOWNLOAD, needsMac } from '../web.js';
 import { parseBlob, parseRepo, parseSite } from './Explore.jsx';
+import Yours, { yoursOf } from './Yours.jsx';
 
 // projects you know, to open with one press
 const KNOWN = [
@@ -24,8 +25,12 @@ export default function WebStart({
   onOpenAt,
   onOpenRepo,
   onOpenSite,
+  onOpenYours,
   onShow,
+  projects = [],
 }) {
+  const yours = yoursOf(projects);
+  const known = KNOWN.filter(([full]) => !yours.some((p) => p.full === full));
   const [text, setText] = useState('');
   const box = useRef(null);
   const value = text.trim();
@@ -74,8 +79,9 @@ export default function WebStart({
             {repo ? t('Open') : t('Go')}
           </button>
         </form>
+        <Yours projects={yours} onOpen={onOpenYours || onOpenRepo} />
         <div className="wst-known">
-          {KNOWN.map(([full, name]) => (
+          {known.map(([full, name]) => (
             <button key={full} onClick={() => onOpenRepo(full)}>
               <b>{t(name)}</b>
               <span>{full}</span>

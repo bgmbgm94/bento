@@ -878,4 +878,49 @@ fs.rmSync(root, { recursive: true, force: true });
     [imports, page.ext],
   );
 }
+{
+  // coming back to a project on the web version: what changed since its map was made
+  const { dayWord, sumUp, filesOf } = await import('../src/web/changes.js');
+  const now = new Date(2026, 11, 10, 9, 0).getTime(); // a Thursday morning
+  const day = 86_400_000;
+  check(
+    'a map’s day is said the way you’d say it: earlier today, yesterday, a weekday, then a date',
+    dayWord(now - 3_600_000, now) === 'earlier today' &&
+      dayWord(now - 10 * 3_600_000, now) === 'yesterday' &&
+      dayWord(now - 2 * day, now) === 'Tuesday' &&
+      dayWord(now - 9 * day, now) === 'Dec 1',
+    [dayWord(now - 10 * 3_600_000, now), dayWord(now - 2 * day, now), dayWord(now - 9 * day, now)],
+  );
+  const sum = sumUp([
+    {
+      sha: 'c',
+      commit: { message: 'Fix the cart total\n\nlonger words' },
+      parents: [{ sha: 'b' }],
+    },
+    { sha: 'b', commit: { message: 'Add coupons' }, parents: [{ sha: 'a' }] },
+  ]);
+  check(
+    'new commits are counted, the newest one is quoted, and files are compared from just before the oldest',
+    sum.n === 2 && !sum.more && sum.base === 'a' && sum.says === 'Fix the cart total',
+    sum,
+  );
+  check(
+    'no commits is nothing new, and an error page is "don’t know"',
+    sumUp([]).n === 0 && sumUp({ message: 'rate limit' }) === null,
+  );
+  const files = filesOf({
+    files: [
+      { filename: 'old.js', status: 'removed', additions: 0, deletions: 90 },
+      { filename: 'src/cart.js', status: 'modified', additions: 4, deletions: 1 },
+      { filename: 'src/big.js', status: 'modified', additions: 40, deletions: 10 },
+      { filename: 'src/coupons.js', status: 'added', additions: 30, deletions: 0 },
+    ],
+  });
+  check(
+    'changed files: new ones first, then the most changed, and removed ones last',
+    files.map((f) => `${f.kind} ${f.p}`).join() ===
+      'new src/coupons.js,changed src/big.js,changed src/cart.js,gone old.js',
+    files,
+  );
+}
 process.exit(fail ? 1 : 0);

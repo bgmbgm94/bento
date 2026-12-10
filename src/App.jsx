@@ -114,6 +114,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- looks again only when AI is turned off or on
   }, [settings.noAI]);
   const [repos, setRepos] = useState(null);
+  const [repoNews, setRepoNews] = useState({}); // the web version: what changed in a project since you last took it apart
   const [project, setProjectRaw] = useState(null);
   useT(); // re-render when the interface's own words arrive in your language
   const [playTab, setPlayTab] = useState('sql');
@@ -359,6 +360,11 @@ export default function App() {
       return { ...p, rounds: { ...(p.rounds || {}), [round.id]: { ...r, ...change(r) } } };
     });
   // takeitapart.app/try: back from connecting an AI, or opened from a shared link
+  // (the web version) a project you came back to opens with what has changed in it since
+  const openYours = (full, n) => {
+    setRepoNews((m) => ({ ...m, [full]: n }));
+    openRepo(full);
+  };
   const webNotice = useWebStart({
     askLesson,
     openRepo,
@@ -799,7 +805,9 @@ export default function App() {
             onOpenAt={openRepoAt}
             onOpenRepo={openRepo}
             onOpenSite={openSite}
+            onOpenYours={openYours}
             onShow={() => setShow(true)}
+            projects={projects}
           />
         )}
         {view === 'home' && !WEB && (
@@ -1062,6 +1070,7 @@ export default function App() {
             onOpenSite={openSite}
             onCompare={() => openCompare()}
             onOpenRepo={openRepo}
+            onOpenYours={openYours}
             onOpenFolder={openFolderAtlas}
             projects={projects}
             onOpenProject={openProject}
@@ -1086,6 +1095,8 @@ export default function App() {
               narrate,
               reopenAtlas,
               openCompare,
+              news: repoNews[atlasKey] || null,
+              onNewsDone: () => setRepoNews((m) => ({ ...m, [atlasKey]: null })),
               pendingFile,
               phone,
               providers,

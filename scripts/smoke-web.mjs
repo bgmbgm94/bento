@@ -139,6 +139,22 @@ for (const { label, type, device, launch = {} } of browsers) {
           tree: Object.entries(FILES).map(([p, x]) => ({ path: p, type: 'blob', size: x.length })),
         }),
       );
+    if (/\/commits\?since=/.test(url))
+      return route.fulfill(
+        json([
+          { sha: 'c', commit: { message: 'Add subtract' }, parents: [{ sha: 'b' }] },
+          { sha: 'b', commit: { message: 'Tidy add' }, parents: [{ sha: 'a' }] },
+        ]),
+      );
+    if (/\/compare\/a\.\.\.HEAD/.test(url))
+      return route.fulfill(
+        json({
+          files: [
+            { filename: 'src/add.js', status: 'modified', additions: 2, deletions: 1 },
+            { filename: 'src/old.js', status: 'removed', additions: 0, deletions: 9 },
+          ],
+        }),
+      );
     if (/\/repos\//.test(url))
       return route.fulfill(
         json({ full_name: 'me/tiny', description: 'A tiny app', stargazers_count: 3, owner: {} }),
@@ -648,6 +664,45 @@ for (const { label, type, device, launch = {} } of browsers) {
     await noSheet();
     if (!(await page.locator('.aq-plain').count())) throw new Error('it doesn’t say no AI read it');
   });
+
+  await step(
+    'coming back days later: your project is on top, saying what changed in it',
+    async () => {
+      // the projects in this browser were last opened two days ago
+      await page.evaluate(() => {
+        const list = JSON.parse(localStorage.getItem('bento.projects') || '[]');
+        const then = Date.now() - 2 * 86400000;
+        localStorage.setItem(
+          'bento.projects',
+          JSON.stringify(list.map((p) => ({ ...p, at: then }))),
+        );
+      });
+      await page.goto(`${base}/try/`);
+      const card = page.locator('.wst-yours .has-news').first();
+      await card.waitFor({ timeout: 15000 });
+      const said = await card.innerText();
+      if (!/2 changes since/.test(said)) throw new Error(`the card says: ${said}`);
+      await press('.wst-yours .has-news');
+      await page.locator('.chg-files button').first().waitFor({ timeout: 15000 });
+      const strip = await page.locator('.chg').innerText();
+      if (
+        !/2 changes since/.test(strip) ||
+        !/Add subtract/.test(strip) ||
+        !/src\/add\.js/.test(strip)
+      )
+        throw new Error(`the strip says: ${strip}`);
+      if (!(await page.locator('.chg-files button:disabled').count()))
+        throw new Error('a file that is gone can still be pressed');
+      await press('.chg-files button');
+      await page.getByText('export const add').first().waitFor({ timeout: 15000 });
+      await press('.dr-x');
+      await page.locator('.drawer-veil').waitFor({ state: 'detached' });
+      await press('.chg .btn');
+      await page.locator('.chg').waitFor({ state: 'detached', timeout: 15000 });
+      await page.locator('.plain-card').waitFor({ timeout: 15000 });
+      return said.replace(/\s+/g, ' ');
+    },
+  );
 
   await step('/try opens again', async () => {
     await page.goto(`${base}/try/`);

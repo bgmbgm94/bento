@@ -1,0 +1,62 @@
+// The web version, for someone coming back: the projects you took apart before, newest first, each saying what has
+// happened to it since. On Explore (where the web version opens) and on Learn.
+import { useEffect, useState } from 'react';
+import { t } from '../i18n.js';
+import { used } from '../web.js';
+import { dayWord, newsOf } from '../web/changes.js';
+
+/** the ones to show: yours from GitHub, newest first @param {any[]} projects */
+export const yoursOf = (projects) =>
+  (projects || []).filter((p) => p.kind === 'github' && p.full && p.at).slice(0, 3);
+
+/** "3 changes since Tuesday", for a project that moved on while you were away @param {{ n: number, more?: boolean }} news @param {number} at */
+export const newsLine = (news, at) =>
+  `${news.more ? `${news.n}+` : news.n} ${news.n === 1 ? 'change' : 'changes'} since ${dayWord(at)}`;
+
+// Only the newest two are asked about (GitHub allows a browser 60 questions an hour).
+export default function Yours({ projects, onOpen }) {
+  const [news, setNews] = useState({});
+  const names = projects.map((p) => p.full).join(' ');
+  useEffect(() => {
+    let live = true;
+    if (projects.length) used('yours-shown');
+    projects.slice(0, 2).forEach(async (p) => {
+      const n = await newsOf(p.full, p.at);
+      if (live && n) setNews((m) => ({ ...m, [p.full]: n }));
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- asked once per list of projects
+  }, [names]);
+  if (!projects.length) return null;
+  return (
+    <div className="wst-yours">
+      <div className="mini-h">{t('Your projects')}</div>
+      <div className="wst-known">
+        {projects.map((p) => {
+          const n = news[p.full];
+          return (
+            <button
+              key={p.full}
+              className={n?.n ? 'has-news' : ''}
+              onClick={() => {
+                used(n?.n ? 'yours-news-open' : 'yours-open');
+                onOpen(p.full, n?.n ? n : null);
+              }}
+            >
+              <b>{p.full.split('/')[1]}</b>
+              <span>
+                {n?.n
+                  ? newsLine(n, p.at)
+                  : n
+                    ? `${t('Nothing new since')} ${dayWord(p.at)}`
+                    : `${t('Opened')} ${dayWord(p.at)}`}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -24,6 +24,8 @@ export default function AtlasScreen({
   buildContext,
   makePath,
   narrate,
+  news,
+  onNewsDone,
   reopenAtlas,
   openCompare,
   pendingFile,
@@ -138,7 +140,10 @@ export default function AtlasScreen({
           lang: lessonLanguage(atlas.facts),
         })
       }
+      news={news}
+      onNewsDone={onNewsDone}
       onRefresh={async () => {
+        onNewsDone?.();
         if (atlas.src.kind === 'github') await api.atlasRefresh(atlas.src.full);
         else await api.cachePut(atlas.key, null);
         reopenAtlas(
