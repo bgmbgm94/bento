@@ -3,7 +3,7 @@
 Each version's section becomes its GitHub release notes, which is what "What's new" in the sidebar opens.
 Write for learners, not for developers.
 
-## Unreleased
+## 0.3.13
 
 - **A big project’s map counts every file.** A repo’s own shared packages (`@acme/ui` in a workspace) are followed into the repo and no longer listed as outside libraries. And in a project bigger than the map’s sample, every other code file’s imports are read too, so “used by” and “files could feel it” count the whole project. On one large open-source monorepo, the most-used file went from 83 known users to 544.
 - **Each app in a repo is read by its own rules.** In a repo of several projects, an app’s own `tsconfig.json` or `jsconfig.json` says what `@/…` means for its files (including paths it gets from a file it extends), and every Go service’s `go.mod` is read, not only one at the top.
