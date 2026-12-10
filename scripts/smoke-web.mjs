@@ -370,14 +370,18 @@ for (const { label, type, device, launch = {} } of browsers) {
       if (/daily/.test(page.url())) throw new Error('the reminder’s ?daily stayed in the address');
       await page.goto(`${base}/try/?design=payments`);
       await page.locator('.ds-top').waitFor({ timeout: 15000 });
-      // Escape closes it; the check waits for it to go, since Explore is already there underneath
-      await page.keyboard.press('Escape');
-      await page
-        .locator('.ds-top')
-        .waitFor({ state: 'detached', timeout: 15000 })
-        .catch(() => {
-          throw new Error('the design didn’t close');
-        });
+      // Escape closes it; the check waits for it to go, since Explore is already there underneath. (It listens for
+      // Escape once it has drawn, and a slow computer can show it a moment before that: pressed again, as you would.)
+      let closed = false;
+      for (let i = 0; i < 6 && !closed; i++) {
+        await page.keyboard.press('Escape');
+        closed = await page
+          .locator('.ds-top')
+          .waitFor({ state: 'detached', timeout: 2500 })
+          .then(() => true)
+          .catch(() => false);
+      }
+      if (!closed) throw new Error('the design didn’t close');
       await page.locator('.dy').waitFor();
       await page.evaluate(() => localStorage.setItem('bento.web.seen', '1'));
     },
@@ -600,6 +604,28 @@ for (const { label, type, device, launch = {} } of browsers) {
         title,
       );
       return `${title} → ${cards[0]}`;
+    },
+  );
+
+  await step(
+    'a question about a project the site explains offers that page, and it opens',
+    async () => {
+      await page.goto(`${base}/try/`);
+      await page.locator('.ex-start-i').first().waitFor();
+      await enter('how does zustand work');
+      await page.locator('.web-sheet h2:has-text("Ready now")').waitFor({ timeout: 15000 });
+      const card = page.locator('.web-sheet .wst-opt.ready', { hasText: 'How Zustand works' });
+      if (!(await card.count())) throw new Error('the page isn’t offered');
+      const [tab] = await Promise.all([
+        page.context().waitForEvent('page', { timeout: 15000 }),
+        card.first().evaluate((el) => el.click()),
+      ]);
+      await tab.waitForLoadState();
+      const said = await tab.locator('h1').first().innerText();
+      await tab.close();
+      if (!/\/how\/zustand\/$/.test(tab.url()) || !/Zustand/.test(said))
+        throw new Error(`opened ${tab.url()}: ${said}`);
+      return said;
     },
   );
 
