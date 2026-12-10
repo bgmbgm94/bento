@@ -700,6 +700,8 @@ for (const { label, type, device, launch = {} } of browsers) {
       await press('.chg .btn');
       await page.locator('.chg').waitFor({ state: 'detached', timeout: 15000 });
       await page.locator('.plain-card').waitFor({ timeout: 15000 });
+      // (nothing still downloading when the next step leaves the page: WebKit reports a download cut short as an error)
+      await page.waitForLoadState('networkidle');
       return said.replace(/\s+/g, ' ');
     },
   );
