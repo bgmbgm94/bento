@@ -37,5 +37,6 @@ Those tools write documentation or draw diagrams of a codebase for developers wh
 - Website: https://takeitapart.app
 - Try it in the browser: https://takeitapart.app/try
 - Source code: https://github.com/lhz56/bento
+- Hacker News (front page, December 2026): https://news.ycombinator.com/item?id=50796407
 - Product Hunt: https://www.producthunt.com/products/bento-11
 - "Explore in Bento" badge for a README: https://takeitapart.app/badge/

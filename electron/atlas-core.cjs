@@ -710,12 +710,15 @@ function pickFiles(all, max = 3000, own = ownCodeOf(all)) {
     filePath.split('/').length * 0.05;
   // the project's own code (not tests, docs, settings or copied-in code) is what a reading is for
   const isOwn = (p) => rank(p) < 1;
-  // (and a workspace's own packages' package.json files, which say what each package is called)
+  // (and each project's own package.json, tsconfig and go.mod in a repo of several: they say what it's called and
+  // what its imports mean)
   const keep = new Set(
     cands
       .filter(
         (p) =>
-          ALWAYS.test(p) || (MONO.test(p.split('/')[0]) && /^[^/]+\/[^/]+\/package\.json$/.test(p)),
+          ALWAYS.test(p) ||
+          (MONO.test(p.split('/')[0]) &&
+            /^[^/]+\/[^/]+\/(package\.json|tsconfig\.json|jsconfig\.json|go\.mod)$/.test(p)),
       )
       .slice(0, Math.floor(max / 10)),
   );
@@ -791,20 +794,49 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
     files.push(file);
   }
 
-  // tsconfig paths ("@/*": ["./src/*"])
-  const aliases = [];
-  for (const tc of ['tsconfig.json', 'jsconfig.json']) {
-    const j = set.has(tc) && jsonLoose(read(tc) || '');
+  // tsconfig paths ("@/*": ["./src/*"]), read the way TypeScript does: from baseUrl when there is one, otherwise
+  // from the folder of the file that lists them, which may be one this file extends (./tsconfig.base.json)
+  /** @param {string} tc a tsconfig's path @returns {[string, string][]} */
+  const aliasesIn = (tc) => {
+    /** @type {[string, string][]} */
+    const out = [];
+    const dir = posix.dirname(tc) === '.' ? '' : posix.dirname(tc);
+    let j = jsonLoose(read(tc) || '');
+    let at = dir;
+    if (!j?.compilerOptions?.paths && typeof j?.extends === 'string' && j.extends.startsWith('.')) {
+      const base = [j.extends, `${j.extends}.json`]
+        .map((x) => posix.join(dir, x))
+        .find((x) => set.has(x));
+      const parent = base && jsonLoose(read(base) || '');
+      if (parent?.compilerOptions?.paths) {
+        j = parent;
+        at = posix.dirname(base) === '.' ? '' : posix.dirname(base);
+      }
+    }
     const ps = j?.compilerOptions?.paths || {};
-    const baseUrl = (j?.compilerOptions?.baseUrl || '.').replace(/^\.\/?/, '');
+    const baseUrl = posix.join(at, (j?.compilerOptions?.baseUrl || '.').replace(/^\.\/?/, ''));
     for (const [k, v] of Object.entries(ps)) {
       const from = k.replace(/\*$/, '');
       const to = String(v?.[0] || '')
         .replace(/^\.\//, '')
         .replace(/\*$/, '');
-      aliases.push([from, posix.join(baseUrl, to)]);
+      out.push([from, posix.join(baseUrl === '.' ? '' : baseUrl, to)]);
     }
+    return out;
+  };
+  const aliases = [];
+  for (const tc of ['tsconfig.json', 'jsconfig.json'])
+    if (set.has(tc)) aliases.push(...aliasesIn(tc));
+  // A repo of several projects: each app's own tsconfig or jsconfig (apps/web/tsconfig.json) says what "@/…" means
+  // for the files under it. Those are tried first, nearest folder first, before the top one.
+  const nested = [];
+  for (const p of all) {
+    if (!/\/(tsconfig|jsconfig)\.json$/.test(p) || p.split('/').length > 6 || skipPath(p)) continue;
+    if (TESTY.test(p) || DOCSY.test(p)) continue;
+    const list = aliasesIn(p);
+    if (list.length) nested.push({ dir: `${posix.dirname(p)}/`, list });
   }
+  nested.sort((a, b) => b.dir.length - a.dir.length);
   if (!aliases.some((a) => a[0] === '@/'))
     aliases.push(
       ['@/', set.has('src') || all.some((p) => p.startsWith('src/')) ? 'src/' : ''],
@@ -880,13 +912,21 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
     let base = null;
     let catchAll = false;
     if (spec.startsWith('.')) base = posix.join(posix.dirname(from), spec);
-    else
+    else {
+      for (const config of nested) {
+        if (!from.startsWith(config.dir)) continue;
+        for (const [a, to] of config.list) {
+          const found = a && spec.startsWith(a) && tryJs(posix.join(to, spec.slice(a.length)));
+          if (found) return found;
+        }
+      }
       for (const [a, to] of aliases)
         if (spec.startsWith(a)) {
           base = posix.join(to, spec.slice(a.length));
           catchAll = a === '';
           break;
         }
+    }
     if (base == null) return fromWorkspace(spec);
     const found = tryJs(base);
     if (found) return found;
@@ -948,8 +988,14 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
     if (PY_STD.has(top)) return { files: [], ext: null };
     return { files: [], ext: PY_ALIAS[top] || top };
   };
-  let goModule = '';
-  if (set.has('go.mod')) goModule = /^module\s+(\S+)/m.exec(read('go.mod') || '')?.[1] || '';
+  // every Go module in the repo (a go.mod at the top, or one per service: services/api/go.mod), longest name first
+  const goModules = [];
+  for (const p of all) {
+    if (!/(^|\/)go\.mod$/.test(p) || p.split('/').length > 6 || skipPath(p)) continue;
+    const name = /^module\s+(\S+)/m.exec(read(p) || '')?.[1];
+    if (name) goModules.push({ name, dir: posix.dirname(p) === '.' ? '' : posix.dirname(p) });
+  }
+  goModules.sort((a, b) => b.name.length - a.name.length);
   const dirFiles = new Map();
   for (const f of files)
     if (f.lang === 'Go') {
@@ -1006,10 +1052,12 @@ function analyzeFiles({ all, read, size = () => 0, root, name, max }) {
           ? [match[2]]
           : [...(match[1] || '').matchAll(/"([^"]+)"/g)].map((x) => x[1]);
         for (const s of specs) {
-          if (goModule && s.startsWith(goModule + '/')) {
-            const d = s.slice(goModule.length + 1);
-            const fs2 = dirFiles.get(d);
-            if (fs2?.length) imp.add(fs2[0]);
+          const mod = goModules.find((m) => s === m.name || s.startsWith(`${m.name}/`));
+          if (mod) {
+            const d = posix.join(mod.dir, s.slice(mod.name.length + 1));
+            const fs2 = dirFiles.get(d === '' ? '.' : d);
+            // (the package's first file that isn't a test stands for the package)
+            if (fs2?.length) imp.add(fs2.find((x) => !x.endsWith('_test.go')) || fs2[0]);
           } else if (s.includes('.')) ext.add(s.split('/').slice(0, 3).join('/'));
         }
       }

@@ -257,6 +257,68 @@ fs.rmSync(root, { recursive: true, force: true });
     page.ext,
   );
 }
+// a repo of several projects: each app's own tsconfig says what "@/" means there, and each Go service has its go.mod
+{
+  const { analyzeFiles } = require('../electron/atlas-core.cjs');
+  const files = {
+    'README.md': '# many',
+    'tsconfig.base.json': JSON.stringify({
+      compilerOptions: { baseUrl: '.', paths: { '#shared/*': ['shared/src/*'] } },
+    }),
+    'shared/src/dates.ts': 'export const today = 1;\n',
+    'apps/web/tsconfig.json': JSON.stringify({
+      compilerOptions: { paths: { '@/*': ['./src/*'] } },
+    }),
+    'apps/web/src/lib/api.ts': 'export const api = 1;\n',
+    'apps/web/src/page.tsx':
+      "import { api } from '@/lib/api';\nimport { today } from '#shared/dates';\n",
+    'apps/admin/tsconfig.json': JSON.stringify({
+      compilerOptions: { baseUrl: 'src', paths: { '@/*': ['*'] } },
+    }),
+    'apps/admin/src/lib/api.ts': 'export const api = 2;\n',
+    'apps/admin/src/page.tsx': "import { api } from '@/lib/api';\n",
+    'apps/blog/tsconfig.json': JSON.stringify({ extends: '../../tsconfig.base.json' }),
+    'apps/blog/page.tsx': "import { today } from '#shared/dates';\n",
+    'services/api/go.mod': 'module example.com/shop/api\n\ngo 1.22\n',
+    'services/api/main.go':
+      'package main\n\nimport (\n\t"fmt"\n\t"example.com/shop/api/store"\n\t"example.com/shop/common/money"\n\t"github.com/gin-gonic/gin"\n)\n',
+    'services/api/store/store_test.go': 'package store\n',
+    'services/api/store/store.go': 'package store\n',
+    'services/common/go.mod': 'module example.com/shop/common\n',
+    'services/common/money/money.go': 'package money\n',
+  };
+  const facts = analyzeFiles({
+    all: Object.keys(files).sort(),
+    read: (p) => files[p] ?? null,
+    root: '/x/many',
+    name: 'many',
+  });
+  /** @param {string} p */
+  const importsOf = (p) =>
+    facts.files
+      .find((f) => f.p === p)
+      .imp.map((i) => facts.files[i].p)
+      .sort();
+  check(
+    'each app’s own tsconfig says what “@/” means for its files',
+    importsOf('apps/web/src/page.tsx').includes('apps/web/src/lib/api.ts') &&
+      importsOf('apps/admin/src/page.tsx').join() === 'apps/admin/src/lib/api.ts',
+    [importsOf('apps/web/src/page.tsx'), importsOf('apps/admin/src/page.tsx')],
+  );
+  check(
+    'and paths a tsconfig gets from the one it extends are read from that file’s folder',
+    importsOf('apps/blog/page.tsx').join() === 'shared/src/dates.ts',
+    importsOf('apps/blog/page.tsx'),
+  );
+  const main = facts.files.find((f) => f.p === 'services/api/main.go');
+  check(
+    'a Go service below the top follows its own packages and the repo’s other modules',
+    importsOf('services/api/main.go').join() ===
+      'services/api/store/store.go,services/common/money/money.go' &&
+      main.ext.join() === 'github.com/gin-gonic/gin',
+    [importsOf('services/api/main.go'), main.ext],
+  );
+}
 // a project bigger than the sample: files outside it still count as users of the files inside it
 {
   const { analyzeFiles } = require('../electron/atlas-core.cjs');

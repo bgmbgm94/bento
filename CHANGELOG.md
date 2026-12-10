@@ -6,6 +6,7 @@ Write for learners, not for developers.
 ## Unreleased
 
 - **A big project’s map counts every file.** A repo’s own shared packages (`@acme/ui` in a workspace) are followed into the repo and no longer listed as outside libraries. And in a project bigger than the map’s sample, every other code file’s imports are read too, so “used by” and “files could feel it” count the whole project. On one large open-source monorepo, the most-used file went from 83 known users to 544.
+- **Each app in a repo is read by its own rules.** In a repo of several projects, an app’s own `tsconfig.json` or `jsconfig.json` says what `@/…` means for its files (including paths it gets from a file it extends), and every Go service’s `go.mod` is read, not only one at the top.
 - **“Fairly safe to change” is said less easily.** A file that 40 or more files depend on is called wide, however big the project is.
 - **In the browser, a question about a project gets an answer with no AI.** Ask where something is and Bento shows the files that say it, each with its line and how many other files use it. “How does this work?” shows the main parts and the file to start reading in each. An AI can still explain it, one press away.
 
