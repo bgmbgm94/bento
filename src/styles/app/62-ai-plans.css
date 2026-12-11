@@ -772,3 +772,8 @@ body.web .side-foot {
   border-radius: 50%;
   background: var(--mint);
 }
+/* an AI turned off: as wide as the ready ones, so its words and "Turn on" have room */
+.conns.ai4.found .conn.s-off {
+  grid-column: 1 / -1;
+  padding: 14px 20px;
+}

@@ -250,10 +250,12 @@ export default function Settings({
           <div className="set-row">
             <div>
               <b>{t('Connections')}</b>
-              <span>{t('Claude, ChatGPT, Gemini, Copilot and GitHub on this Mac.')}</span>
+              <span>
+                {t('Claude, ChatGPT, Gemini, Copilot and GitHub on this Mac. Turn one off there.')}
+              </span>
             </div>
             <button className="btn ghost" onClick={onSetup}>
-              {t('Check again')}
+              {t('Manage')}
             </button>
           </div>
         )}

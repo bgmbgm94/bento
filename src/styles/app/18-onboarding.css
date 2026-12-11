@@ -571,3 +571,26 @@
   line-height: 1.4;
   color: var(--rose-ink);
 }
+
+/* one AI turned off (a work Mac where only one may be used): it stays listed, greyed, with a way back on */
+.conn.s-off .conn-main,
+.conn.s-off > :first-child {
+  opacity: 0.55;
+}
+.conn-off {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+  font: 600 13px var(--sans);
+  color: var(--ink-2);
+}
+.conn-off:hover {
+  background: var(--bg-2);
+}
+.conn-off.is-off {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}

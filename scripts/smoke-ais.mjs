@@ -130,6 +130,35 @@ const AIS = createRequire(import.meta.url)('../electron/ai-catalog.json').provid
     if (!/Claude Sonnet/.test(said) || said.includes('If it runs out')) throw new Error(said);
     return 'selected provider shown';
   });
+  // a work Mac where only one AI may be used: one turned off is missing everywhere, and comes back when turned on
+  await step(
+    p,
+    'one AI turned off on the connections screen is missing everywhere, then back',
+    async () => {
+      const one = AIS[2];
+      await p.getByRole('button', { name: `Turn off ${one.name}`, exact: true }).click();
+      await p.waitForSelector(`.conn.ai.s-off`, { timeout: 5000 });
+      await p.waitForTimeout(400); // the page has told the app
+      const found = await p.evaluate(() => window.bento.providers());
+      if (found[one.id]) throw new Error(`${one.id} still ready`);
+      const others = AIS.filter((a) => a.id !== one.id && !found[a.id]).map((a) => a.id);
+      if (others.length) throw new Error(`also off: ${others.join(', ')}`);
+      const r = await p.evaluate(
+        (m) =>
+          window.bento.quick(m, 'In one sentence, what is a list? (off check)').then(
+            () => 'answered',
+            (e) => e.message,
+          ),
+        one.default,
+      );
+      if (r === 'answered') throw new Error('an AI that is off answered');
+      await p.getByRole('button', { name: `Turn on ${one.name}`, exact: true }).click();
+      await p.waitForTimeout(400);
+      if (!(await p.evaluate((id) => window.bento.providers().then((f) => f[id]), one.id)))
+        throw new Error('not back on');
+      return `${one.name} off, refused, on again`;
+    },
+  );
   // someone whose signed-in AI isn't one Bento should use (a work account): they can say so, and then none starts
   await step(p, '“Continue without AI” leaves every AI out, even signed-in ones', async () => {
     await p.getByRole('button', { name: 'Continue without AI', exact: true }).click();
@@ -363,6 +392,32 @@ const AIS = createRequire(import.meta.url)('../electron/ai-catalog.json').provid
     if (r !== 'answered') throw new Error(r);
     await p.waitForSelector('.fellback', { timeout: 5000 });
     return (await p.locator('.fellback').innerText()).slice(0, 70);
+  });
+  await step(p, 'Retry with another AI skips one that’s turned off', async () => {
+    const next = AIS.find((a) => a.id !== 'claude');
+    await p.evaluate((id) => {
+      const s = JSON.parse(localStorage.getItem('bento.settings'));
+      window.bento.setPrefs({ voice: 'English', fallback: true, aiOffIds: [id] });
+      return s;
+    }, next.id);
+    const before = (await p.evaluate(() => window.bento.usage())).by?.[next.id]?.n || 0;
+    const r = await p.evaluate(() =>
+      window.bento
+        .quick('claude:sonnet', 'In one sentence, what is a function? (off fallback check)')
+        .then(
+          () => 'answered',
+          (e) => e.message,
+        ),
+    );
+    if (r !== 'answered') throw new Error(r);
+    const u = await p.evaluate(() => window.bento.usage());
+    if ((u.by?.[next.id]?.n || 0) > before) throw new Error(`${next.id} answered while off`);
+    const said = await p.locator('.fellback').last().innerText();
+    if (said.includes(next.name)) throw new Error(said);
+    await p.evaluate(() =>
+      window.bento.setPrefs({ voice: 'English', fallback: true, aiOffIds: [] }),
+    );
+    return said.slice(0, 70);
   });
   await step(p, 'nothing went wrong on the page', async () => {
     if (errors.length) throw new Error(errors[0]);

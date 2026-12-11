@@ -104,16 +104,17 @@ export default function App() {
   const { providers, providersRef, pyReady, setProviders, user } = useConnections();
   // AI turned off or on again in Settings: the Mac now counts its AIs differently, so look again (useSettings has
   // already told it, a step earlier in this same update)
-  const noAIWas = useRef(settings.noAI);
+  const offKey = `${!!settings.noAI} ${(settings.aiOffIds || []).join()}`; // (all AI off, or one of them)
+  const noAIWas = useRef(offKey);
   useEffect(() => {
-    if (noAIWas.current === settings.noAI) return;
-    noAIWas.current = settings.noAI;
+    if (noAIWas.current === offKey) return;
+    noAIWas.current = offKey;
     api
       .providers()
       .then(setProviders)
       .catch(() => setProviders({ scanFailed: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- looks again only when AI is turned off or on
-  }, [settings.noAI]);
+  }, [offKey]);
   const [repos, setRepos] = useState(null);
   const [repoNews, setRepoNews] = useState({}); // the web version: what changed in a project since you last took it apart
   const [project, setProjectRaw] = useState(null);

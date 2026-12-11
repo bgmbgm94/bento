@@ -131,7 +131,20 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
     return () => removeEventListener('focus', back);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- looks again when you come back from installing something, while on that step
   }, [step, scan, scanning]);
-  const ready = (c) => scan?.[c]?.installed && scan?.[c]?.loggedIn && !scan?.[c]?.outdated;
+  const works = (c) => scan?.[c]?.installed && scan?.[c]?.loggedIn && !scan?.[c]?.outdated;
+  // an AI turned off here is never used, by any button, until it's turned on again (a work Mac where only one may be)
+  const offIds = settings.aiOffIds || [];
+  const isOff = (c) => offIds.includes(c);
+  const ready = (c) => works(c) && !isOff(c);
+  const setOff = (id, off) => {
+    const next = off ? [...new Set([...offIds, id])] : offIds.filter((x) => x !== id);
+    const left = PROVIDERS.filter((p) => works(p.id) && !next.includes(p.id));
+    setSettings({
+      aiOffIds: next,
+      // the AI you were using was turned off: the next one that's on takes over
+      ...(off && settings.model.split(':')[0] === id && left[0] ? { model: left[0].default } : {}),
+    });
+  };
   const readyAIs = PROVIDERS.filter((p) => ready(p.id));
   const anyModel = readyAIs.length > 0;
   // keep the model you chose if its AI is ready; otherwise the first one that is
@@ -353,7 +366,12 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
                   (a, b) =>
                     Number(scan && b.ai && ready(b.id)) - Number(scan && a.ai && ready(a.id)),
                 )
-                .filter((c) => !(scan && anyModel) || (c.ai && ready(c.id)) || more)
+                .filter(
+                  (c) =>
+                    !(scan && anyModel) ||
+                    (c.ai && (ready(c.id) || (works(c.id) && isOff(c.id)))) ||
+                    more,
+                )
                 .map((conn, i) => {
                   const found = scan?.[conn.id];
                   const state = !scan
@@ -364,13 +382,15 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
                         ? 'old'
                         : !found.loggedIn
                           ? 'login'
-                          : 'ok';
+                          : conn.ai && isOff(conn.id)
+                            ? 'off'
+                            : 'ok';
                   const how = howTo(conn, state, scan);
                   const busy = running === conn.id;
                   return (
                     <div
                       key={conn.id}
-                      className={`conn s-${state} ${conn.ai ? 'ai' : 'gh'} ${anyModel && state !== 'ok' ? 'quiet' : ''}`}
+                      className={`conn s-${state} ${conn.ai ? 'ai' : 'gh'} ${anyModel && state !== 'ok' && state !== 'off' ? 'quiet' : ''}`}
                       style={{ animationDelay: `${i * 70}ms` }}
                     >
                       <Brand slug={conn.slug} name={conn.name} color={conn.color} size={38} />
@@ -405,6 +425,7 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
                               {found.version ? <span className="ver">v{found.version}</span> : null}
                             </>
                           )}
+                          {state === 'off' && 'Turned off. Bento won’t use it for anything.'}
                           {state === 'login' &&
                             (busy
                               ? `Finish signing in in ${SHELL}, then come back here.`
@@ -460,7 +481,16 @@ export default function Onboarding({ api, settings, setSettings, onDone, startAt
                           </div>
                         )}
                       </div>
-                      {state !== 'missing' && (
+                      {conn.ai && (state === 'ok' || state === 'off') && (
+                        <button
+                          className={`conn-off ${state === 'off' ? 'is-off' : ''}`}
+                          onClick={() => setOff(conn.id, state !== 'off')}
+                          aria-label={`${state === 'off' ? 'Turn on' : 'Turn off'} ${conn.name}`}
+                        >
+                          {state === 'off' ? 'Turn on' : 'Turn off'}
+                        </button>
+                      )}
+                      {state !== 'missing' && state !== 'off' && (
                         <span className={`conn-state ${state}`} aria-hidden="true">
                           {state === 'wait' ? (
                             <span className="lens-spin" />

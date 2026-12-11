@@ -47,15 +47,30 @@ module.exports = function registerConnections(ctx) {
   // Only a message that says so changes it: a paired phone's settings leave it be. The setup screen alone still sees
   // the real AIs (evenOff), so "Connect an AI" there can turn one back on.
   let aiOff = false;
+  // and one AI turned off on the connections screen (a work Mac where only one may be used): missing the same way, for
+  // every way in (the picker, "ask another AI", Retry with another AI), so it can't be reached by any button
+  let offIds = new Set();
   ipcMain.on('prefs', (_e, p) => {
-    if (typeof p?.noAI !== 'boolean' || p.noAI === aiOff) return;
-    aiOff = p.noAI;
+    let changed = false;
+    if (typeof p?.noAI === 'boolean' && p.noAI !== aiOff) {
+      aiOff = p.noAI;
+      changed = true;
+    }
+    if (Array.isArray(p?.aiOffIds)) {
+      const next = new Set(p.aiOffIds.filter((id) => typeof id === 'string'));
+      if ([...next].sort().join() !== [...offIds].sort().join()) {
+        offIds = next;
+        changed = true;
+      }
+    }
+    if (!changed) return;
     scanGen++;
     scans.clear(); // a look started before the switch counted the AIs the old way
   });
   const isHidden = (cmd, evenOff = false) =>
     HIDDEN.has(cmd) ||
     HIDDEN.has(idOfBin(cmd)) ||
+    (!evenOff && offIds.has(idOfBin(cmd))) ||
     ((HOOKS.hideAllAIs || (aiOff && !evenOff)) &&
       (providers.IDS.includes(idOfBin(cmd)) || providers.isEndpoint(cmd)));
   const isFake = (cmd) => !!FAKE_AI && (FAKE_AS.has(cmd) || FAKE_AS.has(idOfBin(cmd)));
@@ -318,7 +333,7 @@ module.exports = function registerConnections(ctx) {
   const scans = new Map();
   let scanGen = 0;
   function scanOnce(evenOff = false) {
-    const key = evenOff || !aiOff ? 'all' : 'off';
+    const key = evenOff || (!aiOff && !offIds.size) ? 'all' : 'off';
     let pending = scans.get(key);
     if (!pending) {
       pending = scanConnections(key === 'all').finally(() => {

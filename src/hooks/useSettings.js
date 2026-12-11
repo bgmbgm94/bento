@@ -26,6 +26,8 @@ export default function useSettings() {
       fallback: !!settings.autoFallback,
       // "without AI" (setup or Settings): the Mac treats every AI as missing, so none can start ("unsaid" leaves it be)
       ...(typeof settings.noAI === 'boolean' && { noAI: settings.noAI }),
+      // AIs turned off one by one on the connections screen: the Mac treats each as missing
+      ...(Array.isArray(settings.aiOffIds) && { aiOffIds: settings.aiOffIds }),
     });
     const CODES = {
       English: 'en',
@@ -52,7 +54,8 @@ export default function useSettings() {
       Kiswahili: 'sw',
     };
     document.documentElement.lang = CODES[settings.voice] || 'en'; // read-aloud picks a matching voice
-  }, [settings.voice, settings.autoFallback, settings.noAI]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- aiOffIds is compared by what's in it
+  }, [settings.voice, settings.autoFallback, settings.noAI, (settings.aiOffIds || []).join()]);
   useEffect(() => {
     // menus and buttons in the same language: translated once by your own AI, then kept on this Mac
     setUILanguage(settings.voice || 'English', async (strings, language) =>
